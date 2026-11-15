@@ -206,7 +206,7 @@ function namePrompt(){
   $("#nameIn").focus();
 }
 /* learner state: which words have been asked, and which are tricky */
-const LKEY=CHAPTER.key+"-learner"+(HOSTED&&LEARNER?"-"+LEARNER.toLowerCase():""), ROUND=CHAPTER.num>=1000?1e9:10, MIX_AT=10, MIX_TRICKY=3, GRADUATE=2;
+const LKEY=CHAPTER.key+"-learner"+(HOSTED&&LEARNER?"-"+LEARNER.toLowerCase():""), ROUND=CHAPTER.round||(CHAPTER.num>=1000?1e9:10), MIX_AT=10, MIX_TRICKY=CHAPTER.mixTricky||3, GRADUATE=2;
 let L={seen:{},tricky:[],updatedAt:0};
 try{const s=JSON.parse(localStorage.getItem(LKEY)||"null");if(s&&s.seen)L=s;else{const old=JSON.parse(localStorage.getItem(CHAPTER.key+"-tricky")||"[]");L.tricky=old}}catch(e){}
 let tricky=new Set(L.tricky);

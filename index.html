@@ -58,7 +58,7 @@ input{flex:1 1 200px;background:var(--surface);color:var(--ink);border:2px solid
 <div class="wrap">
   <header>
     <h1>English <mark>Vocabulary</mark> Practice</h1>
-    <p class="sub">Chapters 54–61 and Wordly Wise lessons</p>
+    <p class="sub">Chapters 54–61, Wordly Wise lessons and Phrasal Verbs A–Z</p>
   </header>
   <div id="who" class="who"></div>
   <div id="main"></div>
@@ -154,19 +154,40 @@ const CH=[
   {n:7017,label:"WW7 L17",t:"Wordly Wise 7 · Lesson 17",f:"ww7-17.html",total:30,u:"meanings"},
   {n:7018,label:"WW7 L18",t:"Wordly Wise 7 · Lesson 18",f:"ww7-18.html",total:30,u:"meanings"},
   {n:7019,label:"WW7 L19",t:"Wordly Wise 7 · Lesson 19",f:"ww7-19.html",total:31,u:"meanings"},
-  {n:7020,label:"WW7 L20",t:"Wordly Wise 7 · Lesson 20",f:"ww7-20.html",total:29,u:"meanings"}/*WW-END*/];
+  {n:7020,label:"WW7 L20",t:"Wordly Wise 7 · Lesson 20",f:"ww7-20.html",total:29,u:"meanings"}/*WW-END*//*PV-START*/,
+  {n:20001,label:"PV S1",t:"Phrasal Verbs · Set 1 (abide by – arrive at)",f:"pv-01.html",total:42,u:"meanings"},
+  {n:20002,label:"PV S2",t:"Phrasal Verbs · Set 2 (ask after – believe in)",f:"pv-02.html",total:37,u:"meanings"},
+  {n:20003,label:"PV S3",t:"Phrasal Verbs · Set 3 (belong to – bump into)",f:"pv-03.html",total:47,u:"meanings"},
+  {n:20004,label:"PV S4",t:"Phrasal Verbs · Set 4 (burn down – chicken out)",f:"pv-04.html",total:44,u:"meanings"},
+  {n:20005,label:"PV S5",t:"Phrasal Verbs · Set 5 (choose between – come up with)",f:"pv-05.html",total:40,u:"meanings"},
+  {n:20006,label:"PV S6",t:"Phrasal Verbs · Set 6 (consist of – disagree with)",f:"pv-06.html",total:38,u:"meanings"},
+  {n:20007,label:"PV S7",t:"Phrasal Verbs · Set 7 (disapprove of – explain away)",f:"pv-07.html",total:37,u:"meanings"},
+  {n:20008,label:"PV S8",t:"Phrasal Verbs · Set 8 (face up to – flare up)",f:"pv-08.html",total:35,u:"meanings"},
+  {n:20009,label:"PV S9",t:"Phrasal Verbs · Set 9 (flood in – go ahead)",f:"pv-09.html",total:43,u:"meanings"},
+  {n:20010,label:"PV S10",t:"Phrasal Verbs · Set 10 (go away – have on)",f:"pv-10.html",total:40,u:"meanings"},
+  {n:20011,label:"PV S11",t:"Phrasal Verbs · Set 11 (head for – keep on)",f:"pv-11.html",total:34,u:"meanings"},
+  {n:20012,label:"PV S12",t:"Phrasal Verbs · Set 12 (keep up – live down)",f:"pv-12.html",total:38,u:"meanings"},
+  {n:20013,label:"PV S13",t:"Phrasal Verbs · Set 13 (live on – narrow down)",f:"pv-13.html",total:36,u:"meanings"},
+  {n:20014,label:"PV S14",t:"Phrasal Verbs · Set 14 (open up – prey on)",f:"pv-14.html",total:34,u:"meanings"},
+  {n:20015,label:"PV S15",t:"Phrasal Verbs · Set 15 (pull in – ring up)",f:"pv-15.html",total:38,u:"meanings"},
+  {n:20016,label:"PV S16",t:"Phrasal Verbs · Set 16 (roll out – set aside)",f:"pv-16.html",total:42,u:"meanings"},
+  {n:20017,label:"PV S17",t:"Phrasal Verbs · Set 17 (set off – sound out)",f:"pv-17.html",total:32,u:"meanings"},
+  {n:20018,label:"PV S18",t:"Phrasal Verbs · Set 18 (speak for – swallow up)",f:"pv-18.html",total:30,u:"meanings"},
+  {n:20019,label:"PV S19",t:"Phrasal Verbs · Set 19 (sweep up – throw up)",f:"pv-19.html",total:34,u:"meanings"},
+  {n:20020,label:"PV S20",t:"Phrasal Verbs · Set 20 (tick off – wander off)",f:"pv-20.html",total:33,u:"meanings"},
+  {n:20021,label:"PV S21",t:"Phrasal Verbs · Set 21 (warm up – zoom off)",f:"pv-21.html",total:33,u:"meanings"}/*PV-END*/];
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const cleanName=s=>String(s||"").trim().replace(/[^A-Za-z0-9 _-]/g,"").slice(0,30);
 let LEARNER="";try{LEARNER=localStorage.getItem("vocab-learner")||""}catch(e){}
 const fmt=s=>{s=Math.round(s||0);if(s<60)return s?s+" sec":"0 min";const m=Math.round(s/60);return m<60?m+" min":Math.floor(m/60)+" h "+(m%60)+" min"};
 
-const groupOf=c=>c.n>=1000?`Wordly Wise ${Math.floor(c.n/1000)}`:"Vocabulary Book · Chapters 54–61";
+const groupOf=c=>c.n>=20000?"Phrasal Verbs A–Z":c.n>=1000?`Wordly Wise ${Math.floor(c.n/1000)}`:"Vocabulary Book · Chapters 54–61";
 let OPEN={};try{OPEN=JSON.parse(localStorage.getItem("home-open")||"{}")}catch(e){}
 function row(c,s){
   const seen=s?s.seen:0,pct=Math.round(seen/c.total*100);
   const line=s?`${fmt(s.seconds)} · ${s.questions} questions${s.questions?` · ${Math.round(s.correct/s.questions*100)}% right`:""} · ${seen}/${c.total} seen · ${s.tricky} tricky`:`${c.total} ${c.u}`;
-  const short=c.n>=1000?`L${c.n%1000}`:c.n, name=c.n>=1000?`Lesson ${c.n%1000}`:c.t;
+  const short=c.n>=20000?`S${c.n%1000}`:c.n>=1000?`L${c.n%1000}`:c.n, name=c.n>=20000?c.t.replace(/^Phrasal Verbs · /,""):c.n>=1000?`Lesson ${c.n%1000}`:c.t;
   return `<li><a class="ch" href="${c.f}"><span class="num">${short}</span><span><span class="name">${esc(name)}</span><br><span class="meta">${line}</span></span><span class="go">Practise →</span>${s?`<span class="bar"><i style="width:${pct}%"></i></span>`:""}</a></li>`;
 }
 function render(stats){
@@ -175,7 +196,8 @@ function render(stats){
     let sec=0,q=0,cor=0,seen=0,total=0,started=0;
     G.items.forEach(c=>{const s=stats&&stats[c.n];total+=c.total;if(s){sec+=s.seconds;q+=s.questions;cor+=s.correct;seen+=s.seen;if(s.seen||s.questions)started++}});
     const open=G.g in OPEN?OPEN[G.g]:groups.length===1;
-    const summary=stats?`${G.items.length} ${G.g.startsWith("Wordly")?"lessons":"chapters"} · ${started} started · ${fmt(sec)}${q?` · ${Math.round(cor/q*100)}% right`:""}`:`${G.items.length} ${G.g.startsWith("Wordly")?"lessons":"chapters"}`;
+    const unit=G.g.startsWith("Wordly")?"lessons":G.g.startsWith("Phrasal")?"sets":"chapters";
+    const summary=stats?`${G.items.length} ${unit} · ${started} started · ${fmt(sec)}${q?` · ${Math.round(cor/q*100)}% right`:""}`:`${G.items.length} ${unit}`;
     return `<details class="grp" data-g="${esc(G.g)}"${open?" open":""}><summary><span class="gname">${esc(G.g)}</span><span class="meta">${summary}</span>${stats&&total?`<span class="gbar"><i style="width:${Math.round(seen/total*100)}%"></i></span>`:""}</summary><ul class="list">${G.items.map(c=>row(c,stats&&stats[c.n])).join("")}</ul></details>`}).join("");
   document.querySelectorAll("details.grp").forEach(d=>d.addEventListener("toggle",()=>{OPEN[d.dataset.g]=d.open;try{localStorage.setItem("home-open",JSON.stringify(OPEN))}catch(e){}}));
 }
