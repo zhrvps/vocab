@@ -224,17 +224,36 @@ const LKEY=CHAPTER.key+"-learner"+(HOSTED&&LEARNER?"-"+LEARNER.toLowerCase():"")
 let L={seen:{},tricky:[],updatedAt:0};
 try{const s=JSON.parse(localStorage.getItem(LKEY)||"null");if(s&&s.seen)L=s;else{const old=JSON.parse(localStorage.getItem(CHAPTER.key+"-tricky")||"[]");L.tricky=old}}catch(e){}
 let tricky=new Set(L.tricky);
-let learnerDirty=false;
-const loadL=()=>{try{const s=JSON.parse(localStorage.getItem(LKEY)||"null");if(s&&s.seen){L=s;tricky=new Set(L.tricky||[])}}catch(e){}};
+/* spaced review: a tricky item that has been learned (2 right in a row) comes back after 3 days, then after 7 more days.
+   seen[key].r = review stage (1 or 2), seen[key].d = day it is due. A wrong answer puts it back on the tricky list. */
+const REVIEW_DAYS=[3,7], REVIEW_FROM=Date.UTC(2026,11,17,16);
+const dayStart=(t,add)=>{const d=new Date(t);d.setHours(0,0,0,0);d.setDate(d.getDate()+(add||0));return d.getTime()};
+let learnerDirty=false, lastReview="";
+function mig(){ // once per page: items learned from their mistakes since 18 Dec 2026 get a review date too
+  const keys=new Set(W.map(e=>e.key));
+  for(const k in L.seen)if(!keys.has(k)&&L.seen[k].r){delete L.seen[k].r;delete L.seen[k].d;learnerDirty=true}
+  if(L.rv)return;L.rv=1;
+  for(const k in L.seen){const s=L.seen[k];if(keys.has(k)&&!s.r&&s.n>s.ok&&!tricky.has(k)&&s.last>=REVIEW_FROM){s.r=1;s.d=dayStart(s.last,REVIEW_DAYS[0])}}
+  if(Object.keys(L.seen).length){learnerDirty=true;try{localStorage.setItem(LKEY,JSON.stringify(L))}catch(e){}}
+}
+const isDue=k=>{const s=L.seen[k];return !!(s&&s.r&&s.d<=Date.now()&&!tricky.has(k))};
+const dueList=()=>W.filter(e=>isDue(e.key)).sort((a,b)=>L.seen[a.key].d-L.seen[b.key].d);
+const rvTip=()=>lastReview?`<p class="tip">${lastReview}</p>`:"";
+mig();
+const loadL=()=>{try{const s=JSON.parse(localStorage.getItem(LKEY)||"null");if(s&&s.seen){L=s;tricky=new Set(L.tricky||[]);mig()}}catch(e){}};
 const saveL=()=>{L.tricky=[...tricky];L.updatedAt=Date.now();learnerDirty=true;try{localStorage.setItem(LKEY,JSON.stringify(L))}catch(e){}scheduleSave()};
 const saveTricky=saveL;
 const unseen=()=>W.filter(e=>!L.seen[e.key]);
 const lastAsked=e=>(L.seen[e.key]&&L.seen[e.key].last)||0;
 function record(word,ok){
   loadL();const s=L.seen[word]||(L.seen[word]={n:0,ok:0,streak:0,last:0});
+  const due=isDue(word);lastReview="";
   s.n++;s.last=Date.now();let graduated=false;
-  if(ok){s.ok++;s.streak++;if(tricky.has(word)&&s.streak>=GRADUATE){tricky.delete(word);graduated=true}}
-  else{s.streak=0;tricky.add(word)}
+  if(ok){s.ok++;s.streak++;
+    if(tricky.has(word)&&s.streak>=GRADUATE){tricky.delete(word);graduated=true;s.r=1;s.d=dayStart(s.last,REVIEW_DAYS[0]);lastReview=`It will come back in ${REVIEW_DAYS[0]} days to check that you still remember it.`}
+    else if(due&&s.r===1){s.r=2;s.d=dayStart(s.last,REVIEW_DAYS[1]);lastReview=`<b>You remembered it!</b> It will come back one last time in ${REVIEW_DAYS[1]} days.`}
+    else if(due){delete s.r;delete s.d;lastReview="<b>You still remember it.</b> This one is fully learned!"}}
+  else{s.streak=0;delete s.r;delete s.d;tricky.add(word)}
   saveL();return graduated;
 }
 /* a round: 20 new words; once there are more than 10 tricky words, 6 tricky + 14 new.
@@ -243,6 +262,7 @@ function buildRound(){
   const trk=W.filter(e=>tricky.has(e.key)).sort((a,b)=>lastAsked(a)-lastAsked(b));
   const fresh=shuffle(unseen());
   const pick=[];const add=list=>{for(const e of list){if(pick.length>=ROUND)break;if(!pick.includes(e))pick.push(e)}};
+  add(dueList().slice(0,MIX_TRICKY));
   if(tricky.size>MIX_AT)add(trk.slice(0,MIX_TRICKY));
   add(fresh);add(trk);
   add(W.filter(e=>L.seen[e.key]&&!tricky.has(e.key)).sort((a,b)=>lastAsked(a)-lastAsked(b)));
@@ -252,19 +272,21 @@ function buildRound(){
 
 let mode="quiz", setSel="round";
 try{const m=localStorage.getItem(CHAPTER.key+"-mode");if(m)mode=m}catch(e){}
+if(location.hash==="#review"){mode="quiz";setSel="due"}
 
 function fillSets(){
   const sel=$("#set");const quizish=mode==="quiz"||mode==="reverse";
-  const opts=quizish?[["round",`Next round (${Math.min(ROUND,W.length)} questions)`],["tricky",`Only my tricky words (${tricky.size})`]]
-                    :[["all",`All ${(mode==="list"?ALL:W).length} words`],["tricky",`My tricky words (${tricky.size})`]];
+  const opts=quizish?[["round",`Next round (${Math.min(ROUND,W.length)} questions)`],["new",`Only new words (${unseen().length})`],["tricky",`Only my tricky words (${tricky.size})`],["due",`Review again today (${dueList().length})`]]
+                    :[["all",`All ${(mode==="list"?ALL:W).length} words`],["new",`Only new words (${unseen().length})`],["tricky",`My tricky words (${tricky.size})`]];
   sel.innerHTML=opts.map(([v,l])=>`<option value="${v}">${esc(l)}</option>`).join("");
   if(!opts.some(o=>o[0]===setSel))setSel=opts[0][0];
   sel.value=setSel;
   const left=unseen().length;
-  $("#status").innerHTML=`New words left: <b>${left}</b> of ${W.length} · Tricky words: <b>${tricky.size}</b>`+(left===0?" · All words seen! Rounds are now review.":"");
+  $("#status").innerHTML=`New words left: <b>${left}</b> of ${W.length} · Tricky words: <b>${tricky.size}</b>`+(dueList().length?` · Review again today: <b>${dueList().length}</b>`:"")+(left===0?" · All words seen! Rounds are now review.":"");
 }
 function pool(){
   if(setSel==="tricky")return W.filter(e=>tricky.has(e.key));
+  if(setSel==="new")return unseen();
   return mode==="list"?ALL:W;
 }
 
@@ -284,7 +306,9 @@ function tipHTML(e){return e.note?`<p class="tip"><b>Tip:</b> ${esc(e.note)}</p>
 let Q=null;
 function startQuiz(){
   let items,mix=null;
-  if(setSel==="tricky"){const t=W.filter(e=>tricky.has(e.key)).sort((a,b)=>lastAsked(a)-lastAsked(b));if(!t.length){emptyTricky();return}items=shuffle(t)}
+  if(setSel==="new"){const t=unseen();if(!t.length){emptySet("new");return}items=shuffle(t)}
+  else if(setSel==="due"){const t=dueList();if(!t.length){emptySet("due");return}items=shuffle(t)}
+  else if(setSel==="tricky"){const t=W.filter(e=>tricky.has(e.key)).sort((a,b)=>lastAsked(a)-lastAsked(b));if(!t.length){emptyTricky();return}items=shuffle(t)}
   else{const r=buildRound();items=r.items;mix=r.mix}
   const qs=items.map(makeQ);
   Q={qs,k:0,score:0,missed:[],answered:false,rev:mode==="reverse",mix};
@@ -420,7 +444,8 @@ function answer(o){
      ${why}
      <p class="sentence" style="font-size:17px">${e.type==="prov"?`<b>Example:</b> ${esc(e.sentence)}`:sentenceHTML(e,true)}</p>
      ${tipHTML(e)}
-     ${graduated?`<p class="tip"><b>Nice!</b> Right twice in a row, so <b>${esc(e.word)}</b> is off your tricky list.</p>`
+     ${graduated?"":rvTip()}
+     ${graduated?`<p class="tip"><b>Nice!</b> Right twice in a row, so <b>${esc(e.word)}</b> is off your tricky list. ${lastReview}</p>`
        :ok&&wasTricky?`<p class="tip"><b>Good!</b> Get <b>${esc(e.word)}</b> right once more to take it off your tricky list.</p>`
        :!ok?`<p class="tip"><b>${esc(e.word)}</b> is now on your tricky list. It will come back in later rounds.</p>`:""}
    </div>
@@ -445,13 +470,17 @@ function results(){
   $("#again").onclick=startQuiz;
   if(missed.length)$("#redo").onclick=()=>{const m=missed.slice();Q={qs:shuffle(m).map(e=>{const old=qs.find(x=>x.e===e);return {...old,opts:shuffle(old.opts)}}),k:0,score:0,missed:[],answered:false,rev:Q.rev};renderQ()};
 }
+function emptySet(k){
+  $("#stage").innerHTML=k==="new"?`<p class="ask">No new words left</p><p>You have seen every word here. Choose “Next round” or your tricky words to practise again.</p>`
+    :`<p class="ask">Nothing to review today</p><p>When you learn a tricky word, it comes back here after ${REVIEW_DAYS[0]} days and again after ${REVIEW_DAYS[1]} more days, to check that you still remember it.</p>`;
+}
 function emptyTricky(){
   $("#stage").innerHTML=`<p class="ask">No tricky words yet</p><p>Words you get wrong in a quiz, or mark “Still learning” on a flashcard, are saved here so you can practise them again. Choose another option above to start.</p>`;
 }
 
 /* ---------- flashcards ---------- */
 let F=null;
-function startLearn(){const p=pool();if(!p.length){emptyTricky();return}F={items:p.slice(),k:0,flip:false};renderF()}
+function startLearn(){const p=pool();if(!p.length){if(setSel==="new")emptySet("new");else emptyTricky();return}F={items:p.slice(),k:0,flip:false};renderF()}
 function renderF(){
   const e=F.items[F.k];
   $("#stage").innerHTML=`
@@ -555,7 +584,7 @@ async function flush(){
     catch(e){dirty=true;errs.push("daily record: "+((e&&(e.code||e.message))||"unknown"))}}
   for(const k of unsentDays()){try{await writeDay(k,day(k));loadU();(U.synced||(U.synced={}))[k]=1;saveU()}catch(e){}}
   if(learnerDirty){learnerDirty=false;loadL();
-    try{await DB.doc("learner/main").set({items:Object.entries(L.seen).map(([k,v])=>({k,n:v.n||0,o:v.ok||0,s:v.streak||0,t:v.last||0})),tricky:[...tricky],updatedAt:L.updatedAt||Date.now()})}
+    try{await DB.doc("learner/main").set({items:Object.entries(L.seen).map(([k,v])=>({k,n:v.n||0,o:v.ok||0,s:v.streak||0,t:v.last||0,...(v.r?{r:v.r,d:v.d}:{})})),rv:L.rv||0,tricky:[...tricky],updatedAt:L.updatedAt||Date.now()})}
     catch(e){learnerDirty=true;errs.push("word progress: "+((e&&(e.code||e.message))||"unknown"))}}
   if(errs.length){saveState="error";saveErr=errs.join("; ");setTimeout(flush,15000)}
   else{saveState="saved";savedAt=new Date();saveErr=""}
@@ -576,8 +605,8 @@ addEventListener("pagehide",()=>{accrue();flush()});
       REMOTE=s.docs.map(x=>x.data());remoteState="ok";if(mode==="progress")startProgress();
     },()=>{clearTimeout(timer);remoteState="none";if(mode==="progress")startProgress()});
     try{const s=await DB.doc("learner/main").get();const r=s.exists?s.data():null;
-      let rs=null;if(r&&Array.isArray(r.items)){rs={};r.items.forEach(it=>{if(Array.isArray(it)){const [k,n,ok,streak,last]=it;rs[k]={n,ok,streak,last}}else if(it&&it.k)rs[it.k]={n:it.n,ok:it.o,streak:it.s,last:it.t}})}else if(r&&r.seen)rs=r.seen;
-      if(rs&&(r.updatedAt||0)>(L.updatedAt||0)){L={seen:rs,tricky:r.tricky||[],updatedAt:r.updatedAt};tricky=new Set(L.tricky);try{localStorage.setItem(LKEY,JSON.stringify(L))}catch(e){}fillSets();if(!Q||(Q.k===0&&!Q.answered))go()}
+      let rs=null;if(r&&Array.isArray(r.items)){rs={};r.items.forEach(it=>{if(Array.isArray(it)){const [k,n,ok,streak,last]=it;rs[k]={n,ok,streak,last}}else if(it&&it.k)rs[it.k]={n:it.n,ok:it.o,streak:it.s,last:it.t,...(it.r?{r:it.r,d:it.d}:{})}})}else if(r&&r.seen)rs=r.seen;
+      if(rs&&(r.updatedAt||0)>(L.updatedAt||0)){L={seen:rs,tricky:r.tricky||[],updatedAt:r.updatedAt,rv:r.rv||0};tricky=new Set(L.tricky);mig();try{localStorage.setItem(LKEY,JSON.stringify(L))}catch(e){}fillSets();if(!Q||(Q.k===0&&!Q.answered))go()}
       else if(L.updatedAt)learnerDirty=true;
     }catch(e){}
     const dd=day();if(dd.questions||dd.cards||dd.seconds||dd.vis)dirty=true;if(unsentDays().length)dirty=true;flush();

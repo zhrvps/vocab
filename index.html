@@ -181,7 +181,9 @@ const CH=[
   {n:30003,label:"PP 3",t:"Prelim 2025 · Spelling for Editing",f:"pp-03.html",total:32,u:"questions"},
   {n:30004,label:"PP 4",t:"Prelim 2025 · Synthesis: Reported Speech & Passive",f:"pp-04.html",total:20,u:"questions"},
   {n:30005,label:"PP 5",t:"Prelim 2025 · Compre Cloze: Word Partners",f:"pp-05.html",total:22,u:"questions"},
-  {n:30006,label:"PP 6",t:"Prelim 2025 · Reading: Complete Answers",f:"pp-06.html",total:20,u:"questions"}/*PP-END*/];
+  {n:30006,label:"PP 6",t:"Prelim 2025 · Reading: Complete Answers",f:"pp-06.html",total:20,u:"questions"},
+  {n:30007,label:"PP 7",t:"Prelim 2025 · Visual Text: Posters & Articles",f:"pp-07.html",total:22,u:"questions"},
+  {n:30008,label:"PP 8",t:"Prelim 2025 · My P5 End-of-Year Mistakes",f:"pp-08.html",total:17,u:"questions"}/*PP-END*/];
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const cleanName=s=>String(s||"").trim().replace(/[^A-Za-z0-9 _-]/g,"").slice(0,30);
@@ -198,7 +200,7 @@ function row(c,s){
 }
 function render(stats){
   const groups=[];CH.forEach(c=>{const g=groupOf(c);let G=groups.find(x=>x.g===g);if(!G)groups.push(G={g,items:[]});G.items.push(c)});
-  $("#main").innerHTML=groups.map(G=>{
+  $("#main").innerHTML=reviewBox(stats)+groups.map(G=>{
     let sec=0,q=0,cor=0,seen=0,total=0,started=0;
     G.items.forEach(c=>{const s=stats&&stats[c.n];total+=c.total;if(s){sec+=s.seconds;q+=s.questions;cor+=s.correct;seen+=s.seen;if(s.seen||s.questions)started++}});
     const open=G.g in OPEN?OPEN[G.g]:groups.length===1;
@@ -206,6 +208,18 @@ function render(stats){
     const summary=stats?`${G.items.length} ${unit} · ${started} started · ${fmt(sec)}${q?` · ${Math.round(cor/q*100)}% right`:""}`:`${G.items.length} ${unit}`;
     return `<details class="grp" data-g="${esc(G.g)}"${open?" open":""}><summary><span class="gname">${esc(G.g)}</span><span class="meta">${summary}</span>${stats&&total?`<span class="gbar"><i style="width:${Math.round(seen/total*100)}%"></i></span>`:""}</summary><ul class="list">${G.items.map(c=>row(c,stats&&stats[c.n])).join("")}</ul></details>`}).join("");
   document.querySelectorAll("details.grp").forEach(d=>d.addEventListener("toggle",()=>{OPEN[d.dataset.g]=d.open;try{localStorage.setItem("home-open",JSON.stringify(OPEN))}catch(e){}}));
+}
+/* how many learned mistakes are due for another check today (same rule as the practice pages) */
+const REVIEW_FROM=Date.UTC(2026,11,17,16);
+function dueCount(d){const T=new Set(d.tricky||[]),now=Date.now();
+  return (d.items||[]).filter(i=>{if(!i||T.has(i.k))return false;
+    if(i.r)return i.d<=now;
+    if(d.rv||!(i.n>i.o)||i.t<REVIEW_FROM)return false;
+    const x=new Date(i.t);x.setHours(0,0,0,0);x.setDate(x.getDate()+3);return x.getTime()<=now}).length}
+function reviewBox(stats){
+  const L=CH.filter(c=>stats&&stats[c.n]&&stats[c.n].due),n=L.reduce((a,c)=>a+stats[c.n].due,0);
+  if(!n)return "";
+  return `<section class="card" id="review" style="margin-bottom:14px"><b style="font:700 22px/1.2 var(--display)">Review again today: ${n}</b><p style="margin:0">You learned these after getting them wrong. Check that you still remember them.</p><ul class="list">${L.map(c=>`<li><a class="ch" style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 14px" href="${c.f}#review"><span><span class="name">${esc(c.n<1000?`Ch ${c.n} ${c.t}`:c.t)}</span></span><span class="go" style="white-space:nowrap;display:inline">${stats[c.n].due} to review →</span></a></li>`).join("")}</ul></section>`;
 }
 async function load(){
   render(null);
@@ -216,7 +230,7 @@ async function load(){
     const rows=await r.json(),stats={};
     rows.forEach(({chapter,kind,data})=>{const s=stats[chapter]||(stats[chapter]={seconds:0,questions:0,correct:0,seen:0,tricky:0});
       if(kind==="usage"){s.seconds+=data.seconds||0;s.questions+=data.questions||0;s.correct+=data.correct||0}
-      else if(kind==="learner"){s.seen=(data.items||[]).length;s.tricky=(data.tricky||[]).length}});
+      else if(kind==="learner"){s.seen=(data.items||[]).length;s.tricky=(data.tricky||[]).length;s.due=dueCount(data)}});
     render(stats);
     $("#note").className="note";$("#note").textContent=rows.length?"Progress is saved online and adds up across all devices.":"No practice saved yet. Pick a chapter to start.";
   }catch(e){$("#note").className="note err";$("#note").textContent="Couldn’t load progress right now ("+e.message+"). You can still practise; it will be saved when the connection works."}

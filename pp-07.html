@@ -1,0 +1,734 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font-size:14px}img{max-width:100%}[hidden]{display:none!important}</style></head><body><title>Prelim 2025 · Visual Text: Posters & Articles</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap">
+<style>
+/* Layout: one workbook column — chapter box header, mode switch, then a single practice card. */
+:root{
+  --paper:#F6F8FC; --surface:#FFFFFF; --ink:#18233A; --muted:#5B6782; --line:#D6DDEB;
+  --blue:#2350C8; --blue-soft:#E3EAFB; --hl:#FFE066;
+  --good:#1E8A4C; --good-soft:#DDF3E5; --bad:#C23B3B; --bad-soft:#FBE3E1;
+  --display:"Baloo 2", "Trebuchet MS", system-ui, sans-serif;
+  --body:"Atkinson Hyperlegible", Verdana, system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --paper:#0F1626; --surface:#172238; --ink:#E8EDF7; --muted:#9AA6C0; --line:#2B3954;
+  --blue:#7FA2FF; --blue-soft:#1F2D4D; --hl:#8A6F00;
+  --good:#5BD08A; --good-soft:#163828; --bad:#FF8A80; --bad-soft:#3D1D1F; color-scheme:dark }}
+:root[data-theme="dark"]{
+  --paper:#0F1626; --surface:#172238; --ink:#E8EDF7; --muted:#9AA6C0; --line:#2B3954;
+  --blue:#7FA2FF; --blue-soft:#1F2D4D; --hl:#8A6F00;
+  --good:#5BD08A; --good-soft:#163828; --bad:#FF8A80; --bad-soft:#3D1D1F; color-scheme:dark }
+
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.5}
+.wrap{max-width:760px;margin:0 auto;padding-block:20px 48px;
+  padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));
+  display:flex;flex-direction:column;gap:18px}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+mark{background:linear-gradient(transparent 52%, var(--hl) 52%);color:inherit;padding:0 2px}
+
+/* header */
+.head{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:center}
+.head > div:not(.chbox){flex:1 1 200px}
+.chbox{flex:none;min-width:76px;padding:0 8px;height:68px;border:4px solid var(--ink);display:grid;place-items:center;
+  font:800 40px/1 var(--display);letter-spacing:-.02em}
+.head h1{margin:0;font:800 clamp(30px,6vw,42px)/1 var(--display);text-wrap:balance}
+.head p{margin:4px 0 0;color:var(--muted);font-size:14px;letter-spacing:.04em;text-transform:uppercase}
+.rule{border:2px solid var(--ink);padding:10px 14px;background:var(--surface);font-size:17px}
+
+/* controls */
+.modes{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;background:var(--blue-soft);padding:5px;border-radius:12px}
+.modes button{border:0;background:transparent;padding:10px 6px;border-radius:9px;font:700 16px/1.15 var(--display);color:var(--blue)}
+.modes button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.bar label{font-size:14px;color:var(--muted)}
+select,input[type=search]{background:var(--surface);border:2px solid var(--line);border-radius:10px;padding:8px 10px;min-width:0}
+select{max-width:100%}
+.grow{flex:1 1 220px}
+
+/* card */
+.card{background:var(--surface);border:2px solid var(--line);border-radius:16px;padding:22px;display:flex;flex-direction:column;gap:16px;min-width:0}
+.meta{display:flex;justify-content:space-between;gap:10px;font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
+.progress{height:6px;background:var(--blue-soft);border-radius:6px;overflow:hidden}
+.progress i{display:block;height:100%;background:var(--blue);transition:width .3s}
+.sentence{font-size:20px;line-height:1.55;margin:0}
+.sentence .blank{display:inline-block;min-width:4em;border-bottom:3px solid var(--blue);color:transparent}
+.sentence .target{font-weight:700;text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:4px;text-decoration-color:var(--blue)}
+.ask{font:700 22px/1.25 var(--display);margin:0}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:480px){.opts{grid-template-columns:1fr}}
+.opt{display:flex;align-items:center;gap:12px;text-align:left;padding:13px 14px;border:2px solid var(--line);border-radius:12px;background:var(--surface);font-size:19px;min-height:56px}
+.opt:hover:not(:disabled){border-color:var(--blue)}
+.opt .k{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--blue-soft);color:var(--blue);font:700 14px/1 var(--display)}
+.opt.right{border-color:var(--good);background:var(--good-soft)}
+.opt.right .k{background:var(--good);color:var(--surface)}
+.opt.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.opt.wrong .k{background:var(--bad);color:var(--surface)}
+.opt:disabled{cursor:default}
+.fb{border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.fb.ok{background:var(--good-soft)} .fb.no{background:var(--bad-soft)}
+.fb h3{margin:0;font:800 22px/1.2 var(--display)}
+.fb.ok h3{color:var(--good)} .fb.no h3{color:var(--bad)}
+.fb p{margin:0}
+.tip{font-size:15px;color:var(--ink);border-top:1px dashed var(--line);padding-top:8px}
+.tip b{color:var(--blue)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{border:0;border-radius:12px;padding:12px 20px;font:700 18px/1 var(--display);background:var(--blue);color:var(--surface)}
+.btn.ghost{background:var(--blue-soft);color:var(--blue)}
+.say{border:0;background:var(--blue-soft);color:var(--blue);border-radius:50%;width:34px;height:34px;display:inline-grid;place-items:center;vertical-align:middle;flex:none}
+.say svg{width:18px;height:18px}
+.hint{font-size:13px;color:var(--muted);margin:0}
+
+/* flashcard */
+.flash{border:2px dashed var(--line);border-radius:14px;padding:26px 18px;text-align:center;display:flex;flex-direction:column;gap:12px;align-items:center;cursor:pointer;background:transparent;width:100%}
+.flash .big{font:800 clamp(34px,8vw,52px)/1.05 var(--display);margin:0;overflow-wrap:anywhere}
+.flash .eq{font-size:15px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.flash .syn{font:800 clamp(26px,6vw,38px)/1.1 var(--display);color:var(--blue);margin:0}
+.flash .mean{margin:0;max-width:52ch}
+
+/* results + list */
+.score{font:800 56px/1 var(--display);color:var(--blue);font-variant-numeric:tabular-nums}
+.missed{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.missed li{border-bottom:1px solid var(--line);padding-bottom:10px}
+.wl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.wl li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.wl .pair{font-size:18px}
+.wl .pair b{font-family:var(--display);font-size:20px}
+.wl .pair span{color:var(--blue);font-weight:700}
+.wl .m{grid-column:1/-1;font-size:15px;color:var(--muted)}
+.star{border:0;background:transparent;color:var(--muted);font-size:13px;padding:4px 8px;border-radius:8px}
+.star[aria-pressed="true"]{background:var(--hl);color:var(--ink)}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media (max-width:480px){.tiles{grid-template-columns:1fr}}
+.tile{border:2px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:2px}
+.tile .lab{font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.tile .val{font:800 30px/1.1 var(--display);font-variant-numeric:tabular-nums}
+.tile .det{font-size:14px;color:var(--muted)}
+.tbl{overflow-x:auto}
+.tbl table{width:100%;min-width:0;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:15px}
+.tbl th{text-align:left;font-size:13px;color:var(--muted);font-weight:700;padding:6px 8px;border-bottom:2px solid var(--line)}
+.tbl td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+.tbl tr:has(+ tr td[colspan]) td{border-bottom:0}
+.tbl td:first-child:not([colspan]){white-space:nowrap}
+.tbl td.n,.tbl th.n{text-align:right}
+.head p.who{margin:6px 0 0;font-size:14px;color:var(--muted);text-transform:none;letter-spacing:0}
+.who a,.who button{color:var(--blue);background:none;border:0;padding:0;font:inherit;text-decoration:underline;cursor:pointer}
+.status{margin:-6px 0 0;font-size:15px;color:var(--muted);font-variant-numeric:tabular-nums}
+.status b{color:var(--ink)}
+.savenote{margin:-10px 0 0;font-size:13px;color:var(--muted)}
+.savenote.saved,.savenote.ready{color:var(--good)}
+.savenote.error{color:var(--bad)}
+.src{font-size:13px;color:var(--muted);margin:0}
+#m-progress[aria-pressed="true"]{background:var(--blue);color:var(--surface)}
+footer{font-size:13px;color:var(--muted);text-align:center}
+.opts.one{grid-template-columns:1fr}
+.opts.one .opt{font-size:17px;line-height:1.35}
+.qtag{margin:0;font-size:13px;color:var(--muted);letter-spacing:.04em;text-transform:uppercase}
+.qtag b{color:var(--bad);text-transform:none;letter-spacing:0}
+.sentence .blank.show{color:inherit}
+.fq{font-size:20px;line-height:1.5;margin:0;text-align:left}
+.psg{margin:4px 0 12px;padding:12px 14px;border-left:4px solid var(--blue);background:rgba(37,99,235,.06);border-radius:8px;font-size:16px;line-height:1.55;text-align:left;white-space:pre-line}
+.psg b{display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.flash .psg{font-size:14px}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+</style>
+
+<div class="wrap">
+  <header class="head">
+    <div class="chbox" aria-label="Chapter">P7</div>
+    <div style="min-width:0"><h1 id="title"></h1><p id="sub"></p><p id="who" class="who" hidden></p></div>
+    <button class="btn ghost" id="m-progress" data-mode="progress" style="flex:none">Progress</button>
+  </header>
+  <div class="rule" id="rule"></div>
+
+  <nav class="modes" aria-label="Practice mode">
+    <button id="m-quiz" data-mode="quiz">Quiz</button>
+    <button id="m-reverse" data-mode="reverse">Find the word</button>
+    <button id="m-learn" data-mode="learn">Flashcards</button>
+    <button id="m-list" data-mode="list">Word list</button>
+  </nav>
+
+  <div class="bar" id="bar">
+    <label for="set">Practise</label>
+    <select id="set" class="grow"></select>
+  </div>
+  <p class="status" id="status"></p>
+  <p class="savenote checking" id="saveNote">Checking where progress is saved…</p>
+
+  <main id="stage" class="card" aria-live="polite"></main>
+  <footer id="foot"></footer>
+</div>
+
+<script>
+const CHAPTER = {"num": 30007, "key": "pp-07", "title": "Visual Text: Posters & Articles", "label": "Prelim 2025", "unit": "questions", "itemWord": "question", "exam": "prelim", "pages": "Set 7", "round": 20, "mixTricky": 6, "noReverse": true, "listLabel": "Question list", "missHead": "Questions to look at again", "rule": "Read the poster carefully. The first questions are from the prelim papers (you got them wrong or changed your answer). The rest are new practice.", "footer": "Prelim Paper 2025 practice. Sets 1, 6 and 8 and part of set 7 use questions from the school papers; the others are new practice questions.", "pairWord": "", "cardHint": "Think of the answer, then tap to check.", "swapLabel": "", "joiner": "", "rules": {}, "forwardPrompt": () => ``, "reversePrompt": () => ``, "relation": () => ``};
+const ENTRIES = [{"w": "PLMGS Q22", "a": "a thriller", "wm": "Put the clues together: the word “mystery”, the dark mansion and the person alone. They make us feel scared and curious, so it is a thriller.", "am": "", "s": "Based on the poster, the movie is most probably ___.", "t": "mcq", "o": ["a thriller", "a fantasy", "a comedy", "a documentary"], "why": {"a fantasy": "A fantasy has magic or make-believe creatures. Nothing in the title or the picture shows magic."}, "sec": "Visual Text", "src": "PLMGS", "n": 22, "his": "a fantasy", "st": "wrong", "kind": "vt", "psg": "POSTER: Movie at the Park, on a Friday evening at Willow Park. Bring your loved ones, relax and connect under the stars. The film is “The Mystery of Maplewood Manor”.\nPICTURE: Families sit on mats in front of a big screen. The screen shows a dark old mansion among bare trees, with one small figure standing alone in front of it."}, {"w": "PLMGS Q25", "a": "It highlights bringing family members together.", "wm": "Look for the message that BOTH texts share. The poster says “bring your loved ones … and connect”. The talk is about family time. So the shared message is bringing the family together.", "am": "", "s": "How does the talk support the message of the poster?", "t": "mcq", "o": ["It highlights bringing family members together.", "It promotes indoor and outdoor activities.", "It encourages people to play more games.", "It focuses on the need to build a strong community."], "why": {"It promotes indoor and outdoor activities.": "The talk does mention these, but only as examples of family time. An example is not the main message, and the poster does not talk about indoor activities.", "It focuses on the need to build a strong community.": "This is in the talk, but not in the poster. The answer must match both texts."}, "sec": "Visual Text", "src": "PLMGS", "n": 25, "his": "It promotes indoor and outdoor activities.", "st": "wrong", "kind": "vt", "psg": "POSTER: Movie at the Park, on a Friday evening at Willow Park. Bring your loved ones, relax and connect under the stars. The film is “The Mystery of Maplewood Manor”.\nPICTURE: Families sit on mats in front of a big screen. The screen shows a dark old mansion among bare trees, with one small figure standing alone in front of it.\nTALK: A strong community begins at home. Time spent with family builds close bonds and confidence. Families can play games indoors or have a picnic at the park. When families are close, the whole community is stronger."}, {"w": "CHIJ St Nicholas Q21", "a": "cheery", "wm": "Use what you can see: the children are smiling widely, so they look cheery (happy).", "am": "", "s": "“Choose healthy snacks for growing children.” The picture supports this as the children look ___.", "t": "mcq", "o": ["cheery", "comfortable", "full", "intelligent"], "why": {"comfortable": "Nothing in the picture shows comfort, such as a soft sofa. The clue that you can see is the smiles."}, "sec": "Visual Text", "src": "CHIJ St Nicholas", "n": 21, "his": "comfortable", "st": "changed", "kind": "vt", "psg": "POSTER: “Eat Healthy, Learn Well”. Choose healthy snacks for growing children.\nPICTURE: Four children hold their snacks and smile widely."}, {"w": "CHIJ St Nicholas Q24", "a": "to get students thinking about their snack habits and consider healthier options", "wm": "A question at the start makes readers stop and think about themselves. Ask, “What does a QUESTION do to the reader?” It gets them thinking.", "am": "", "s": "Why did the writer begin the article with a question?", "t": "mcq", "o": ["to get students thinking about their snack habits and consider healthier options", "to show students how simple it is to make healthier food choices", "to enthuse students to take part in Health Awareness Week", "to encourage students to bring their own healthy snacks from home"], "why": {"to show students how simple it is to make healthier food choices": "To “show how” means to give steps or examples. A question does not do that. It makes readers think.", "to enthuse students to take part in Health Awareness Week": "The week is already over, so the writer is not asking anyone to join it."}, "sec": "Visual Text", "src": "CHIJ St Nicholas", "n": 24, "his": "to show students how simple it is to make healthier food choices", "st": "wrong", "kind": "vt", "psg": "NEWSLETTER: The article begins, “Do you know that healthy snacks can be delicious and easy to prepare?” It then tells how pupils brought healthy snacks, made rice balls and tried new canteen dishes last week. Many pupils now want to eat better snacks."}, {"w": "Nanyang Q21", "a": "better than current phone models", "wm": "The poster calls it “the most advanced” phone. “The future” means that it is ahead of the phones we have now.", "am": "", "s": "“The Future in Your Hands” is used to emphasise that the phone is ___.", "t": "mcq", "o": ["better than current phone models", "guaranteed to improve in the future", "small enough to fit into anyone’s hands", "suitable for future generations of people"], "why": {"small enough to fit into anyone’s hands": "This reads the slogan word for word. A slogan often has a hidden meaning."}, "sec": "Visual Text", "src": "Nanyang", "n": 21, "st": "changed", "kind": "vt", "psg": "POSTER: “The Future in Your Hands”. The Sunburst X10 is the most advanced compact smartphone of 2025: very fast, with an ultra-clear camera and a battery that lasts all day.\n#1 Enhanced camera clarity: “Take shots like a professional!”\nPICTURE: Two hands hold a phone. Its screen shows a sharp photo of mountains and a lake."}, {"w": "Red Swastika Q24", "a": "takes high quality photographs", "wm": "The picture shows a very clear photo on the phone. So the camera takes high quality photos.", "am": "", "s": "“Take shots like a professional!” The picture supports this by giving the impression that the camera ___.", "t": "mcq", "o": ["takes high quality photographs", "is suitable for professional photographers", "can last all day", "zooms in on distant places automatically"], "why": {"is suitable for professional photographers": "“LIKE a professional” means that ordinary people can take good photos too. The phone is not made for professionals.", "can last all day": "That is about the battery, not the camera."}, "sec": "Visual Text", "src": "Red Swastika", "n": 24, "his": "is suitable for professional photographers", "st": "changed", "kind": "vt", "psg": "POSTER: “The Future in Your Hands”. The Sunburst X10 is the most advanced compact smartphone of 2025: very fast, with an ultra-clear camera and a battery that lasts all day.\n#1 Enhanced camera clarity: “Take shots like a professional!”\nPICTURE: Two hands hold a phone. Its screen shows a sharp photo of mountains and a lake."}, {"w": "Tao Nan Q23", "a": "determined and fearless", "wm": "The poster calls him “one brave boy”, and he walks towards the dark manor alone. Someone who goes towards danger is determined and fearless.", "am": "", "s": "The picture in the poster best supports the words by giving the impression that the boy is ___.", "t": "mcq", "o": ["determined and fearless", "confused and hesitant", "curious and relaxed", "bored and distracted"], "why": {"confused and hesitant": "There are many mysteries, but he is not stopping or turning back. The word “brave” in the poster is the key clue."}, "sec": "Visual Text", "src": "Tao Nan", "n": 23, "his": "confused and hesitant", "st": "wrong", "kind": "vt", "psg": "POSTER: Movie at the Park. The film is about one brave boy, an abandoned manor in the woods and many mysteries. Danger comes nearer with every step. Will he escape?\nPICTURE: A boy walks on his own towards a huge dark manor, with a light shining around him."}, {"w": "Nan Hua Q21", "a": "Chocolate offers both physical and emotional benefits.", "wm": "Heart and brain are physical benefits. “Lift your mood” is an emotional benefit. So the poster promises both.", "am": "", "s": "According to the poster, which of the following is true?", "t": "mcq", "o": ["Chocolate offers both physical and emotional benefits.", "Only natural ingredients are used to make chocolate.", "ChocoHealth only produces premium dark chocolate.", "The promotion allows customers to get $20 off on the spot."], "why": {"Only natural ingredients are used to make chocolate.": "The poster says this about ONE product, the premium dark chocolate, not about all chocolate. Be careful with the word “only”.", "ChocoHealth only produces premium dark chocolate.": "It is their “bestseller”, which means that they sell other products too.", "The promotion allows customers to get $20 off on the spot.": "The $20 is off the NEXT purchase, not this one."}, "sec": "Visual Text", "src": "Nan Hua", "n": 21, "his": "Only natural ingredients are used to make chocolate.", "st": "wrong", "kind": "vt", "psg": "POSTER: “Chocolate: The Delicious Superfood”. Chocolate is full of nutrients. It can help your heart and your brain, and even lift your mood. Our bestseller is a premium dark chocolate made with 100% natural ingredients. “Treat yourself without guilt!” Spend $60 at a ChocoHealth store to get $20 off your next purchase.\nPICTURE: A man rests after exercise, a group of fit friends smile in a gym, and a woman enjoys a piece of chocolate."}, {"w": "Nan Hua Q23", "a": "nutritious", "wm": "“Based on the poster” means that you use only the poster. It calls chocolate a superfood full of nutrients, so you expect it to be nutritious.", "am": "", "s": "Based on the poster, which word best fits the chocolate that you expect to eat?", "t": "mcq", "o": ["nutritious", "sweet", "raw", "overpriced"], "why": {"sweet": "Chocolate is often sweet in real life, but the poster never says so. Use the text, not what you already know."}, "sec": "Visual Text", "src": "Nan Hua", "n": 23, "his": "sweet", "st": "wrong", "kind": "vt", "psg": "POSTER: “Chocolate: The Delicious Superfood”. Chocolate is full of nutrients. It can help your heart and your brain, and even lift your mood. Our bestseller is a premium dark chocolate made with 100% natural ingredients. “Treat yourself without guilt!” Spend $60 at a ChocoHealth store to get $20 off your next purchase.\nPICTURE: A man rests after exercise, a group of fit friends smile in a gym, and a woman enjoys a piece of chocolate."}, {"w": "Nan Hua Q24", "a": "is a treat health-conscious people should choose", "wm": "“Without guilt” is about health: you need not feel bad after eating it. The pictures show fit people who exercise. So people who care about their health can choose it.", "am": "", "s": "“Treat yourself without guilt!” The pictures support this by giving the impression that the chocolate ___.", "t": "mcq", "o": ["is a treat health-conscious people should choose", "has a pleasant taste everyone likes", "should only be eaten after a workout", "does not contain any unhealthy ingredients"], "why": {"has a pleasant taste everyone likes": "This is about taste. The words “without guilt” and the gym picture are about health.", "should only be eaten after a workout": "“Only” is too strong. The picture does not say when you must eat it."}, "sec": "Visual Text", "src": "Nan Hua", "n": 24, "his": "has a pleasant taste everyone likes", "st": "wrong", "kind": "vt", "psg": "POSTER: “Chocolate: The Delicious Superfood”. Chocolate is full of nutrients. It can help your heart and your brain, and even lift your mood. Our bestseller is a premium dark chocolate made with 100% natural ingredients. “Treat yourself without guilt!” Spend $60 at a ChocoHealth store to get $20 off your next purchase.\nPICTURE: A man rests after exercise, a group of fit friends smile in a gym, and a woman enjoys a piece of chocolate."}, {"w": "Visual Text 11", "a": "The bottle is sold in three colours.", "wm": "Blue, green and grey make three colours. Check every other option word by word.", "am": "", "s": "According to the poster, which of the following is true?", "t": "mcq", "o": ["The bottle is sold in three colours.", "The bottle removes all the dirt from tap water.", "You get $10 off when you pay for the two bottles.", "The bottle keeps drinks hot for hours."], "why": {"The bottle removes all the dirt from tap water.": "“Up to 99%” is not “all”.", "You get $10 off when you pay for the two bottles.": "The $10 is off your NEXT purchase.", "The bottle keeps drinks hot for hours.": "The poster says that it is not for hot drinks."}, "sec": "Visual Text", "kind": "vt", "psg": "POSTER: AquaPure Water Bottle. “Drink clean. Live clean!” Removes up to 99% of dirt from tap water. Filter lasts about two months. Comes in blue, green and grey. Not for hot drinks. Buy two bottles in June and get $10 off your next purchase.\nPICTURE: A smiling hiker drinks from the bottle beside a clear mountain stream."}, {"w": "Visual Text 12", "a": "gives you water as fresh as a mountain stream", "wm": "The slogan is about clean water. The clear stream makes us think that the water in the bottle is just as clean and fresh.", "am": "", "s": "“Drink clean. Live clean!” The picture supports this by giving the impression that the bottle ___.", "t": "mcq", "o": ["gives you water as fresh as a mountain stream", "is meant only for people who hike", "must be filled at a stream", "is light and easy to carry"], "why": {"is meant only for people who hike": "Watch out for “only”. The hiker is just an example.", "is light and easy to carry": "This may be true, but it has nothing to do with the word “clean” in the slogan."}, "sec": "Visual Text", "kind": "vt", "psg": "POSTER: AquaPure Water Bottle. “Drink clean. Live clean!” Removes up to 99% of dirt from tap water. Filter lasts about two months. Comes in blue, green and grey. Not for hot drinks. Buy two bottles in June and get $10 off your next purchase.\nPICTURE: A smiling hiker drinks from the bottle beside a clear mountain stream."}, {"w": "Visual Text 13", "a": "the filter makes little difference where tap water is already safe", "wm": "Look for the sentence that goes AGAINST the poster. The poster promises cleaner water. The article says that the filter often makes little difference.", "am": "", "s": "We should be careful about the claims in the poster because the article says that ___.", "t": "mcq", "o": ["the filter makes little difference where tap water is already safe", "filter bottles are sold as a way to drink cleaner water", "filter bottles come in many colours", "drinking tap water can make people ill"], "why": {"filter bottles are sold as a way to drink cleaner water": "The article does say this, but it agrees with the poster. You need a point against it.", "drinking tap water can make people ill": "The article does not say this."}, "sec": "Visual Text", "kind": "vt", "psg": "POSTER: AquaPure Water Bottle. “Drink clean. Live clean!” Removes up to 99% of dirt from tap water. Filter lasts about two months. Comes in blue, green and grey. Not for hot drinks. Buy two bottles in June and get $10 off your next purchase.\nPICTURE: A smiling hiker drinks from the bottle beside a clear mountain stream.\nARTICLE: Filter bottles are sold as a way to drink cleaner water. Where tap water is already safe to drink, the filter makes little difference. The filters must be changed often, and the cost adds up."}, {"w": "Visual Text 14", "a": "to persuade people to buy the bottle", "wm": "The poster gives the good points of the bottle and offers a discount. An advertisement is there to make people buy.", "am": "", "s": "What is the main purpose of the poster?", "t": "mcq", "o": ["to persuade people to buy the bottle", "to teach people how to change a filter", "to warn people about dirty water", "to encourage people to go hiking"], "why": {"to encourage people to go hiking": "The hiker is only in the picture. Ask what the whole poster wants you to do."}, "sec": "Visual Text", "kind": "vt", "psg": "POSTER: AquaPure Water Bottle. “Drink clean. Live clean!” Removes up to 99% of dirt from tap water. Filter lasts about two months. Comes in blue, green and grey. Not for hot drinks. Buy two bottles in June and get $10 off your next purchase.\nPICTURE: A smiling hiker drinks from the bottle beside a clear mountain stream."}, {"w": "Visual Text 15", "a": "sorry for the animals", "wm": "The dog looks sad behind a fence. This makes readers feel sorry for it, so that they want to give it a home.", "am": "", "s": "The picture is most likely used to make readers feel ___.", "t": "mcq", "o": ["sorry for the animals", "afraid of the animals", "proud of the volunteers", "excited about the free gifts"], "why": {"excited about the free gifts": "Entry is free, but no gifts are mentioned."}, "sec": "Visual Text", "kind": "vt", "psg": "POSTER: Paws in the Park – Adoption Day. “Give a forever home!” Saturday, 10 a.m. to 4 p.m., Maple Park. Free entry. Meet 30 rescued dogs and cats, and talk to our volunteers. If you wish to adopt, bring your identity card. Adoption fee: $80.\nPICTURE: A small dog looks out sadly from behind a fence."}, {"w": "Visual Text 16", "a": "Visitors do not have to pay to enter.", "wm": "“Free entry” means that visitors do not pay to enter.", "am": "", "s": "According to the poster, which of the following is true?", "t": "mcq", "o": ["Visitors do not have to pay to enter.", "People can adopt a pet for free.", "Only dogs can be adopted at the event.", "Every visitor must bring an identity card."], "why": {"People can adopt a pet for free.": "Entry is free, but there is an adoption fee of $80.", "Only dogs can be adopted at the event.": "There are cats too.", "Every visitor must bring an identity card.": "Only people who wish to adopt need to bring it."}, "sec": "Visual Text", "kind": "vt", "psg": "POSTER: Paws in the Park – Adoption Day. “Give a forever home!” Saturday, 10 a.m. to 4 p.m., Maple Park. Free entry. Meet 30 rescued dogs and cats, and talk to our volunteers. If you wish to adopt, bring your identity card. Adoption fee: $80.\nPICTURE: A small dog looks out sadly from behind a fence."}, {"w": "Visual Text 17", "a": "to encourage people to adopt a pet and keep it for life", "wm": "A “forever home” means that the pet stays with the family for the rest of its life. The writer hopes that people will adopt and not give the pet up.", "am": "", "s": "Why does the writer use the words “Give a forever home!”?", "t": "mcq", "o": ["to encourage people to adopt a pet and keep it for life", "to ask people to build new houses for pets", "to invite people to move to a house near the park", "to tell people how long the event will last"], "why": {"to ask people to build new houses for pets": "“Home” here means a family that cares for the pet, not a building."}, "sec": "Visual Text", "kind": "vt", "psg": "POSTER: Paws in the Park – Adoption Day. “Give a forever home!” Saturday, 10 a.m. to 4 p.m., Maple Park. Free entry. Meet 30 rescued dogs and cats, and talk to our volunteers. If you wish to adopt, bring your identity card. Adoption fee: $80.\nPICTURE: A small dog looks out sadly from behind a fence."}, {"w": "Visual Text 18", "a": "Make sure that the whole family agrees before you adopt.", "wm": "Check each option against both texts. Only the point about the family agreeing comes from the article alone.", "am": "", "s": "Which piece of advice is in the article but NOT in the poster?", "t": "mcq", "o": ["Make sure that the whole family agrees before you adopt.", "Bring your identity card if you wish to adopt.", "Talk to the volunteers at the event.", "Go to Maple Park before 4 p.m."], "why": {"Bring your identity card if you wish to adopt.": "This is in the poster.", "Talk to the volunteers at the event.": "This is in the poster."}, "sec": "Visual Text", "kind": "vt", "psg": "POSTER: Paws in the Park – Adoption Day. “Give a forever home!” Saturday, 10 a.m. to 4 p.m., Maple Park. Free entry. Meet 30 rescued dogs and cats, and talk to our volunteers. If you wish to adopt, bring your identity card. Adoption fee: $80.\nPICTURE: A small dog looks out sadly from behind a fence.\nARTICLE: Adopting a pet is a promise that can last fifteen years. Some pets are returned because their owners did not think about the time and money needed. Before you adopt, make sure that everyone in the family agrees."}, {"w": "Visual Text 19", "a": "has finished his work early and is free to play", "wm": "It is only 4 p.m., his books are closed and he is playing happily. So he has finished early, just as the slogan says.", "am": "", "s": "“Finish your homework in half the time!” The picture supports this by showing that the boy ___.", "t": "mcq", "o": ["has finished his work early and is free to play", "is better at football than at his studies", "has forgotten to do his homework", "does his homework on the field"], "why": {"has forgotten to do his homework": "The picture must SUPPORT the slogan, which says that he finishes quickly."}, "sec": "Visual Text", "kind": "vt", "psg": "POSTER: HomeworkHero, the study app. “Finish your homework in half the time!” Step-by-step hints for Maths and Science. Free for the first 14 days, then $9 a month. Rated 4.5 stars by over 2000 users.\nPICTURE: A boy happily plays football. The clock shows 4 p.m., and his books are closed on the table."}, {"w": "Visual Text 20", "a": "Users have to pay after the first two weeks.", "wm": "14 days is two weeks. After that, the app costs $9 a month.", "am": "", "s": "According to the poster, which of the following is true?", "t": "mcq", "o": ["Users have to pay after the first two weeks.", "The app is completely free.", "The app gives hints for every subject.", "All the users gave the app five stars."], "why": {"The app is completely free.": "It is free only for the first 14 days.", "The app gives hints for every subject.": "It covers only Maths and Science.", "All the users gave the app five stars.": "The rating is 4.5 stars, so some users gave fewer than five."}, "sec": "Visual Text", "kind": "vt", "psg": "POSTER: HomeworkHero, the study app. “Finish your homework in half the time!” Step-by-step hints for Maths and Science. Free for the first 14 days, then $9 a month. Rated 4.5 stars by over 2000 users.\nPICTURE: A boy happily plays football. The clock shows 4 p.m., and his books are closed on the table."}, {"w": "Visual Text 21", "a": "Teachers want pupils to try the questions on their own before they use a hint.", "wm": "The poster is about speed. The teachers care about learning: try first, and use a hint only when you are stuck.", "am": "", "s": "How is the teachers’ advice different from the message of the poster?", "t": "mcq", "o": ["Teachers want pupils to try the questions on their own before they use a hint.", "Teachers want pupils to stop using study apps.", "Teachers want pupils to finish their homework faster.", "Teachers want pupils to read the hints for every question."], "why": {"Teachers want pupils to stop using study apps.": "This is too strong. They say that pupils can use a hint when they are stuck."}, "sec": "Visual Text", "kind": "vt", "psg": "POSTER: HomeworkHero, the study app. “Finish your homework in half the time!” Step-by-step hints for Maths and Science. Free for the first 14 days, then $9 a month. Rated 4.5 stars by over 2000 users.\nPICTURE: A boy happily plays football. The clock shows 4 p.m., and his books are closed on the table.\nARTICLE: Study apps can explain a hard question clearly. However, pupils who depend on hints often forget the steps during a test. Teachers suggest that pupils try each question on their own first, and use a hint only when they are stuck."}, {"w": "Visual Text 22", "a": "to make readers trust the app", "wm": "A good rating from many people makes readers think, “It must be good.” This helps the poster to win their trust.", "am": "", "s": "Why does the poster say that the app is “rated 4.5 stars by over 2000 users”?", "t": "mcq", "o": ["to make readers trust the app", "to show how much the app costs", "to warn readers that the app is crowded", "to tell readers when the app was made"], "why": {}, "sec": "Visual Text", "kind": "vt", "psg": "POSTER: HomeworkHero, the study app. “Finish your homework in half the time!” Step-by-step hints for Maths and Science. Free for the first 14 days, then $9 a month. Rated 4.5 stars by over 2000 users.\nPICTURE: A boy happily plays football. The clock shows 4 p.m., and his books are closed on the table."}];
+
+</script>
+<script>
+(function(){
+const ALL = ENTRIES.map((x,i)=>({i,key:x.w+"|"+x.a,word:x.w,syn:x.a,meaning:x.wm,am:x.am,sentence:x.s,note:x.note,type:x.t,g:x.g,fakes:x.fakes||[],bf:new Set(x.bf||[]),br:new Set(x.br||[]),skip:!!x.skip,grp:x.grp||null,sp:x.sp||"",tag:x.tag||"",book:x.book||"",lit:x.lit||"",adj:x.adj||"",nouns:x.nouns||null,noun:x.noun||"",front:x.front||"",o:x.o||null,why:x.why||{},his:x.his||"",st:x.st||"",sec:x.sec||"",src:x.src||"",qn:x.n||"",qk:x.kind||"",psg:x.psg||""}));
+const W = ALL.filter(e=>!e.skip);
+const alts = a=>a.split("/").map(s=>s.trim());
+const show = a=>a.replace(/\//g," / ");
+const GL={};ALL.forEach(e=>{GL[e.word.toLowerCase()]=GL[e.word.toLowerCase()]||e.meaning;alts(e.syn).forEach(s=>{GL[s.toLowerCase()]=GL[s.toLowerCase()]||e.am})});
+const PAIRTERMS=[...new Set(W.filter(e=>e.type==="pair").flatMap(e=>[e.word,...alts(e.syn)]))];
+const $ = s=>document.querySelector(s);
+const esc = s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const shuffle = a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const cap = s=>s.charAt(0).toUpperCase()+s.slice(1);
+const gloss=w=>GL[String(w).toLowerCase()]||"";
+
+
+
+
+/* ---------- hosted mode: Supabase storage when not inside Claude ---------- */
+const SUPA={url:"https://yezqrwjtwwhnuawmjeod.supabase.co",key:"sb_publishable_HTl05cHUNd1LJ_-ai8GaAw_oXjk-NCT"};
+const HOSTED=!(window.claude&&window.claude.use);
+let LEARNER="";try{LEARNER=localStorage.getItem("vocab-learner")||""}catch(e){}
+const cleanName=s=>String(s||"").trim().replace(/[^A-Za-z0-9 _-]/g,"").slice(0,30);
+function supaDB(learner){
+  const H={"apikey":SUPA.key,"Content-Type":"application/json"};
+  const base=SUPA.url+"/rest/v1/vocab_progress";
+  const q=(kind,key)=>`?learner=eq.${encodeURIComponent(learner)}&chapter=eq.${CHAPTER.num}&kind=eq.${kind}`+(key!=null?`&key=eq.${encodeURIComponent(key)}`:"");
+  const fail=async r=>{let m="";try{m=(await r.json()).message||""}catch(e){}return {code:"error "+r.status,message:m}};
+  return {
+    doc(p){const i=p.indexOf("/"),kind=p.slice(0,i),key=p.slice(i+1);return {
+      async set(data){const r=await fetch(base+"?on_conflict=learner,chapter,kind,key",{method:"POST",headers:{...H,"Prefer":"resolution=merge-duplicates,return=minimal"},body:JSON.stringify({learner,chapter:CHAPTER.num,kind,key,data,updated_at:new Date().toISOString()})});if(!r.ok)throw await fail(r)},
+      async get(){const r=await fetch(base+q(kind,key)+"&select=data",{headers:H});if(!r.ok)throw await fail(r);const j=await r.json();return {exists:j.length>0,data:()=>j[0]&&j[0].data}}
+    }},
+    collection(kind){return {onSnapshot(next,err){
+      const load=async()=>{try{const r=await fetch(base+q(kind)+"&select=data",{headers:H});if(!r.ok)throw await fail(r);const j=await r.json();next({docs:j.map(x=>({data:()=>x.data})),metadata:{fromCache:false}})}catch(e){err&&err(e)}};
+      load();const iv=setInterval(load,60000);return ()=>clearInterval(iv)}}}
+  };
+}
+function namePrompt(){
+  $("#bar").hidden=true;$("#status").hidden=true;
+  $("#stage").innerHTML=`<p class="ask">Who is practising?</p>
+    <p>Type your name once. Your progress is saved online under this name, so you can carry on from any device.</p>
+    <form id="nameForm" class="row"><input id="nameIn" type="text" autocomplete="off" maxlength="30" placeholder="Your name" style="flex:1 1 200px;background:var(--surface);border:2px solid var(--line);border-radius:10px;padding:10px 12px;font-size:18px"><button class="btn" type="submit">Start</button></form>
+    <p class="hint">Use the same name every time, on every device.</p>`;
+  $("#nameForm").onsubmit=ev=>{ev.preventDefault();const n=cleanName($("#nameIn").value);if(!n)return;try{localStorage.setItem("vocab-learner",n)}catch(e){}location.reload()};
+  $("#nameIn").focus();
+}
+/* learner state: which words have been asked, and which are tricky */
+const LKEY=CHAPTER.key+"-learner"+(HOSTED&&LEARNER?"-"+LEARNER.toLowerCase():""), ROUND=CHAPTER.round||(CHAPTER.num>=1000?1e9:10), MIX_AT=10, MIX_TRICKY=CHAPTER.mixTricky||3, GRADUATE=2;
+let L={seen:{},tricky:[],updatedAt:0};
+try{const s=JSON.parse(localStorage.getItem(LKEY)||"null");if(s&&s.seen)L=s;else{const old=JSON.parse(localStorage.getItem(CHAPTER.key+"-tricky")||"[]");L.tricky=old}}catch(e){}
+const known=a=>(a||[]).filter(k=>W.some(e=>e.key===k));
+let tricky=new Set(known(L.tricky));
+/* spaced review: a tricky item that has been learned (2 right in a row) comes back after 3 days, then after 7 more days.
+   seen[key].r = review stage (1 or 2), seen[key].d = day it is due. A wrong answer puts it back on the tricky list. */
+const REVIEW_DAYS=[3,7], REVIEW_FROM=Date.UTC(2026,11,17,16);
+const dayStart=(t,add)=>{const d=new Date(t);d.setHours(0,0,0,0);d.setDate(d.getDate()+(add||0));return d.getTime()};
+let learnerDirty=false, lastReview="";
+function mig(){ // once per page: items learned from their mistakes since 18 Dec 2026 get a review date too
+  const keys=new Set(W.map(e=>e.key));
+  for(const k in L.seen)if(!keys.has(k)&&L.seen[k].r){delete L.seen[k].r;delete L.seen[k].d;learnerDirty=true}
+  if(L.rv)return;L.rv=1;
+  for(const k in L.seen){const s=L.seen[k];if(keys.has(k)&&!s.r&&s.n>s.ok&&!tricky.has(k)&&s.last>=REVIEW_FROM){s.r=1;s.d=dayStart(s.last,REVIEW_DAYS[0])}}
+  if(Object.keys(L.seen).length){learnerDirty=true;try{localStorage.setItem(LKEY,JSON.stringify(L))}catch(e){}}
+}
+const isDue=k=>{const s=L.seen[k];return !!(s&&s.r&&s.d<=Date.now()&&!tricky.has(k))};
+const dueList=()=>W.filter(e=>isDue(e.key)).sort((a,b)=>L.seen[a.key].d-L.seen[b.key].d);
+const rvTip=()=>lastReview?`<p class="tip">${lastReview}</p>`:"";
+mig();
+const loadL=()=>{try{const s=JSON.parse(localStorage.getItem(LKEY)||"null");if(s&&s.seen){L=s;tricky=new Set(known(L.tricky));mig()}}catch(e){}};
+const saveL=()=>{L.tricky=[...tricky];L.updatedAt=Date.now();learnerDirty=true;try{localStorage.setItem(LKEY,JSON.stringify(L))}catch(e){}scheduleSave()};
+const saveTricky=saveL;
+const unseen=()=>W.filter(e=>!L.seen[e.key]);
+const lastAsked=e=>(L.seen[e.key]&&L.seen[e.key].last)||0;
+function record(word,ok){
+  loadL();const s=L.seen[word]||(L.seen[word]={n:0,ok:0,streak:0,last:0});
+  const due=isDue(word);lastReview="";
+  s.n++;s.last=Date.now();let graduated=false;
+  if(ok){s.ok++;s.streak++;
+    if(tricky.has(word)&&s.streak>=GRADUATE){tricky.delete(word);graduated=true;s.r=1;s.d=dayStart(s.last,REVIEW_DAYS[0]);lastReview=`It will come back in ${REVIEW_DAYS[0]} days to check that you still remember it.`}
+    else if(due&&s.r===1){s.r=2;s.d=dayStart(s.last,REVIEW_DAYS[1]);lastReview=`<b>You remembered it!</b> It will come back one last time in ${REVIEW_DAYS[1]} days.`}
+    else if(due){delete s.r;delete s.d;lastReview="<b>You still remember it.</b> This one is fully learned!"}}
+  else{s.streak=0;delete s.r;delete s.d;tricky.add(word)}
+  saveL();return graduated;
+}
+/* a round: 10 new words; once there are more than 10 tricky words, 3 tricky + 7 new.
+   When new words run out, fill with tricky words, then with the words seen longest ago. */
+function buildRound(){
+  const trk=W.filter(e=>tricky.has(e.key)).sort((a,b)=>lastAsked(a)-lastAsked(b));
+  const fresh=shuffle(unseen());
+  const pick=[];const add=list=>{for(const e of list){if(pick.length>=ROUND)break;if(!pick.includes(e))pick.push(e)}};
+  add(dueList().slice(0,MIX_TRICKY));
+  if(tricky.size>MIX_AT)add(trk.slice(0,MIX_TRICKY));
+  add(fresh);add(trk);
+  add(W.filter(e=>L.seen[e.key]&&!tricky.has(e.key)).sort((a,b)=>lastAsked(a)-lastAsked(b)));
+  const nNew=pick.filter(e=>!L.seen[e.key]).length,nTricky=pick.filter(e=>tricky.has(e.key)).length;
+  return {items:shuffle(pick),mix:{nNew,nTricky,nReview:pick.length-nNew-nTricky}};
+}
+
+let mode="quiz", setSel="round";
+try{const m=localStorage.getItem(CHAPTER.key+"-mode");if(m)mode=m}catch(e){}
+if(location.hash==="#review"){mode="quiz";setSel="due"}
+
+function fillSets(){
+  const sel=$("#set");const quizish=mode==="quiz"||mode==="reverse";
+  const opts=quizish?[["round",ROUND<W.length?`Next round (${ROUND} questions)`:`Whole ${IW==="word"?"lesson":"set"} (${W.length} questions)`],["new",`Only new ${IW}s (${unseen().length})`],["tricky",`Only my tricky ${IW}s (${tricky.size})`],["due",`Review again today (${dueList().length})`]]
+                    :[["all",`All ${(mode==="list"?ALL:W).length} ${IW}s`],["new",`Only new ${IW}s (${unseen().length})`],["tricky",`My tricky ${IW}s (${tricky.size})`]];
+  sel.innerHTML=opts.map(([v,l])=>`<option value="${v}">${esc(l)}</option>`).join("");
+  if(!opts.some(o=>o[0]===setSel))setSel=opts[0][0];
+  sel.value=setSel;
+  const left=unseen().length;
+  $("#status").innerHTML=`New ${IW}s left: <b>${left}</b> of ${W.length} · Tricky ${IW}s: <b>${tricky.size}</b>`+(dueList().length?` · Review again today: <b>${dueList().length}</b>`:"")+(left===0?` · All ${IW}s seen! Rounds are now review.`:"");
+}
+function pool(){
+  if(setSel==="tricky")return W.filter(e=>tricky.has(e.key));
+  if(setSel==="new")return unseen();
+  return mode==="list"?ALL:W;
+}
+
+const speakIcon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
+function sayBtn(t){return `<button class="say" data-say="${esc(t)}" aria-label="Hear ${esc(t)}">${speakIcon}</button>`}
+function say(t){try{const s=window.speechSynthesis;if(!s)return;s.cancel();const v=new SpeechSynthesisUtterance(t);v.lang="en-GB";v.rate=.9;s.speak(v)}catch(e){}}
+function sentenceHTML(e,swap){
+  return esc(e.sentence).replace(/\{([^}]+)\}/,(_,w)=>`<span class="target">${w}</span>`+(swap&&CHAPTER.swapLabel?` <span style="color:var(--blue)">(${CHAPTER.swapLabel} ${esc(show(e.syn))})</span>`:""));
+}
+function phraseHTML(e){return esc(e.sp).replace(/\{([^}]+)\}/,(_,w)=>`<span class="target">${w}</span>`)}
+function simBlank(e,part){const b=`<span class="blank">______</span>`;return esc(e.sentence).replace(/\{([^}]+)\}/,()=>`<b>${part==="noun"?`as ${esc(e.adj)} as ${b}`:`as ${b} as ${esc(e.noun)}`}</b>`)}
+function blankHTML(e){return esc(e.sentence).replace(/\{([^}]+)\}/,`<span class="blank">______</span>`)}
+function ruleHTML(e){const r=CHAPTER.rules&&CHAPTER.rules[e.g];return r?`<p class="tip"><b>Rule:</b> ${r}</p>`:""}
+function tipHTML(e){return e.note?`<p class="tip"><b>Tip:</b> ${esc(e.note)}</p>`:""}
+
+
+/* ---------- multiple-choice questions (Prelim Paper section) ---------- */
+const IW=CHAPTER.itemWord||"word", EXAM=CHAPTER.exam||"prelim";
+function mcqText(e){return esc(e.sentence).replace(/\{([^}]+)\}/,(_,w)=>`<span class="target">${w}</span>`).replace(/_{3,}/g,`<span class="blank">______</span>`)}
+function mcqTag(e){return e.src?`${esc(e.src)} · ${esc(e.sec)} · Q${esc(e.qn)}${e.st==="unsure"?` · <b>you circled this one</b>`:e.st==="fixed"?` · <b>you corrected this word</b>`:e.st==="changed"?` · <b>you changed your answer</b>`:""}`:esc(e.sec)}
+function mcqPsg(e){return e.psg?`<div class="psg"><b>${e.qk==="vt"?"Read this":"From the passage"}</b>${esc(e.psg)}</div>`:""}
+function mcqAsk(e){return e.qk==="vt"?"Which is the best answer?":e.qk==="rc"?"Which is the most complete answer?":e.qk==="spell"||e.qk==="gram"?"Which is the correct word for the underlined part?"
+  :e.qk==="syn"?"Which is the correct way to rewrite it?"
+  :/\{/.test(e.sentence)?"Which word is closest in meaning to the underlined words?":"Which answer fits the blank best?"}
+function mcqQ(e){return `<p class="qtag">${mcqTag(e)}</p>${mcqPsg(e)}<p class="sentence">${mcqText(e)}</p><p class="ask">${mcqAsk(e)}</p>`}
+function mcqFb(o,ok,q,e,graduated,wasTricky){
+  const praise=["Well done!","Correct!","Yes, that’s right!","Great job!","Spot on!"];
+  const why=!ok&&e.why[o]?`<p><b>Why not “${esc(o)}”?</b> ${esc(e.why[o])}</p>`:"";
+  const his=e.st==="changed"?`<p class="tip"><b>In the ${EXAM}</b> ${e.his?`you first chose “${esc(e.his)}”, then changed to the right answer`:"you changed your answer before you got it right"}.${ok?" Now you know why it is right!":" You were not sure then, so read the explanation carefully."}</p>`
+    :e.st==="fixed"?`<p class="tip"><b>In the ${EXAM}</b> ${e.his?`you first wrote “${esc(e.his)}”, then corrected it`:"you changed the spelling before you got it right"}.${ok?" You know it now!":" This word is easy to get wrong, so read the explanation carefully."}</p>`
+    :e.his&&e.st!=="unsure"?`<p class="tip"><b>In the ${EXAM}</b> you wrote “${esc(e.his)}”.${!ok&&o===e.his?" Same mistake again, so read the explanation carefully.":ok?" You got it right this time!":""}</p>`
+    :e.st==="unsure"?`<p class="tip"><b>In the ${EXAM}</b> you got this right but circled it.${ok?" Now you know why it is right!":""}</p>`
+    :e.st==="wrong"?`<p class="tip"><b>In the ${EXAM}</b> you got this one wrong.${ok?" You got it right this time!":""}</p>`:"";
+  $("#fb").innerHTML=`<div class="fb ${ok?"ok":"no"}">
+     <h3>${ok?praise[Math.floor(Math.random()*praise.length)]:q.ans.length>40?"Not quite. The best answer is shown in green.":`Not quite. The answer is “${esc(q.ans)}”.`}</h3>
+     <p>${esc(e.meaning)}</p>
+     ${why}${his}${graduated?"":rvTip()}
+     ${graduated?`<p class="tip"><b>Nice!</b> Right twice in a row, so this question is off your tricky list. ${lastReview}</p>`
+       :ok&&wasTricky?`<p class="tip"><b>Good!</b> Get this one right once more to take it off your tricky list.</p>`
+       :!ok?`<p class="tip">This question is now on your tricky list. It will come back in later rounds.</p>`:""}
+   </div>
+   <div class="row" style="margin-top:12px"><button class="btn" id="next">${Q.k+1<Q.qs.length?"Next question":"See my score"}</button></div>`;
+  $("#next").focus({preventScroll:true});
+}
+function mcqMiss(e){return `<li><span style="color:var(--muted);font-size:14px">${mcqTag(e)}</span><br>${mcqText(e)}<br><b style="color:var(--blue)">Answer: ${esc(e.syn)}</b><br><span style="color:var(--muted)">${esc(e.meaning)}</span></li>`}
+function mcqRow(e){return `<li><div class="pair"><span style="color:var(--muted);font-size:13px">${mcqTag(e)}</span><br>${mcqText(e)}</div>
+  <button class="star" data-star="${esc(e.key)}" aria-pressed="${tricky.has(e.key)}">Tricky</button>
+  <div class="m"><b style="color:var(--blue)">Answer: ${esc(e.syn)}</b>. ${esc(e.meaning)}${e.his&&e.st!=="unsure"?` <br>In the ${EXAM} you ${e.st==="fixed"||e.st==="changed"?"first ":""}wrote “${esc(e.his)}”.`:""}</div></li>`}
+function renderFq(){
+  const e=F.items[F.k];
+  $("#stage").innerHTML=`
+    <div class="meta"><span>Card ${F.k+1} of ${F.items.length}</span><span>${tricky.has(e.key)?"In my tricky questions":""}</span></div>
+    <button class="flash" id="card" aria-label="Flip card">
+      <p class="qtag">${mcqTag(e)}</p>${mcqPsg(e)}
+      <p class="fq">${mcqText(e)}</p>
+      ${F.flip?`<span class="eq">Answer</span><p class="syn" style="font-size:clamp(20px,4.5vw,28px)">${esc(e.syn)}</p><p class="mean">${esc(e.meaning)}</p>`
+        :`<span class="eq">${CHAPTER.cardHint}</span>`}
+    </button>
+    <div class="row" style="justify-content:space-between">
+      <div class="row"><button class="btn ghost" id="prev">Back</button><button class="btn ghost" id="shuf">Shuffle</button></div>
+      <div class="row">${F.flip?`<button class="btn ghost" id="learning">Still learning</button><button class="btn" id="know">I knew it</button>`:`<button class="btn" id="flip">Show answer</button>`}</div>
+    </div>`;
+  $("#card").onclick=()=>{F.flip=!F.flip;if(F.flip)track.flip();renderFq()};
+  $("#prev").onclick=()=>{F.k=(F.k-1+F.items.length)%F.items.length;F.flip=false;renderFq()};
+  $("#shuf").onclick=()=>{F.items=shuffle(F.items);F.k=0;F.flip=false;renderFq()};
+  if(F.flip){$("#know").onclick=()=>adv();$("#learning").onclick=()=>{loadL();tricky.add(e.key);saveTricky();adv()}}
+  else $("#flip").onclick=()=>{F.flip=true;track.flip();renderFq()};
+}
+
+/* ---------- quiz (forward + reverse) ---------- */
+let Q=null;
+function startQuiz(){
+  let items,mix=null;
+  if(setSel==="new"){const t=unseen();if(!t.length){emptySet("new");return}items=shuffle(t)}
+  else if(setSel==="due"){const t=dueList();if(!t.length){emptySet("due");return}items=shuffle(t)}
+  else if(setSel==="tricky"){const t=W.filter(e=>tricky.has(e.key)).sort((a,b)=>lastAsked(a)-lastAsked(b));if(!t.length){emptyTricky();return}items=shuffle(t)}
+  else{const r=buildRound();items=r.items;mix=r.mix}
+  const qs=items.map(makeQ);
+  Q={qs,k:0,score:0,missed:[],answered:false,rev:mode==="reverse",mix};
+  renderQ();
+}
+function pick3(list,skip){const out=[];for(const x of shuffle(list)){if(out.length===3)break;if(skip(x)||out.includes(x))continue;out.push(x)}return out}
+function makeQ(e){
+  if(e.type==="mcq")return {e,ans:e.syn,kind:"mcq",opts:shuffle(e.o)};
+  const rev=mode==="reverse";
+  if(e.type==="sim"){
+    const strip=s=>s.toLowerCase().replace(/^(a|an|the) /,"");
+    const CL=(CHAPTER.clusters||[]).filter(g=>g.includes(e.adj)).flat();
+    const sameAdj=new Set([e.adj,...CL]);
+    if(!rev){
+      const mine=new Set(e.nouns.map(strip));
+      // nouns that go with this adjective or a near-synonym are never wrong answers
+      W.forEach(x=>{if(sameAdj.has(x.adj))x.nouns.forEach(n=>mine.add(strip(n)))});
+      const cand=[...new Set(W.filter(x=>x!==e).map(x=>x.noun))].filter(n=>!mine.has(strip(n)));
+      return {e,ans:e.noun,kind:"sim",opts:shuffle([e.noun,...pick3(cand,n=>false)])};
+    }
+    const n0=strip(e.noun);
+    const bad=new Set(sameAdj);W.forEach(x=>{if(x.nouns.some(n=>strip(n)===n0))bad.add(x.adj)});
+    const cand=[...new Set(W.map(x=>x.adj))].filter(a=>!bad.has(a));
+    return {e,ans:e.adj,kind:"simrev",opts:shuffle([e.adj,...pick3(cand,a=>false)])};
+  }
+  if(e.type==="prov"){
+    const o=W.filter(x=>x!==e);
+    return rev?{e,ans:e.word,ask:"",kind:"provrev",opts:shuffle([e.word,...pick3(o.map(x=>x.word),x=>false)])}
+              :{e,ans:e.syn,ask:e.word,kind:"prov",opts:shuffle([e.syn,...pick3(o.map(x=>x.syn),x=>false)])};
+  }
+  if(e.type==="pv"){
+    const base=CHAPTER.family===false?"\u0000":e.word.split(" ")[0];
+    const others=W.filter(x=>x.type==="pv"&&x.word!==e.word&&x.tag!==e.tag);
+    if(!rev){
+      const fam=shuffle(others.filter(x=>x.word.split(" ")[0]===base)),rest=shuffle(others);
+      const opts=[e.syn];for(const x of fam.concat(rest)){if(opts.length===4)break;if(!opts.includes(x.syn))opts.push(x.syn)}
+      const shown=(e.sentence.match(/\{([^}]+)\}/)||[,e.word])[1];
+      return {e,ans:e.syn,ask:shown,kind:"pv",opts:shuffle(opts)};
+    }
+    const badPV=new Set(W.filter(x=>x.type==="pv"&&x.tag===e.tag).map(x=>x.word));
+    const cand=[...new Set(W.filter(x=>x.type==="pv"&&!badPV.has(x.word)).map(x=>x.word))];
+    const fam=shuffle(cand.filter(w=>w.split(" ")[0]===base)),rest=shuffle(cand);
+    const opts=[e.word];for(const w of fam.concat(rest)){if(opts.length===4)break;if(!opts.includes(w))opts.push(w)}
+    return {e,ans:e.word,ask:e.syn,kind:"pvrev",opts:shuffle(opts)};
+  }
+  if(e.type==="sub"){
+    const pool=W.filter(x=>x!==e&&!e.bf.has(x.word));
+    return rev?{e,ans:e.syn,ask:e.word,kind:"subrev",opts:shuffle([e.syn,...pick3(pool.map(x=>x.syn),x=>x===e.syn)])}
+              :{e,ans:e.word,ask:e.syn,kind:"sub",opts:shuffle([e.word,...pick3(pool.map(x=>x.word),x=>x===e.word)])};
+  }
+  if(e.type==="homo"){
+    const ws=e.grp.map(g=>g.w);
+    return rev?{e,ans:e.word,ask:e.meaning,kind:"homorev",opts:shuffle(ws)}:{e,ans:e.word,ask:e.word,kind:"homo",opts:shuffle(ws)};
+  }
+  if(e.type==="prefix"){
+    if(!rev){
+      const plaus=e.fakes.filter(x=>/^(un|dis|in|im)/.test(x)||(x.startsWith("il")&&/^l/i.test(e.word))||(x.startsWith("ir")&&/^r/i.test(e.word)));
+      let fk=shuffle(plaus).slice(0,3);if(fk.length<3)fk=fk.concat(shuffle(e.fakes.filter(x=>!fk.includes(x))).slice(0,3-fk.length));
+      return {e,ans:e.syn,ask:e.word,kind:"prefix",opts:shuffle([e.syn,...fk])};
+    }
+    const o=pick3(W.filter(x=>x.type==="prefix").map(x=>x.word),x=>x===e.word);
+    return {e,ans:e.word,ask:e.syn,kind:"prefixrev",opts:shuffle([e.word,...o])};
+  }
+  if(e.type==="ful"){
+    const pool=W.filter(x=>x.type==="ful"&&x!==e).map(x=>rev?x.word:x.syn);
+    const ans=rev?e.word:e.syn;
+    return {e,ans,ask:rev?e.syn:e.word,kind:"ful",opts:shuffle([ans,...pick3(pool,x=>x===ans)])};
+  }
+  const A=alts(e.syn);
+  if(!rev){
+    const ans=A[Math.floor(Math.random()*A.length)];
+    const o=pick3(PAIRTERMS,x=>e.bf.has(x.toLowerCase())||x.toLowerCase()===e.word.toLowerCase()||A.includes(x));
+    return {e,ans,ask:e.word,kind:"pair",opts:shuffle([ans,...o])};
+  }
+  const o=pick3(PAIRTERMS,x=>e.br.has(x.toLowerCase())||x===e.word||A.includes(x));
+  return {e,ans:e.word,ask:show(e.syn),kind:"pair",opts:shuffle([e.word,...o])};
+}
+function renderQ(){
+  const {qs,k,score,rev}=Q;const q=qs[k];const e=q.e;
+  const pct=Math.round(k/qs.length*100);
+  $("#stage").innerHTML=`
+    <div class="meta"><span>Question ${k+1} of ${qs.length}</span><span>${Q.mix?mixLabel(Q.mix)+" · ":""}Score ${score}</span></div>
+    <div class="progress"><i style="width:${pct}%"></i></div>
+    ${q.kind==="mcq"?mcqQ(e):q.kind==="sim"?`<p class="sentence">${simBlank(e,"noun")}</p><p class="ask">${CHAPTER.forwardPrompt()}</p>`
+     :q.kind==="simrev"?`<p class="sentence">${simBlank(e,"adj")}</p><p class="ask">${CHAPTER.reversePrompt()}</p>`
+     :q.kind==="provrev"?`<p class="sentence">${esc(e.sentence)}</p><p class="ask">${CHAPTER.reversePrompt()}</p>`
+     :q.kind==="prov"?`<p class="sentence" style="font-weight:700">“${esc(e.word)}”</p><p class="ask">${CHAPTER.forwardPrompt()} ${sayBtn(e.word)}</p>`
+     :rev?`<p class="ask">${CHAPTER.reversePrompt(esc(q.ask))} ${q.kind==="homorev"||q.kind==="subrev"||q.kind==="pvrev"?sayBtn(e.word):sayBtn(q.ask)}</p>`
+         :q.kind==="pv"?`<p class="sentence">${sentenceHTML(e)}</p><p class="ask">${CHAPTER.forwardPrompt(esc(q.ask))} ${sayBtn(q.ask)}</p>`
+         :q.kind==="sub"?`<p class="sentence">${phraseHTML(e)}</p><p class="ask">${CHAPTER.forwardPrompt(esc(e.syn))}</p>`
+         :q.kind==="homo"?`<p class="sentence">${blankHTML(e)}</p><p class="ask">${CHAPTER.forwardPrompt()} ${sayBtn(e.word)}</p><p class="hint">Tap the speaker to hear the word. All the choices sound the same, so think about the meaning.</p>`
+         :`<p class="sentence">${sentenceHTML(e)}</p><p class="ask">${(q.kind==="prefix"?CHAPTER.prefixPrompt:CHAPTER.forwardPrompt)(esc(e.word))} ${sayBtn(e.word)}</p>`}
+    <div class="opts${q.opts.some(o=>o.length>26)?" one":""}">${q.opts.map((o,i)=>`<button class="opt" data-o="${esc(o)}"><span class="k">${"ABCD"[i]}</span><span>${esc(o)}</span></button>`).join("")}</div>
+    <div id="fb"></div>
+    <p class="hint">Tip: press 1–4 to answer and Enter for the next question.</p>`;
+  Q.answered=false;
+}
+function mixLabel(m){const p=[];if(m.nNew)p.push(m.nNew+" new");if(m.nTricky)p.push(m.nTricky+" tricky");if(m.nReview)p.push(m.nReview+" review");return p.join(", ")}
+function owner(t,rev){ // which list entry does a wrong option belong to?
+  return rev?W.find(x=>x.word===t):W.find(x=>x.syn===t);
+}
+function answer(o){
+  if(Q.answered)return;Q.answered=true;
+  const q=Q.qs[Q.k],e=q.e,ok=o===q.ans,rev=Q.rev;
+  document.querySelectorAll(".opt").forEach(b=>{b.disabled=true;const v=b.dataset.o;if(v===q.ans)b.classList.add("right");else if(v===o)b.classList.add("wrong")});
+  const wasTricky=tricky.has(e.key);
+  if(ok){Q.score++;}else{Q.missed.push(e)}
+  const graduated=record(e.key,ok);fillSets();
+  track.q(ok,e.word);
+  if(e.type==="mcq"){mcqFb(o,ok,q,e,graduated,wasTricky);return}
+  let why="";
+  if(!ok){
+    if(q.kind==="prefix")why=`<p><b>${esc(o)}</b> is not a real word. The opposite of <b>${esc(e.word)}</b> is <b>${esc(e.syn)}</b>.</p>`;
+    else if(q.kind==="sim"){const w=W.find(x=>x.noun===o);why=w?`<p>“As ${esc(e.adj)} as ${esc(o)}” is not the saying. <b>${esc(cap(o))}</b> goes with <b>as ${esc(w.adj)} as ${esc(o)}</b>.</p>`:""}
+    else if(q.kind==="simrev"){const w=W.find(x=>x.adj===o);why=w?`<p>“As ${esc(o)} as ${esc(e.noun)}” is not the saying. The simile with <b>${esc(o)}</b> is <b>as ${esc(o)} as ${esc(w.noun)}</b>.</p>`:""}
+    else if(q.kind==="prov"){const w=W.find(x=>x.syn===o);why=w?`<p>You picked “${esc(o)}”. That is the meaning of <b>${esc(w.word)}</b>.</p>`:""}
+    else if(q.kind==="provrev"){const w=W.find(x=>x.word===o);why=w?`<p>You picked <b>${esc(o)}</b>, which means ${esc(w.syn)}.</p>`:""}
+    else if(q.kind==="pv"){const w=W.find(x=>x.syn===o);why=w?`<p>You picked “${esc(o)}”. That is what <b>${esc(w.word)}</b> means.</p>`:""}
+    else if(q.kind==="pvrev"){const ws=W.filter(x=>x.word===o).map(x=>x.syn);why=ws.length?`<p>You picked <b>${esc(o)}</b>, which means ${ws.map(esc).join(", or ")}.</p>`:""}
+    else if(q.kind==="subrev"){const w=W.find(x=>x.syn===o);why=w?`<p>You picked “${esc(o)}”. That phrase goes with <b>${esc(w.word)}</b>.</p>`:""}
+    else if(e.type==="sub"&&gloss(o))why=`<p>You picked <b>${esc(o)}</b>, which means ${esc(gloss(o))}.</p>`;
+    else if(e.grp)why=`<p>You picked <b>${esc(o)}</b>. It sounds the same, but it means ${esc(gloss(o))}.</p>`;
+    else if(gloss(o))why=`<p>You picked <b>${esc(o)}</b>, which means ${esc(gloss(o))}.</p>`;
+  }
+  const praise=["Well done!","Correct!","Yes, that’s right!","Great job!","Spot on!"];
+  $("#fb").innerHTML=`<div class="fb ${ok?"ok":"no"}">
+     <h3>${ok?praise[Math.floor(Math.random()*praise.length)]:`Not quite. The answer is “${esc(q.ans)}”.`}</h3>
+     ${e.type==="sim"?`<p><b>${esc(cap(e.word))}</b> means ${esc(e.syn)}.</p><p><b>Why:</b> ${esc(e.lit)}</p>`
+     :e.type==="prov"?`<p><b>“${esc(e.word)}”</b> means ${esc(e.syn)}.</p><p><b>Picture it:</b> ${esc(e.lit)}</p>`
+     :e.type==="pv"?`<p><b>${esc(cap(e.word))}</b> here means <b>${esc(e.syn)}</b>.</p>${(()=>{const o=W.filter(x=>x.word===e.word&&x!==e);return o.length?`<p>It can also mean: ${o.map(x=>esc(x.syn)).join("; ")}.</p>`:""})()}${e.lit?`<p><b>Picture it:</b> ${esc(e.lit)}</p>`:""}`
+     :e.grp?e.grp.map(g=>`<p${g.w===e.word?' style="font-weight:700"':""}><b>${esc(cap(g.w))}</b> means ${esc(g.m)}.</p>`).join(""):`<p><b>${esc(cap(e.word))}</b> means ${esc(e.meaning)}.</p>
+     ${e.am?`<p><b>${esc(cap(show(e.syn)))}</b> means ${esc(e.am)}.</p>`:""}`}
+     ${e.type==="pv"||e.type==="prov"||e.type==="sim"?"":`<p>${CHAPTER.relation(esc(e.word),esc(show(e.syn)))}</p>`}
+     ${ruleHTML(e)}
+     ${why}
+     <p class="sentence" style="font-size:17px">${e.type==="prov"?`<b>Example:</b> ${esc(e.sentence)}`:sentenceHTML(e,true)}</p>
+     ${tipHTML(e)}
+     ${graduated?"":rvTip()}
+     ${graduated?`<p class="tip"><b>Nice!</b> Right twice in a row, so <b>${esc(e.word)}</b> is off your tricky list. ${lastReview}</p>`
+       :ok&&wasTricky?`<p class="tip"><b>Good!</b> Get <b>${esc(e.word)}</b> right once more to take it off your tricky list.</p>`
+       :!ok?`<p class="tip"><b>${esc(e.word)}</b> is now on your tricky list. It will come back in later rounds.</p>`:""}
+   </div>
+   <div class="row" style="margin-top:12px"><button class="btn" id="next">${Q.k+1<Q.qs.length?"Next question":"See my score"}</button></div>`;
+  $("#next").focus({preventScroll:true});
+}
+function next(){if(!Q||Q.k>=Q.qs.length)return; /* score screen already shown: extra Enter presses must not count the round again */ Q.k++;if(Q.k<Q.qs.length)renderQ();else results()}
+function results(){
+  const {score,qs,missed}=Q;const pct=score/qs.length;
+  track.quiz();flush();
+  const msg=pct===1?"Perfect score!":pct>=.8?"Excellent work!":pct>=.5?"Good effort. Keep practising!":"Keep going. Every try helps you remember!";
+  fillSets();
+  $("#stage").innerHTML=`
+    <div class="row" style="justify-content:space-between"><div><div class="score">${score}/${qs.length}</div><p class="ask" style="margin-top:6px">${msg}</p></div></div>
+    ${missed.length?`<div><p class="ask" style="font-size:18px">${CHAPTER.missHead||"Words to look at again"}</p>
+      <ul class="missed">${missed.map(e=>e.type==="mcq"?mcqMiss(e):`<li><b>${esc(e.word)}</b> ${CHAPTER.joiner} <b style="color:var(--blue)">${esc(show(e.syn))}</b><br><span style="color:var(--muted)">${esc(cap(e.word))}: ${esc(e.meaning)}.${e.am?` ${esc(cap(show(e.syn)))}: ${esc(e.am)}.`:""}</span></li>`).join("")}</ul>
+      <p class="hint" style="margin-top:8px">These are on your tricky list. They will come back in later rounds until you get each one right twice in a row.</p></div>`:""}
+    <div class="row">
+      <button class="btn" id="again">Next round</button>
+      ${missed.length?`<button class="btn ghost" id="redo">Practise these again</button>`:""}
+    </div>`;
+  $("#again").onclick=startQuiz;
+  if(missed.length)$("#redo").onclick=()=>{const m=missed.slice();Q={qs:shuffle(m).map(e=>{const old=qs.find(x=>x.e===e);return {...old,opts:shuffle(old.opts)}}),k:0,score:0,missed:[],answered:false,rev:Q.rev};renderQ()};
+}
+function emptySet(k){
+  $("#stage").innerHTML=k==="new"?`<p class="ask">No new ${IW}s left</p><p>You have seen every ${IW} here. Choose “Next round” or your tricky ${IW}s to practise again.</p>`
+    :`<p class="ask">Nothing to review today</p><p>When you learn a tricky ${IW}, it comes back here after ${REVIEW_DAYS[0]} days and again after ${REVIEW_DAYS[1]} more days, to check that you still remember it.</p>`;
+}
+function emptyTricky(){
+  $("#stage").innerHTML=`<p class="ask">No tricky ${IW}s yet</p><p>${IW==="word"?"Words":"Questions"} you get wrong in a quiz, or mark “Still learning” on a flashcard, are saved here so you can practise them again. Choose another option above to start.</p>`;
+}
+
+/* ---------- flashcards ---------- */
+let F=null;
+function startLearn(){const p=pool();if(!p.length){if(setSel==="new")emptySet("new");else emptyTricky();return}F={items:p.slice(),k:0,flip:false};renderF()}
+function renderF(){
+  if(F.items[F.k].type==="mcq"){renderFq();return}
+  const e=F.items[F.k];
+  $("#stage").innerHTML=`
+    <div class="meta"><span>Card ${F.k+1} of ${F.items.length}</span><span>${tricky.has(e.key)?"In my tricky words":""}</span></div>
+    <button class="flash" id="card" aria-label="Flip card">
+      <p class="big"${e.word.length>20?' style="font-size:clamp(22px,5vw,30px)"':""}>${esc(!F.flip&&e.front?e.front:e.word)}</p>
+      ${F.flip?`<span class="eq">${CHAPTER.pairWord}</span><p class="syn">${esc(show(e.syn))}</p>${e.am?`<p class="mean" style="font-size:15px;color:var(--muted)">(${esc(show(e.syn))}: ${esc(e.am)})</p>`:""}
+        ${e.meaning!==e.syn?`<p class="mean">${esc(cap(e.meaning))}.</p>`:""}${e.lit?`<p class="mean" style="font-size:15px;color:var(--muted)">${e.type==="sim"?"Why":"Picture it"}: ${esc(e.lit)}</p>`:""}<p class="sentence" style="font-size:18px">${sentenceHTML(e)}</p>${e.note?`<p class="mean" style="font-size:15px;color:var(--muted)">${esc(e.note)}</p>`:""}${CHAPTER.rules&&CHAPTER.rules[e.g]?`<p class="mean" style="font-size:15px;color:var(--muted)">${CHAPTER.rules[e.g]}</p>`:""}`
+      :`<span class="eq">${CHAPTER.cardHint}</span>`}
+    </button>
+    <div class="row" style="justify-content:space-between">
+      <div class="row">${sayBtn(e.word)}<button class="btn ghost" id="prev">Back</button><button class="btn ghost" id="shuf">Shuffle</button></div>
+      <div class="row">${F.flip?`<button class="btn ghost" id="learning">Still learning</button><button class="btn" id="know">I knew it</button>`:`<button class="btn" id="flip">Show answer</button>`}</div>
+    </div>`;
+  $("#card").onclick=()=>{F.flip=!F.flip;if(F.flip)track.flip();renderF()};
+  $("#prev").onclick=()=>{F.k=(F.k-1+F.items.length)%F.items.length;F.flip=false;renderF()};
+  $("#shuf").onclick=()=>{F.items=shuffle(F.items);F.k=0;F.flip=false;renderF()};
+  if(F.flip){
+    $("#know").onclick=()=>adv();
+    $("#learning").onclick=()=>{loadL();tricky.add(e.key);saveTricky();adv()};
+  }else $("#flip").onclick=()=>{F.flip=true;track.flip();renderF()};
+}
+function adv(){track.card();F.fc=false;fillSets();F.k=(F.k+1)%F.items.length;F.flip=false;renderF()}
+
+/* ---------- word list ---------- */
+function startList(){
+  $("#stage").innerHTML=`<input type="search" id="q" placeholder="Search a word or meaning" aria-label="Search">
+    <p class="hint" id="count"></p><ul class="wl" id="wl"></ul>`;
+  const draw=()=>{const t=$("#q").value.trim().toLowerCase();
+    const items=pool().filter(e=>!t||e.word.toLowerCase().includes(t)||e.syn.toLowerCase().includes(t)||e.meaning.toLowerCase().includes(t));
+    $("#count").textContent=`${items.length} ${IW}${items.length===1?"":"s"}. Tap “Tricky” to save a ${IW} for extra practice.`;
+    $("#wl").innerHTML=items.map(e=>e.type==="mcq"?mcqRow(e):`<li><div class="pair"><b>${esc(e.word)}</b> ${CHAPTER.joiner} <span>${esc(show(e.syn))}</span>${e.skip?` <small style="color:var(--bad)">(not in quizzes)</small>`:""}</div>
+      <button class="star" data-star="${esc(e.key)}" aria-pressed="${tricky.has(e.key)}">Tricky</button>
+      <div class="m"><b>${esc(e.word)}</b>: ${esc(e.meaning)}.${e.am?` <b>${esc(show(e.syn))}</b>: ${esc(e.am)}.`:""}<br><i>${esc(e.sentence.replace(/[{}]/g,""))}</i>${e.note?` <br>${/tip/i.test(e.note.slice(0,12))?"":"Tip: "}${esc(e.note)}`:""}</div></li>`).join("");};
+  $("#q").oninput=draw;draw();
+}
+
+
+/* ---------- usage tracking ---------- */
+const UKEY=CHAPTER.key+"-usage"+(HOSTED&&LEARNER?"-"+LEARNER.toLowerCase():"");
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+let U={days:{}};try{U=JSON.parse(localStorage.getItem(UKEY)||'{"days":{}}')}catch(e){}
+let DEV="";try{DEV=localStorage.getItem("vocab-device")||"";if(!DEV){DEV=Math.random().toString(36).slice(2,10);localStorage.setItem("vocab-device",DEV)}}catch(e){DEV=Math.random().toString(36).slice(2,10)}
+const loadU=()=>{try{const x=JSON.parse(localStorage.getItem(UKEY)||"null");if(x&&x.days)U=x}catch(e){}};
+/* re-read before every change, so two open tabs add to each other instead of overwriting */
+const day=(k=today())=>{loadU();return U.days[k]||(U.days[k]={questions:0,correct:0,cards:0,quizzes:0,seconds:0,missed:[]})};
+const saveU=()=>{try{localStorage.setItem(UKEY,JSON.stringify(U))}catch(e){}};
+let DB=null,dirty=false,writing=false,REMOTE=null,remoteState="loading";
+const track={
+  q(ok,word){const d=day();d.questions++;const tq=d.tq||(d.tq={});tq[mode]=(tq[mode]||0)+1;if(ok)d.correct++;else if(!d.missed.includes(word)){d.missed.push(word);if(d.missed.length>60)d.missed.shift()}saveU();dirty=true;scheduleSave()},
+  card(){day().cards++;saveU();dirty=true;scheduleSave()},
+  flip(){if(F.fc)return;F.fc=true;const d=day();d.flips=(d.flips||0)+1;saveU();dirty=true;scheduleSave()},
+  quiz(){day().quizzes++;saveU();dirty=true;flush()}
+};
+/* ---------- time ----------
+   Active time: the page is on screen and was tapped/scrolled/typed on within the idle limit.
+   On-screen time: the page is on screen at all. Both are worked out from timestamps, so a
+   browser that runs timers late cannot lose time. Each visit is logged as a session. */
+const IDLE=()=>mode==="list"||mode==="progress"?90000:30000, SESS_GAP=600000, STEP_MAX=120000;
+const TAB=Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const r1=x=>Math.round(x*10)/10;
+let lastAct=Date.now(),lastT=Date.now(),onScreen=document.visibilityState==="visible",sess=null,sessN=0;
+function accrue(){
+  const now=Date.now(),from=lastT;lastT=now;
+  if(!onScreen||now<=from)return;
+  const step=now-from;if(step>STEP_MAX)return; // page was frozen (device asleep): count nothing
+  const act=Math.max(0,Math.min(now,lastAct+IDLE())-from)/1000,vis=step/1000;
+  if(!sess||from-sess.b>SESS_GAP)sess={id:TAB+"-"+(++sessN),a:from,b:now};else sess.b=now;
+  const d=day();
+  d.seconds=r1((d.seconds||0)+act);d.vis=r1((d.vis||0)+vis);
+  const t=d.tabs||(d.tabs={});t[mode]=r1((t[mode]||0)+act);
+  const ss=d.sess||(d.sess=[]);let e=ss.find(x=>x.id===sess.id);
+  if(!e){e={id:sess.id,a:sess.a,b:now,act:0,vis:0};ss.push(e);if(ss.length>40)ss.shift()}
+  e.b=now;e.act=r1(e.act+act);e.vis=r1(e.vis+vis);
+  saveU();dirty=true;
+}
+["pointerdown","keydown","scroll"].forEach(ev=>addEventListener(ev,()=>{accrue();lastAct=Date.now()},{passive:true,capture:true}));
+setInterval(accrue,5000);
+let saveState="checking",saveErr="",savedAt=null,pendingSave=false,saveTimer=null;
+function saveNote(){const el=document.getElementById("saveNote");if(!el)return;
+  const t=savedAt?savedAt.toLocaleTimeString("en-SG",{hour:"numeric",minute:"2-digit"}):"";
+  el.className="savenote "+saveState;
+  el.textContent=saveState==="checking"?"Checking where progress is saved…"
+    :saveState==="local"?(HOSTED?"Progress is saved on this device only.":"Not signed in to Claude: progress is saved on this device only.")
+    :saveState==="saving"?(HOSTED?`Saving progress for ${LEARNER}…`:"Saving progress to your account…")
+    :saveState==="saved"?`Progress saved ${HOSTED?"online for "+LEARNER:"to your account"}${t?" at "+t:""}.`
+    :saveState==="ready"?(HOSTED?`Practising as ${LEARNER}: progress is saved online.`:"Signed in: progress will be saved to your account.")
+    :`Couldn’t save to your account (${saveErr}). Progress is kept on this device for now; it will retry.${HOSTED?"":" If the page says “Can view” at the top, ask for edit access."}`}
+function scheduleSave(){if(!DB)return;clearTimeout(saveTimer);saveTimer=setTimeout(flush,1200)}
+const writeDay=(k,d)=>DB.doc("usage/"+k+"_"+DEV).set({date:k,device:DEV,chapter:CHAPTER.num,questions:d.questions,correct:d.correct,cards:d.cards,quizzes:d.quizzes,seconds:d.seconds,vis:d.vis||0,sess:(d.sess||[]).map(({a,b,act,vis})=>({a,b,act,vis})),tabs:d.tabs||{},tq:d.tq||{},flips:d.flips||0,missed:(d.missed||[]).slice(-60),updatedAt:new Date().toISOString()});
+/* earlier days (last 7) that were never confirmed as saved online */
+const unsentDays=()=>{loadU();const t=today(),lim=new Date(Date.now()-7*864e5).toISOString().slice(0,10);return Object.keys(U.days).filter(k=>k<t&&k>=lim&&!(U.synced&&U.synced[k]))};
+async function flush(){
+  if(!DB)return;
+  if(writing){pendingSave=true;return}
+  if(!learnerDirty&&!dirty)return;
+  writing=true;pendingSave=false;saveState="saving";saveNote();
+  const errs=[];
+  if(dirty){dirty=false;const k=today();
+    try{await writeDay(k,day(k))}
+    catch(e){dirty=true;errs.push("daily record: "+((e&&(e.code||e.message))||"unknown"))}}
+  for(const k of unsentDays()){try{await writeDay(k,day(k));loadU();(U.synced||(U.synced={}))[k]=1;saveU()}catch(e){}}
+  if(learnerDirty){learnerDirty=false;loadL();
+    try{await DB.doc("learner/main").set({items:Object.entries(L.seen).map(([k,v])=>({k,n:v.n||0,o:v.ok||0,s:v.streak||0,t:v.last||0,...(v.r?{r:v.r,d:v.d}:{})})),rv:L.rv||0,tricky:[...tricky],updatedAt:L.updatedAt||Date.now()})}
+    catch(e){learnerDirty=true;errs.push("word progress: "+((e&&(e.code||e.message))||"unknown"))}}
+  if(errs.length){saveState="error";saveErr=errs.join("; ");setTimeout(flush,15000)}
+  else{saveState="saved";savedAt=new Date();saveErr=""}
+  writing=false;saveNote();
+  if(pendingSave)flush();
+}
+document.addEventListener("visibilitychange",()=>{accrue();onScreen=document.visibilityState==="visible";lastT=Date.now();if(onScreen)lastAct=Date.now();else flush()});
+addEventListener("pagehide",()=>{accrue();flush()});
+(async()=>{
+  try{if(!HOSTED){DB=await window.claude.use("db")}
+    else if(LEARNER){DB=supaDB(LEARNER)}
+    else{saveState="local";saveNote();remoteState="none";return}
+    if(!DB){saveState="local";saveNote();remoteState="none";if(mode==="progress")startProgress();return}
+    saveState="ready";saveNote();
+    const timer=setTimeout(()=>{if(remoteState==="loading"){remoteState="slow";if(mode==="progress")startProgress()}},10000);
+    DB.collection("usage").onSnapshot(s=>{
+      if(!s.metadata?.fromCache){clearTimeout(timer)}
+      REMOTE=s.docs.map(x=>x.data());remoteState="ok";if(mode==="progress")startProgress();
+    },()=>{clearTimeout(timer);remoteState="none";if(mode==="progress")startProgress()});
+    try{const s=await DB.doc("learner/main").get();const r=s.exists?s.data():null;
+      let rs=null;if(r&&Array.isArray(r.items)){rs={};r.items.forEach(it=>{if(Array.isArray(it)){const [k,n,ok,streak,last]=it;rs[k]={n,ok,streak,last}}else if(it&&it.k)rs[it.k]={n:it.n,ok:it.o,streak:it.s,last:it.t,...(it.r?{r:it.r,d:it.d}:{})}})}else if(r&&r.seen)rs=r.seen;
+      if(rs&&(r.updatedAt||0)>(L.updatedAt||0)){L={seen:rs,tricky:r.tricky||[],updatedAt:r.updatedAt,rv:r.rv||0};tricky=new Set(known(L.tricky));mig();try{localStorage.setItem(LKEY,JSON.stringify(L))}catch(e){}fillSets();if(!Q||(Q.k===0&&!Q.answered))go()}
+      else if(L.updatedAt)learnerDirty=true;
+    }catch(e){}
+    const dd=day();if(dd.questions||dd.cards||dd.seconds||dd.vis)dirty=true;if(unsentDays().length)dirty=true;flush();
+  }catch(e){saveState="error";saveErr=(e&&(e.code||e.message))||"unknown";saveNote();remoteState="none"}
+})();
+const fmtTime=s=>{s=Math.round(s);if(s<60)return s?s+" sec":"0 min";const m=Math.round(s/60);return m<60?m+" min":Math.floor(m/60)+" h "+(m%60)+" min"};
+function rows(){ // per-day totals, all devices
+  const by={};
+  const add=(k,d)=>{const r=by[k]||(by[k]={date:k,questions:0,correct:0,cards:0,quizzes:0,seconds:0,missed:new Set()});
+    r.questions+=d.questions||0;r.correct+=d.correct||0;r.cards+=d.cards||0;r.quizzes+=d.quizzes||0;r.seconds+=d.seconds||0;(d.missed||[]).forEach(w=>r.missed.add(w))};
+  if(REMOTE){REMOTE.forEach(d=>{if(d.device!==DEV)add(d.date,d)})}
+  Object.entries(U.days).forEach(([k,d])=>add(k,d)); // this device: local copy is always the freshest
+  return Object.values(by).sort((a,b)=>a.date<b.date?1:-1);
+}
+function sum(rs){return rs.reduce((a,r)=>({questions:a.questions+r.questions,correct:a.correct+r.correct,cards:a.cards+r.cards,seconds:a.seconds+r.seconds,days:a.days+1}),{questions:0,correct:0,cards:0,seconds:0,days:0})}
+function tile(lab,s){const acc=s.questions?Math.round(s.correct/s.questions*100)+"% correct":"no questions yet";
+  return `<div class="tile"><span class="lab">${lab}</span><span class="val">${fmtTime(s.seconds)}</span><span class="det">${s.questions} questions · ${acc}</span><span class="det">${s.cards} flashcard${s.cards===1?"":"s"}</span></div>`}
+function startProgress(){
+  flush();
+  const rs=rows();const t=today();
+  const wk=new Date();wk.setDate(wk.getDate()-6);const wkey=wk.getFullYear()+"-"+String(wk.getMonth()+1).padStart(2,"0")+"-"+String(wk.getDate()).padStart(2,"0");
+  const src=remoteState==="ok"?"Practice from every device that opens this page is added up here."
+    :remoteState==="loading"?"Loading practice from other devices…"
+    :remoteState==="slow"?"Can’t reach saved practice from other devices right now. Showing this device only."
+    :"Showing practice on this device only.";
+  const nice=k=>{const [y,m,d]=k.split("-").map(Number);return new Date(y,m-1,d).toLocaleDateString("en-SG",{weekday:"short",day:"numeric",month:"short"})};
+  $("#stage").innerHTML=`
+    <p class="ask">Practice record</p>
+    <p style="margin:0">${IW==="word"?"Words":"Questions"} practised: <b>${known(Object.keys(L.seen)).length}</b> of ${W.length} · Tricky right now: <b>${tricky.size}</b> · Learned (right and not tricky): <b>${W.filter(e=>L.seen[e.key]&&!tricky.has(e.key)&&L.seen[e.key].ok>0).length}</b></p>
+    <div class="tiles">${tile("Today",sum(rs.filter(r=>r.date===t)))}${tile("Last 7 days",sum(rs.filter(r=>r.date>=wkey)))}${tile("All time",sum(rs))}</div>
+    ${rs.length?`<div class="tbl"><table><thead><tr><th>Day</th><th class="n">Time</th><th class="n">Qns</th><th class="n">Right</th><th class="n">Cards</th></tr></thead><tbody>
+      ${rs.map(r=>`<tr><td>${nice(r.date)}</td><td class="n">${fmtTime(r.seconds)}</td><td class="n">${r.questions}</td><td class="n">${r.questions?Math.round(r.correct/r.questions*100)+"%":"–"}</td><td class="n">${r.cards}</td></tr>${r.missed.size?`<tr><td colspan="5" style="font-size:14px;color:var(--muted);padding-top:0">Missed: ${esc([...r.missed].slice(0,15).join(", "))}${r.missed.size>15?` and ${r.missed.size-15} more`:""}</td></tr>`:""}`).join("")}
+      </tbody></table></div>`:`<p>No practice recorded yet. Time counts while the page is open and being used; each answered question and flashcard is added here.</p>`}
+    <p class="src">${src} Time only counts while the page is open and being used (it pauses after 30 seconds with no taps, or 90 seconds on the word list).</p>`;
+}
+
+/* ---------- wiring ---------- */
+function go(){
+  if(HOSTED&&!LEARNER){namePrompt();return}
+  try{localStorage.setItem(CHAPTER.key+"-mode",mode)}catch(e){}
+  fillSets();
+  document.querySelectorAll("[data-mode]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.mode===mode));
+  const quizish=mode==="quiz"||mode==="reverse";
+  $("#bar").hidden=mode==="progress";$("#status").hidden=mode==="progress";flush();
+  if(mode==="progress"){startProgress();return}
+  if(quizish)startQuiz();else if(mode==="learn")startLearn();else startList();
+}
+document.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>{mode=b.dataset.mode;setSel="";go()});
+$("#set").onchange=e=>{setSel=e.target.value;go()};
+document.addEventListener("click",ev=>{
+  const o=ev.target.closest(".opt");if(o&&Q){answer(o.dataset.o);return}
+  if(ev.target.closest("#next")){next();return}
+  const s=ev.target.closest("[data-say]");if(s){ev.stopPropagation();say(s.dataset.say);return}
+  const st=ev.target.closest("[data-star]");if(st){const w=st.dataset.star;loadL();tricky.has(w)?tricky.delete(w):tricky.add(w);saveTricky();st.setAttribute("aria-pressed",tricky.has(w));fillSets();}
+},true);
+document.addEventListener("keydown",ev=>{
+  if(!(mode==="quiz"||mode==="reverse")||!Q||ev.target.tagName==="INPUT"||ev.target.tagName==="SELECT")return;
+  if(!Q.answered&&/^[1-4]$/.test(ev.key)){const b=document.querySelectorAll(".opt")[+ev.key-1];if(b)answer(b.dataset.o)}
+  else if(Q.answered&&ev.key==="Enter"&&document.activeElement?.id!=="next"){ev.preventDefault();next()}
+});
+
+$("#title").textContent=CHAPTER.title;
+$("#sub").textContent=`${CHAPTER.label||"Chapter "+CHAPTER.num} · ${W.length} ${CHAPTER.unit||"words"} · ${CHAPTER.pages}`;
+$("#rule").innerHTML=CHAPTER.rule;
+$("#foot").textContent=CHAPTER.footer||`Words from Chapter ${CHAPTER.num} (${CHAPTER.pages}). Meanings and example sentences are written in simple English for practice.`;
+if(HOSTED){const w=$("#who");w.hidden=false;w.innerHTML=(LEARNER?`Practising as <b>${esc(LEARNER)}</b> · <button id="chg">Change name</button> · `:"")+`<a href="index.html">All chapters</a>`;const c=$("#chg");if(c)c.onclick=()=>{try{localStorage.removeItem("vocab-learner")}catch(e){}location.reload()}}
+if(CHAPTER.noReverse){$("#m-reverse").hidden=true;$(".modes").style.gridTemplateColumns="repeat(3,1fr)";if(mode==="reverse")mode="quiz"}
+if(CHAPTER.listLabel)$("#m-list").textContent=CHAPTER.listLabel;
+fillSets();go();
+})();
+</script>
+</body></html>
