@@ -58,7 +58,7 @@ input{flex:1 1 200px;background:var(--surface);color:var(--ink);border:2px solid
 <div class="wrap">
   <header>
     <h1>English <mark>Vocabulary</mark> Practice</h1>
-    <p class="sub">Chapters 54–61, Wordly Wise lessons, Phrasal Verbs A–Z and Prelim Paper 2025</p>
+    <p class="sub">Chapters 54–61, Wordly Wise lessons, Phrasal Verbs A–Z, My Mistakes and Skills Practice</p>
   </header>
   <div id="who" class="who"></div>
   <div id="main"></div>
@@ -176,27 +176,27 @@ const CH=[
   {n:20019,label:"PV S19",t:"Phrasal Verbs · Set 19 (sweep up – throw up)",f:"pv-19.html",total:34,u:"meanings"},
   {n:20020,label:"PV S20",t:"Phrasal Verbs · Set 20 (tick off – wander off)",f:"pv-20.html",total:33,u:"meanings"},
   {n:20021,label:"PV S21",t:"Phrasal Verbs · Set 21 (warm up – zoom off)",f:"pv-21.html",total:33,u:"meanings"}/*PV-END*//*PP-START*/,
-  {n:30001,label:"PP 1",t:"Prelim 2025 · My Prelim Mistakes",f:"pp-01.html",total:86,u:"questions"},
-  {n:30002,label:"PP 2",t:"Prelim 2025 · Subject–Verb Agreement & Question Tags",f:"pp-02.html",total:32,u:"questions"},
-  {n:30003,label:"PP 3",t:"Prelim 2025 · Spelling for Editing",f:"pp-03.html",total:32,u:"questions"},
-  {n:30004,label:"PP 4",t:"Prelim 2025 · Synthesis: Reported Speech & Passive",f:"pp-04.html",total:20,u:"questions"},
-  {n:30005,label:"PP 5",t:"Prelim 2025 · Compre Cloze: Word Partners",f:"pp-05.html",total:22,u:"questions"},
-  {n:30006,label:"PP 6",t:"Prelim 2025 · Reading: Complete Answers",f:"pp-06.html",total:20,u:"questions"},
-  {n:30007,label:"PP 7",t:"Prelim 2025 · Visual Text: Posters & Articles",f:"pp-07.html",total:22,u:"questions"},
-  {n:30008,label:"PP 8",t:"Prelim 2025 · My P5 End-of-Year Mistakes",f:"pp-08.html",total:17,u:"questions"}/*PP-END*/];
+  {n:30001,g:"M",label:"M1",t:"M1 · P6 Prelim 2025",f:"pp-01.html",total:86,u:"questions"},
+  {n:30008,g:"M",label:"M2",t:"M2 · P5 End-of-Year 2025",f:"pp-08.html",total:17,u:"questions"},
+  {n:30002,g:"S",label:"S1",t:"S1 · Subject–Verb Agreement & Question Tags",f:"pp-02.html",total:32,u:"questions"},
+  {n:30003,g:"S",label:"S2",t:"S2 · Spelling for Editing",f:"pp-03.html",total:32,u:"questions"},
+  {n:30004,g:"S",label:"S3",t:"S3 · Synthesis: Reported Speech & Passive",f:"pp-04.html",total:20,u:"questions"},
+  {n:30005,g:"S",label:"S4",t:"S4 · Compre Cloze: Word Partners",f:"pp-05.html",total:22,u:"questions"},
+  {n:30006,g:"S",label:"S5",t:"S5 · Reading: Complete Answers",f:"pp-06.html",total:20,u:"questions"},
+  {n:30007,g:"S",label:"S6",t:"S6 · Visual Text: Posters & Articles",f:"pp-07.html",total:22,u:"questions"}/*PP-END*/];
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const cleanName=s=>String(s||"").trim().replace(/[^A-Za-z0-9 _-]/g,"").slice(0,30);
 let LEARNER="";try{LEARNER=localStorage.getItem("vocab-learner")||""}catch(e){}
 const fmt=s=>{s=Math.round(s||0);if(s<60)return s?s+" sec":"0 min";const m=Math.round(s/60);return m<60?m+" min":Math.floor(m/60)+" h "+(m%60)+" min"};
 
-const groupOf=c=>c.n>=30000?"Prelim Paper 2025":c.n>=20000?"Phrasal Verbs A–Z":c.n>=1000?`Wordly Wise ${Math.floor(c.n/1000)}`:"Vocabulary Book · Chapters 54–61";
+const groupOf=c=>c.g==="M"?"My Mistakes":c.g==="S"?"Skills Practice":c.n>=20000?"Phrasal Verbs A–Z":c.n>=1000?`Wordly Wise ${Math.floor(c.n/1000)}`:"Vocabulary Book · Chapters 54–61";
 let OPEN={};try{OPEN=JSON.parse(localStorage.getItem("home-open")||"{}")}catch(e){}
 function row(c,s){
   const seen=s?s.seen:0,pct=Math.round(seen/c.total*100);
   const line=s?`${fmt(s.seconds)} · ${s.questions} questions${s.questions?` · ${Math.round(s.correct/s.questions*100)}% right`:""} · ${seen}/${c.total} seen · ${s.tricky} tricky`:`${c.total} ${c.u}`;
-  const short=c.n>=30000?`P${c.n%100}`:c.n>=20000?`S${c.n%1000}`:c.n>=1000?`L${c.n%1000}`:c.n, name=c.n>=30000?c.t.replace(/^Prelim 2025 · /,""):c.n>=20000?c.t.replace(/^Phrasal Verbs · /,""):c.n>=1000?`Lesson ${c.n%1000}`:c.t;
-  return `<li><a class="ch" href="${c.f}"><span class="num">${short}</span><span><span class="name">${esc(name)}</span><br><span class="meta">${line}</span></span><span class="go">Practise →</span>${s?`<span class="bar"><i style="width:${pct}%"></i></span>`:""}</a></li>`;
+  const short=c.g?c.label:c.n>=20000?`PV${c.n%1000}`:c.n>=1000?`L${c.n%1000}`:c.n, name=c.g?c.t.replace(/^[MS]\d+ · /,""):c.n>=20000?c.t.replace(/^Phrasal Verbs · /,""):c.n>=1000?`Lesson ${c.n%1000}`:c.t;
+  return `<li><a class="ch" href="${c.f}"><span class="num"${String(short).length>3?` style="font-size:18px"`:""}>${short}</span><span><span class="name">${esc(name)}</span><br><span class="meta">${line}</span></span><span class="go">Practise →</span>${s?`<span class="bar"><i style="width:${pct}%"></i></span>`:""}</a></li>`;
 }
 function render(stats){
   const groups=[];CH.forEach(c=>{const g=groupOf(c);let G=groups.find(x=>x.g===g);if(!G)groups.push(G={g,items:[]});G.items.push(c)});
@@ -204,7 +204,7 @@ function render(stats){
     let sec=0,q=0,cor=0,seen=0,total=0,started=0;
     G.items.forEach(c=>{const s=stats&&stats[c.n];total+=c.total;if(s){sec+=s.seconds;q+=s.questions;cor+=s.correct;seen+=s.seen;if(s.seen||s.questions)started++}});
     const open=G.g in OPEN?OPEN[G.g]:groups.length===1;
-    const unit=G.g.startsWith("Wordly")?"lessons":G.g.startsWith("Phrasal")||G.g.startsWith("Prelim")?"sets":"chapters";
+    const unit=G.g.startsWith("Wordly")?"lessons":G.g.startsWith("Phrasal")||G.g==="My Mistakes"||G.g==="Skills Practice"?"sets":"chapters";
     const summary=stats?`${G.items.length} ${unit} · ${started} started · ${fmt(sec)}${q?` · ${Math.round(cor/q*100)}% right`:""}`:`${G.items.length} ${unit}`;
     return `<details class="grp" data-g="${esc(G.g)}"${open?" open":""}><summary><span class="gname">${esc(G.g)}</span><span class="meta">${summary}</span>${stats&&total?`<span class="gbar"><i style="width:${Math.round(seen/total*100)}%"></i></span>`:""}</summary><ul class="list">${G.items.map(c=>row(c,stats&&stats[c.n])).join("")}</ul></details>`}).join("");
   document.querySelectorAll("details.grp").forEach(d=>d.addEventListener("toggle",()=>{OPEN[d.dataset.g]=d.open;try{localStorage.setItem("home-open",JSON.stringify(OPEN))}catch(e){}}));
