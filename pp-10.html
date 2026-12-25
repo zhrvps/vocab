@@ -1,0 +1,740 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font-size:14px}img{max-width:100%}[hidden]{display:none!important}</style></head><body><title>M4 · P5 Tests & Practice 2025</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap">
+<style>
+/* Layout: one workbook column — chapter box header, mode switch, then a single practice card. */
+:root{
+  --paper:#F6F8FC; --surface:#FFFFFF; --ink:#18233A; --muted:#5B6782; --line:#D6DDEB;
+  --blue:#2350C8; --blue-soft:#E3EAFB; --hl:#FFE066;
+  --good:#1E8A4C; --good-soft:#DDF3E5; --bad:#C23B3B; --bad-soft:#FBE3E1;
+  --display:"Baloo 2", "Trebuchet MS", system-ui, sans-serif;
+  --body:"Atkinson Hyperlegible", Verdana, system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --paper:#0F1626; --surface:#172238; --ink:#E8EDF7; --muted:#9AA6C0; --line:#2B3954;
+  --blue:#7FA2FF; --blue-soft:#1F2D4D; --hl:#8A6F00;
+  --good:#5BD08A; --good-soft:#163828; --bad:#FF8A80; --bad-soft:#3D1D1F; color-scheme:dark }}
+:root[data-theme="dark"]{
+  --paper:#0F1626; --surface:#172238; --ink:#E8EDF7; --muted:#9AA6C0; --line:#2B3954;
+  --blue:#7FA2FF; --blue-soft:#1F2D4D; --hl:#8A6F00;
+  --good:#5BD08A; --good-soft:#163828; --bad:#FF8A80; --bad-soft:#3D1D1F; color-scheme:dark }
+
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.5}
+.wrap{max-width:760px;margin:0 auto;padding-block:20px 48px;
+  padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));
+  display:flex;flex-direction:column;gap:18px}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+mark{background:linear-gradient(transparent 52%, var(--hl) 52%);color:inherit;padding:0 2px}
+
+/* header */
+.head{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:center}
+.head > div:not(.chbox){flex:1 1 200px}
+.chbox{flex:none;min-width:76px;padding:0 8px;height:68px;border:4px solid var(--ink);display:grid;place-items:center;
+  font:800 40px/1 var(--display);letter-spacing:-.02em}
+.head h1{margin:0;font:800 clamp(30px,6vw,42px)/1 var(--display);text-wrap:balance}
+.head p{margin:4px 0 0;color:var(--muted);font-size:14px;letter-spacing:.04em;text-transform:uppercase}
+.rule{border:2px solid var(--ink);padding:10px 14px;background:var(--surface);font-size:17px}
+
+/* controls */
+.modes{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;background:var(--blue-soft);padding:5px;border-radius:12px}
+.modes button{border:0;background:transparent;padding:10px 6px;border-radius:9px;font:700 16px/1.15 var(--display);color:var(--blue)}
+.modes button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.bar label{font-size:14px;color:var(--muted)}
+select,input[type=search]{background:var(--surface);border:2px solid var(--line);border-radius:10px;padding:8px 10px;min-width:0}
+select{max-width:100%}
+.grow{flex:1 1 220px}
+
+/* card */
+.card{background:var(--surface);border:2px solid var(--line);border-radius:16px;padding:22px;display:flex;flex-direction:column;gap:16px;min-width:0}
+.meta{display:flex;justify-content:space-between;gap:10px;font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
+.progress{height:6px;background:var(--blue-soft);border-radius:6px;overflow:hidden}
+.progress i{display:block;height:100%;background:var(--blue);transition:width .3s}
+.sentence{font-size:20px;line-height:1.55;margin:0}
+.sentence .blank{display:inline-block;min-width:4em;border-bottom:3px solid var(--blue);color:transparent}
+.sentence .target{font-weight:700;text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:4px;text-decoration-color:var(--blue)}
+.ask{font:700 22px/1.25 var(--display);margin:0}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:480px){.opts{grid-template-columns:1fr}}
+.opt{display:flex;align-items:center;gap:12px;text-align:left;padding:13px 14px;border:2px solid var(--line);border-radius:12px;background:var(--surface);font-size:19px;min-height:56px}
+.opt:hover:not(:disabled){border-color:var(--blue)}
+.opt .k{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--blue-soft);color:var(--blue);font:700 14px/1 var(--display)}
+.opt.right{border-color:var(--good);background:var(--good-soft)}
+.opt.right .k{background:var(--good);color:var(--surface)}
+.opt.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.opt.wrong .k{background:var(--bad);color:var(--surface)}
+.opt:disabled{cursor:default}
+.fb{border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.fb.ok{background:var(--good-soft)} .fb.no{background:var(--bad-soft)}
+.fb h3{margin:0;font:800 22px/1.2 var(--display)}
+.fb.ok h3{color:var(--good)} .fb.no h3{color:var(--bad)}
+.fb p{margin:0}
+.tip{font-size:15px;color:var(--ink);border-top:1px dashed var(--line);padding-top:8px}
+.tip b{color:var(--blue)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{border:0;border-radius:12px;padding:12px 20px;font:700 18px/1 var(--display);background:var(--blue);color:var(--surface)}
+.btn.ghost{background:var(--blue-soft);color:var(--blue)}
+.say{border:0;background:var(--blue-soft);color:var(--blue);border-radius:50%;width:34px;height:34px;display:inline-grid;place-items:center;vertical-align:middle;flex:none}
+.say svg{width:18px;height:18px}
+.hint{font-size:13px;color:var(--muted);margin:0}
+
+/* flashcard */
+.flash{border:2px dashed var(--line);border-radius:14px;padding:26px 18px;text-align:center;display:flex;flex-direction:column;gap:12px;align-items:center;cursor:pointer;background:transparent;width:100%}
+.flash .big{font:800 clamp(34px,8vw,52px)/1.05 var(--display);margin:0;overflow-wrap:anywhere}
+.flash .eq{font-size:15px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.flash .syn{font:800 clamp(26px,6vw,38px)/1.1 var(--display);color:var(--blue);margin:0}
+.flash .mean{margin:0;max-width:52ch}
+
+/* results + list */
+.score{font:800 56px/1 var(--display);color:var(--blue);font-variant-numeric:tabular-nums}
+.missed{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.missed li{border-bottom:1px solid var(--line);padding-bottom:10px}
+.wl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.wl li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.wl .pair{font-size:18px}
+.wl .pair b{font-family:var(--display);font-size:20px}
+.wl .pair span{color:var(--blue);font-weight:700}
+.wl .m{grid-column:1/-1;font-size:15px;color:var(--muted)}
+.star{border:0;background:transparent;color:var(--muted);font-size:13px;padding:4px 8px;border-radius:8px}
+.star[aria-pressed="true"]{background:var(--hl);color:var(--ink)}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media (max-width:480px){.tiles{grid-template-columns:1fr}}
+.tile{border:2px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:2px}
+.tile .lab{font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.tile .val{font:800 30px/1.1 var(--display);font-variant-numeric:tabular-nums}
+.tile .det{font-size:14px;color:var(--muted)}
+.tbl{overflow-x:auto}
+.tbl table{width:100%;min-width:0;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:15px}
+.tbl th{text-align:left;font-size:13px;color:var(--muted);font-weight:700;padding:6px 8px;border-bottom:2px solid var(--line)}
+.tbl td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+.tbl tr:has(+ tr td[colspan]) td{border-bottom:0}
+.tbl td:first-child:not([colspan]){white-space:nowrap}
+.tbl td.n,.tbl th.n{text-align:right}
+.head p.who{margin:6px 0 0;font-size:14px;color:var(--muted);text-transform:none;letter-spacing:0}
+.who a,.who button{color:var(--blue);background:none;border:0;padding:0;font:inherit;text-decoration:underline;cursor:pointer}
+.status{margin:-6px 0 0;font-size:15px;color:var(--muted);font-variant-numeric:tabular-nums}
+.status b{color:var(--ink)}
+.savenote{margin:-10px 0 0;font-size:13px;color:var(--muted)}
+.savenote.saved,.savenote.ready{color:var(--good)}
+.savenote.error{color:var(--bad)}
+.src{font-size:13px;color:var(--muted);margin:0}
+#m-progress[aria-pressed="true"]{background:var(--blue);color:var(--surface)}
+footer{font-size:13px;color:var(--muted);text-align:center}
+.opts.one{grid-template-columns:1fr}
+.opts.one .opt{font-size:17px;line-height:1.35}
+.qtag{margin:0;font-size:13px;color:var(--muted);letter-spacing:.04em;text-transform:uppercase}
+.qtag b{color:var(--bad);text-transform:none;letter-spacing:0}
+.sentence .blank.show{color:inherit}
+.fq{font-size:20px;line-height:1.5;margin:0;text-align:left}
+.psg{margin:4px 0 12px;padding:12px 14px;border-left:4px solid var(--blue);background:rgba(37,99,235,.06);border-radius:8px;font-size:16px;line-height:1.55;text-align:left;white-space:pre-line}
+.psg b{display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.flash .psg{font-size:14px}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+</style>
+
+<div class="wrap">
+  <header class="head">
+    <div class="chbox" aria-label="Chapter">M4</div>
+    <div style="min-width:0"><h1 id="title"></h1><p id="sub"></p><p id="who" class="who" hidden></p></div>
+    <button class="btn ghost" id="m-progress" data-mode="progress" style="flex:none">Progress</button>
+  </header>
+  <div class="rule" id="rule"></div>
+
+  <nav class="modes" aria-label="Practice mode">
+    <button id="m-quiz" data-mode="quiz">Quiz</button>
+    <button id="m-reverse" data-mode="reverse">Find the word</button>
+    <button id="m-learn" data-mode="learn">Flashcards</button>
+    <button id="m-list" data-mode="list">Word list</button>
+  </nav>
+
+  <div class="bar" id="bar">
+    <label for="set">Practise</label>
+    <select id="set" class="grow"></select>
+    <span id="typeBox" style="display:flex;flex:1 1 240px;gap:10px;align-items:center;min-width:0" hidden><label for="type">Type</label><select id="type" class="grow"></select></span>
+  </div>
+  <p class="status" id="status"></p>
+  <p class="savenote checking" id="saveNote">Checking where progress is saved…</p>
+
+  <main id="stage" class="card" aria-live="polite"></main>
+  <footer id="foot"></footer>
+</div>
+
+<script src="flag.js"></script>
+<script>
+const CHAPTER = {"num": 30010, "key": "pp-10", "title": "P5 Tests & Practice 2025", "label": "My Mistakes", "unit": "questions", "itemWord": "question", "exam": "paper", "paper": "", "typeFilter": true, "pages": "M4", "round": 20, "mixTricky": 6, "noReverse": true, "listLabel": "Question list", "missHead": "Questions to look at again", "rule": "Questions from P5 tests and practice papers of 2025 that you got wrong, left empty, were not sure about or had to correct.", "footer": "Questions from papers that you have done.", "pairWord": "", "cardHint": "Think of the answer, then tap to check.", "swapLabel": "", "joiner": "", "rules": {}, "forwardPrompt": () => ``, "reversePrompt": () => ``, "relation": () => ``};
+const ENTRIES = [{"w": "Red Swastika Class Test 1 Q12", "a": "for", "wm": "We say “a passion FOR something”.", "am": "", "s": "His passion ___ clocks goes beyond just collecting them.", "t": "mcq", "o": ["for", "of", "in", "to"], "why": {"of": "“Love of” is correct, but “passion” goes with “for”.", "in": "We say “interest in”, but “passion for”.", "to": "“Passion to” is not correct here."}, "sec": "Grammar Cloze", "src": "Red Swastika Class Test 1", "n": "12", "his": "of", "st": "wrong"}, {"w": "Red Swastika Class Test 1 Q24", "a": "Yes. Even though she was sad, she comforted the writer by saying that things would be alright.", "wm": "Handling bad news well means that she felt sad, but still stayed strong. Show both: she was sad, and yet she comforted him.", "am": "", "s": "Do you think Grandma handled the bad news well? Explain your answer. [2 marks]", "t": "mcq", "o": ["Yes. Even though she was sad, she comforted the writer by saying that things would be alright.", "Yes. She did not feel too sad about it and thought positively. She also comforted the writer.", "Yes. She smiled because she was happy to move to a new home.", "No. She cried and refused to leave her home."], "why": {"Yes. She did not feel too sad about it and thought positively. She also comforted the writer.": "The writer could hear sadness in her voice, so she WAS sad. This part goes against the text.", "Yes. She smiled because she was happy to move to a new home.": "The smile was forced. She was not happy.", "No. She cried and refused to leave her home.": "She did not cry or refuse. She said that they had to move forward."}, "sec": "Reading Compre", "src": "Red Swastika Class Test 1", "n": "24", "his": "Yes. She did not feel too sad about it and thought positively. She also comforted the writer.", "st": "wrong", "kind": "rc", "psg": "Grandma gets a letter: the government is taking back her flat. Her usual smile is gone. She says that things change and that people have to move on. The writer hears sadness in her voice, but she makes herself smile a little and tells him not to worry."}, {"w": "Red Swastika Class Test 1 Q27", "a": "Opinion, because it is based on personal taste and cannot be proven", "wm": "“Great” shows what someone feels or thinks. Other people may not agree, so it is an opinion.", "am": "", "s": "“Grandma was a great cook.” Is this a fact or an opinion?", "t": "mcq", "o": ["Opinion, because it is based on personal taste and cannot be proven", "Fact, because the writer ate her food very often", "Fact, because it is written in the passage", "Opinion, because the writer never tried her food"], "why": {"Fact, because the writer ate her food very often": "Eating it often does not prove that it is “great”. That is still his taste.", "Fact, because it is written in the passage": "A passage can contain opinions too.", "Opinion, because the writer never tried her food": "He did eat her food."}, "sec": "Reading Compre", "src": "Red Swastika Class Test 1", "n": "27", "st": "changed", "kind": "rc"}, {"w": "Red Swastika Class Test 1 Q28", "a": "He realises that things do not stay the same forever, so the time spent with family and friends is precious.", "wm": "The question says “after seeing the changes”. So part 1 is what the changes taught him: things do not last. Part 2 is why time together matters.", "am": "", "s": "Why does the writer feel that it is important to spend more time with family and friends after seeing the changes in the neighbourhood? [2 marks]", "t": "mcq", "o": ["He realises that things do not stay the same forever, so the time spent with family and friends is precious.", "He wants to cherish the happy times and make more memories.", "He wants to visit the new garden and childcare centre with them.", "He feels guilty that he did not help Grandma to move."], "why": {"He wants to cherish the happy times and make more memories.": "This is only half of the answer. It leaves out what he learnt from the CHANGES.", "He wants to visit the new garden and childcare centre with them.": "The passage does not say this.", "He feels guilty that he did not help Grandma to move.": "The passage does not say this."}, "sec": "Reading Compre", "src": "Red Swastika Class Test 1", "n": "28", "his": "He wants to cherish the happy times and make more memories.", "st": "wrong", "kind": "rc", "psg": "Years later, the writer passes the place where Grandma’s home used to be. A garden is there now, and the snack shop is a childcare centre. This reminds him that nothing stays the same forever. He remembers how special those days were, so he now makes an effort to spend good time with his family and friends."}, {"w": "Ai Tong Term Review Q1", "a": "me", "wm": "Take away “Johnny and”: Mr Tan has passed ME the documents.", "am": "", "s": "“Mr Tan has passed Johnny and ___ the documents,” Andy said.", "t": "mcq", "o": ["me", "I", "mine", "myself"], "why": {"I": "Test it alone: “has passed I the documents” is wrong. Use “I” only when you do the action.", "mine": "“Mine” shows that something belongs to me.", "myself": "Use “myself” only when “I” is the subject."}, "sec": "Grammar MCQ", "src": "Ai Tong Term Review", "n": "1", "his": "I", "st": "wrong"}, {"w": "Ai Tong Term Review Q8", "a": "has loved", "wm": "“Since” + a time in the past needs has/have: he has loved it from then until now.", "am": "", "s": "Leonard ___ building Legos since he was a toddler.", "t": "mcq", "o": ["has loved", "loved", "loves", "is loving"], "why": {"loved": "“Loved” means that it is finished. “Since” shows that he still loves it now.", "loves": "“Since” needs “has loved”.", "is loving": "“Since” needs “has loved”. Also, we do not usually say “is loving”."}, "sec": "Grammar MCQ", "src": "Ai Tong Term Review", "n": "8", "his": "loved", "st": "wrong"}, {"w": "Ai Tong Term Review Q12", "a": "She would be charged a replacement fee, and that would upset her parents.", "wm": "The question asks why she was WORRIED. Look for the bad result: a fee, and upset parents.", "am": "", "s": "Why was Olivia worried that she could not return her book that day? [2 marks]", "t": "mcq", "o": ["She would be charged a replacement fee, and that would upset her parents.", "She left it in the canteen the previous day and it was nowhere to be found.", "She had not finished reading the book.", "Jason refused to help her to look for it."], "why": {"She left it in the canteen the previous day and it was nowhere to be found.": "This tells us how she lost the book. It does not tell us why she was worried.", "She had not finished reading the book.": "The passage does not say this.", "Jason refused to help her to look for it.": "Jason did help her in the end. This was not why she was worried."}, "sec": "Reading Compre", "src": "Ai Tong Term Review", "n": "12", "his": "She left it in the canteen the previous day and it was nowhere to be found.", "st": "wrong", "kind": "rc", "psg": "Olivia left her library book in the canteen the day before, and now she cannot find it. If she does not return it today, the library will make her pay to replace it. Her parents would surely be upset about that."}, {"w": "Anglo-Chinese Junior WA1 Q6", "a": "blown", "wm": "“Had Father …” means “If Father had …”. After had, use the past participle: blow → blew → blown.", "am": "", "s": "Had Father ___ the balloons on time, he would have made it to surprise Mother when she arrived.", "t": "mcq", "o": ["blown", "blew", "blow", "blows"], "why": {"blew": "“Blew” is the simple past: he blew the balloons. After “had”, use “blown”.", "blow": "After “had”, use “blown”.", "blows": "After “had”, use “blown”."}, "sec": "Grammar MCQ", "src": "Anglo-Chinese Junior WA1", "n": "6", "his": "blew", "st": "wrong"}, {"w": "Anglo-Chinese Junior WA1 Q7", "a": "are", "wm": "“Along with the chairman” is extra. The subject is “members” (plural), and “tomorrow” is not in the past.", "am": "", "s": "The committee members, along with the chairman, ___ scheduled for a meeting tomorrow.", "t": "mcq", "o": ["are", "were", "is", "was"], "why": {"were": "The plural is right, but “tomorrow” needs the present tense: are scheduled.", "is": "The verb follows “members”, not “chairman”.", "was": "The verb follows “members”, and “tomorrow” is not in the past."}, "sec": "Grammar MCQ", "src": "Anglo-Chinese Junior WA1", "n": "7", "his": "were", "st": "wrong"}, {"w": "Anglo-Chinese Junior WA1 Q9", "a": "nevertheless", "wm": "Nevertheless = in spite of that. Rain was expected, but the concert still went on.", "am": "", "s": "The weather forecast predicted heavy rain; ___, the outdoor concert proceeded as planned.", "t": "mcq", "o": ["nevertheless", "therefore", "consequently", "because"], "why": {"therefore": "“Therefore” gives a result. Heavy rain would not make a concert go on.", "consequently": "“Consequently” means “as a result”.", "because": "“Because” gives a reason, and it is not followed by a comma here."}, "sec": "Grammar MCQ", "src": "Anglo-Chinese Junior WA1", "n": "9", "st": "unsure"}, {"w": "Anglo-Chinese Junior WA1 Q11", "a": "yelp", "wm": "A yelp is a short, sharp cry of pain.", "am": "", "s": "When the puppy accidentally stepped on the sharp object, it let out a loud ___.", "t": "mcq", "o": ["yelp", "whimper", "howl", "purr"], "why": {"whimper": "A whimper is a soft, weak cry. The sentence says “loud”.", "howl": "A howl is a long, loud cry, like a wolf’s. A sudden pain gives a short cry.", "purr": "A purr is the low sound of a happy cat."}, "sec": "Vocabulary MCQ", "src": "Anglo-Chinese Junior WA1", "n": "11", "his": "whimper", "st": "wrong"}, {"w": "Anglo-Chinese Junior WA1 Q12", "a": "diffident", "wm": "Diffident means shy and not confident. The clues are “looking at the floor” and “spoke very softly”.", "am": "", "s": "Weiliang felt ___ about speaking in front of the class, so he kept looking at the floor and spoke very softly.", "t": "mcq", "o": ["diffident", "gawky", "dubious", "restrained"], "why": {"gawky": "Gawky means tall and clumsy in the way you move. It describes how someone looks, not a feeling.", "dubious": "Dubious means having doubts.", "restrained": "Restrained means calm and controlled."}, "sec": "Vocabulary MCQ", "src": "Anglo-Chinese Junior WA1", "n": "12", "his": "gawky", "st": "wrong"}, {"w": "Ai Tong Term Review Q20b", "a": "gratitude", "wm": "Gra-ti-tude: only one t after gra. It is the noun of “grateful”.", "am": "", "s": "Jason saw the look of {grattitude} on Olivia’s face.", "t": "mcq", "o": ["gratitude", "grattitude", "gratetude", "gratitute"], "why": {"grattitude": "There is only one t after “gra”.", "gratetude": "The middle is -ti-.", "gratitute": "It ends with -tude, like “attitude”."}, "sec": "Reading Compre", "src": "Ai Tong Term Review", "n": "20b", "his": "grattitude", "st": "wrong", "kind": "spell"}, {"w": "Catholic High WA1 Q1", "a": "has been living", "wm": "With “as well as”, the verb follows the first subject: Jonathan HAS. “Since 2015” needs “has been living”.", "am": "", "s": "Jonathan, as well as his sister, ___ in New Zealand since 2015.", "t": "mcq", "o": ["has been living", "have been living", "are living", "is living"], "why": {"have been living": "You got this right the first time and wrong the second time. “As well as” is not “and”. Cover up “as well as his sister”.", "are living": "The verb follows Jonathan, and “since 2015” needs “has been”.", "is living": "“Since 2015” needs “has been living”."}, "sec": "Grammar MCQ", "src": "Catholic High WA1", "n": "1", "his": "have been living", "st": "wrong"}, {"w": "Catholic High WA1 Q2", "a": "was", "wm": "“Furniture” is uncountable, so it is singular: most of the furniture was.", "am": "", "s": "“Most of the furniture ___ delivered yesterday,” Mr Tan said politely.", "t": "mcq", "o": ["was", "were", "is", "are"], "why": {"were": "You got this right the first time and wrong the second time. “Most of” follows the noun after it. Furniture is uncountable, so use “was”.", "is": "“Yesterday” is in the past.", "are": "“Furniture” is singular, and “yesterday” is in the past."}, "sec": "Grammar MCQ", "src": "Catholic High WA1", "n": "2", "his": "were", "st": "wrong"}, {"w": "Catholic High WA1 Q3", "a": "does she", "wm": "“Hardly” means almost never, so the sentence is already negative. A negative sentence takes a positive tag.", "am": "", "s": "“She hardly visits her grandparents in Malaysia, ___?” Benny asked.", "t": "mcq", "o": ["does she", "doesn’t she", "did she", "didn’t she"], "why": {"doesn’t she": "“Hardly” is a negative word, so the tag must be positive.", "did she": "“Visits” is present tense, so use “does”.", "didn’t she": "“Visits” is present tense, and “hardly” needs a positive tag."}, "sec": "Grammar MCQ", "src": "Catholic High WA1", "n": "3", "his": "doesn’t she", "st": "changed"}, {"w": "Catholic High WA1 Q4", "a": "is performing", "wm": "“Neither of” + plural noun takes a singular verb. Neither (one) … is performing.", "am": "", "s": "Neither of the brothers ___ in the charity concert this evening.", "t": "mcq", "o": ["is performing", "are performing", "performed", "have performed"], "why": {"are performing": "You got this wrong both times. The verb follows “neither” (not one), not “brothers”.", "performed": "You chose this the first time. “This evening” is still to come, so do not use the past tense.", "have performed": "“Neither” is singular, and “this evening” is still to come."}, "sec": "Grammar MCQ", "src": "Catholic High WA1", "n": "4", "his": "are performing", "st": "wrong"}, {"w": "Catholic High WA1 Q7", "a": "proficient", "wm": "Proficient IN = able to do something very well. We use it for languages.", "am": "", "s": "As a courtroom translator, Jenn is ___ in a number of languages.", "t": "mcq", "o": ["proficient", "knowledgeable", "efficient", "experienced"], "why": {"knowledgeable": "We say “knowledgeable ABOUT” something, not “knowledgeable in languages”.", "efficient": "Efficient means working well without wasting time.", "experienced": "Experienced means having done a job for a long time. It does not tell us how well she speaks."}, "sec": "Vocabulary MCQ", "src": "Catholic High WA1", "n": "7", "his": "knowledgeable", "st": "wrong"}, {"w": "Catholic High WA1 Q10", "a": "conscientious", "wm": "Conscientious = careful and hard-working. The clues are “great effort” and “diligently”.", "am": "", "s": "Jack is a ___ worker. He puts in great effort in everything he does and carries out his duties diligently.", "t": "mcq", "o": ["conscientious", "conscious", "consistent", "considerate"], "why": {"conscious": "Conscious means awake, or aware of something. The two words look alike, so read to the end.", "consistent": "Consistent means always the same.", "considerate": "Considerate means thinking about other people’s feelings."}, "sec": "Vocabulary MCQ", "src": "Catholic High WA1", "n": "10", "his": "conscious", "st": "wrong"}, {"w": "Catholic High WA1 Q12", "a": "is", "wm": "The subject is “the pattern” (one pattern), not “spots”.", "am": "", "s": "The spots are both small and large and the pattern of spots ___ unique to each cheetah.", "t": "mcq", "o": ["is", "are", "were", "have"], "why": {"are": "The noun next to the blank is “spots”, but the subject is “pattern”. Cover up “of spots”.", "were": "The subject is singular, and the passage is in the present tense.", "have": "“Have unique” is not correct English."}, "sec": "Compre Cloze", "src": "Catholic High WA1", "n": "12", "his": "are", "st": "wrong"}, {"w": "Catholic High WA1 Q18", "a": "of", "wm": "We say “confident OF something” or “confident about something”.", "am": "", "s": "The cheetah sneaks up on its prey until it is confident ___ the attack. It then darts out.", "t": "mcq", "o": ["of", "for", "to", "at"], "why": {"for": "“Ready for the attack” is correct, but “confident” goes with “of”.", "to": "“Confident to” is not correct here.", "at": "“Confident at” is not correct English."}, "sec": "Compre Cloze", "src": "Catholic High WA1", "n": "18", "his": "for", "st": "wrong"}, {"w": "Catholic High WA1 Q20", "a": "kill", "wm": "What does a hunter do right after it captures an animal? It kills it.", "am": "", "s": "When a cheetah is ill or injured, it cannot capture and ___ its own prey. As a result, it often starves to death.", "t": "mcq", "o": ["kill", "cook", "feed", "protect"], "why": {"cook": "Cheetahs eat fresh meat. They do not cook.", "feed": "“Feed its prey” means to give food to the prey. It would be “feed ON its prey”.", "protect": "A hunter does not protect its prey."}, "sec": "Compre Cloze", "src": "Catholic High WA1", "n": "20", "st": "blank"}, {"w": "Catholic High WA1 Q25", "a": "making", "wm": "The pattern is “…, making X Y”: this fact makes the cheetah the most endangered big cat.", "am": "", "s": "Today, there are fewer than 7,500 cheetahs left in the wild, ___ the cheetah Africa’s most endangered big cat.", "t": "mcq", "o": ["making", "with", "which", "so"], "why": {"with": "“With the cheetah Africa’s most endangered big cat” has no verb, and it does not show the result.", "which": "“Which the cheetah” is not correct. It would need “which makes”.", "so": "“So the cheetah Africa’s …” has no verb."}, "sec": "Compre Cloze", "src": "Catholic High WA1", "n": "25", "his": "with", "st": "wrong"}, {"w": "Catholic High WA1 Q28", "a": "Muthu said that he had gone to the park with his sister the previous day.", "wm": "In reported speech, the past tense goes one step back: went → had gone.", "am": "", "s": "Muthu said, “I went to the park with my sister yesterday.” (Begin with: Muthu said that …)", "t": "mcq", "o": ["Muthu said that he had gone to the park with his sister the previous day.", "Muthu said that he went to the park with his sister the previous day.", "Muthu said that he had went to the park with his sister the previous day.", "Muthu said that he had gone to the park with his sister yesterday."], "why": {"Muthu said that he went to the park with his sister the previous day.": "The pronouns and the time word are right, but “went” must become “had gone”.", "Muthu said that he had went to the park with his sister the previous day.": "After “had”, use the past participle: gone.", "Muthu said that he had gone to the park with his sister yesterday.": "“Yesterday” must become “the previous day”."}, "sec": "Synthesis", "src": "Catholic High WA1", "n": "28", "his": "Muthu said that he went to the park with his sister the previous day.", "st": "wrong", "kind": "syn"}, {"w": "Maha Bodhi Review 1 Q4", "a": "apprehensive", "wm": "Apprehensive = worried or afraid about something that is GOING to happen.", "am": "", "s": "Lizzy had a fear of public speaking and felt ___ about going up on stage and giving a speech.", "t": "mcq", "o": ["apprehensive", "disturbed", "restless", "suspicious"], "why": {"disturbed": "You chose the right answer first, and then changed it. Disturbed means upset by something that has happened.", "restless": "Restless means unable to keep still.", "suspicious": "Suspicious means feeling that someone is doing something wrong."}, "sec": "Vocabulary MCQ", "src": "Maha Bodhi Review 1", "n": "4", "his": "disturbed", "st": "wrong"}, {"w": "Maha Bodhi Review 1 Q5", "a": "glowering", "wm": "To glower is to look at someone in an angry way. The clue is “displeasure”.", "am": "", "s": "Without saying a word, the woman showed her displeasure by ___ at the boys who were making a din in the train cabin.", "t": "mcq", "o": ["glowering", "gazing", "gawking", "goggling"], "why": {"gazing": "To gaze is to look for a long time, often because something is beautiful.", "gawking": "To gawk is to stare in a silly or rude way.", "goggling": "To goggle is to stare with wide eyes because you are surprised."}, "sec": "Vocabulary MCQ", "src": "Maha Bodhi Review 1", "n": "5", "his": "gazing", "st": "wrong"}, {"w": "Maha Bodhi Review 1 Q18", "a": "Then", "wm": "The passage goes through history in order: the 1980s, then 1989. So use “then”.", "am": "", "s": "Many people bought computers so that they could play games. ___, in 1989, the World Wide Web was invented.", "t": "mcq", "o": ["Then", "However", "Although", "Might"], "why": {"However": "“However” shows a contrast. The Web does not go against the sentence before it. It is just the next event.", "Although": "“Although” must join two parts of one sentence.", "Might": "“Might” is a helping verb."}, "sec": "Grammar Cloze", "src": "Maha Bodhi Review 1", "n": "18", "his": "However", "st": "wrong"}, {"w": "Maha Bodhi WA1 Q11", "a": "drew near", "wm": "To draw near is to come closer in time.", "am": "", "s": "As the result releasing day ___, Xinyu started to feel nervous because she had not prepared well for the examination.", "t": "mcq", "o": ["drew near", "drew in", "drew on", "drew out"], "why": {"drew in": "“The days are drawing in” means that it gets dark earlier.", "drew on": "To draw on something is to use it: draw on your experience.", "drew out": "To draw something out is to make it last longer."}, "sec": "Vocabulary MCQ", "src": "Maha Bodhi WA1", "n": "11", "his": "drew in", "st": "wrong"}, {"w": "Maha Bodhi WA1 Q16", "a": "by", "wm": "“By + -ing” tells us HOW to do something: safeguard passwords BY using strong combinations.", "am": "", "s": "One key aspect is safeguarding passwords ___ using strong unique combinations and changing them regularly.", "t": "mcq", "o": ["by", "and", "on", "to"], "why": {"and": "The second part is not another thing to do. It tells us how to safeguard the passwords, so use “by”.", "on": "“On using” does not tell us how.", "to": "“To using” is not correct here."}, "sec": "Grammar Cloze", "src": "Maha Bodhi WA1", "n": "16", "his": "and", "st": "wrong"}, {"w": "Maha Bodhi WA1 Q19", "a": "in", "wm": "“Play a role IN” is a fixed phrase: play a vital role in guiding.", "am": "", "s": "Parents and teachers play a vital role ___ guiding young children.", "t": "mcq", "o": ["in", "by", "on", "to"], "why": {"by": "“By guiding” tells us how, but “role” needs “in” after it.", "on": "We do not say “a role on”.", "to": "We do not say “a role to guiding”."}, "sec": "Grammar Cloze", "src": "Maha Bodhi WA1", "n": "19", "his": "by", "st": "wrong"}, {"w": "Maha Bodhi WA1 Q24", "a": "C, A, B", "wm": "Find each event in the passage and number it there: flashlights off → hid in the panel → creak of the stairs.", "am": "", "s": "Which is the correct order? (A) The brothers hid in the panel under the desk. (B) They heard the creak of the stairs. (C) They turned off their flashlights.", "t": "mcq", "o": ["C, A, B", "B, C, A", "A, B, C", "C, B, A"], "why": {"B, C, A": "The creak came last. They were already hiding when they heard it.", "A, B, C": "The first thing they did was to turn off their flashlights.", "C, B, A": "They were already hiding when the stairs creaked."}, "sec": "Reading Compre", "src": "Maha Bodhi WA1", "n": "24", "his": "B, C, A", "st": "wrong", "kind": "rc", "psg": "The brothers hear glass breaking, and at once they click off their flashlights. They look around for a hiding place. They crawl into the panel under the desk and close it. They hold their breath when the stairs creak as someone climbs up."}, {"w": "Maha Bodhi WA1 Q26b", "a": "fearful", "wm": "Look at his actions: he whispers and grips his shirt tightly. He is afraid of being found.", "am": "", "s": "“God…please,” Joe whispered, gripping his shirt tightly. How did Joe feel?", "t": "mcq", "o": ["fearful", "hopeful", "pleased", "eager"], "why": {"hopeful": "He is praying, but the main feeling is fear. His body shows it: gripping his shirt tightly.", "pleased": "He has nothing to be happy about.", "eager": "Eager means wanting very much to do something."}, "sec": "Reading Compre", "src": "Maha Bodhi WA1", "n": "26b", "his": "hopeful", "st": "wrong", "kind": "rc", "psg": "The brothers are hiding in the panel under the desk. Two intruders come into the room, talk about a secret compartment and walk slowly towards the desk."}, {"w": "Maha Bodhi WA1 Q26d", "a": "hopeful", "wm": "They were in danger and had nowhere to hide. Now Frank sees a place that may save them, so he feels hopeful.", "am": "", "s": "“Yes, the panel!” Frank whispered. How did Frank feel?", "t": "mcq", "o": ["hopeful", "pleased", "confused", "frustrated"], "why": {"pleased": "Pleased means happy with something. They are still in danger, so “hopeful” fits better.", "confused": "He knows exactly what to do.", "frustrated": "He was frustrated earlier, when Joe could not climb in."}, "sec": "Reading Compre", "src": "Maha Bodhi WA1", "n": "26d", "his": "pleased", "st": "wrong", "kind": "rc", "psg": "The boys hear someone break in. They panic and look for a place to hide. There are no curtains, big chairs or cupboards. Then Frank thinks of the hidden panel under the desk."}, {"w": "Nanyang WA1 Q7", "a": "impulsively", "wm": "Impulsively = suddenly, without thinking first. The heavy discount made him act at once.", "am": "", "s": "Mr Tan scolded his son for booking a vacation ___ due to a heavy discount without first researching the destination or checking the reviews.", "t": "mcq", "o": ["impulsively", "carelessly", "warily", "hesitantly"], "why": {"carelessly": "Carelessly means without enough care, so that you make mistakes. The point here is that he acted suddenly, without thinking.", "warily": "Warily means carefully, because there may be danger.", "hesitantly": "Hesitantly means slowly, because you are not sure."}, "sec": "Vocabulary MCQ", "src": "Nanyang WA1", "n": "7", "his": "carelessly", "st": "wrong"}, {"w": "Nanyang WA1 Q9", "a": "reserved", "wm": "Reserved = quiet, and slow to show your feelings. The clue is “prefers to keep to herself”.", "am": "", "s": "Meiling is more ___ than her brother. She is not very outgoing and prefers to keep to herself.", "t": "mcq", "o": ["reserved", "naive", "modest", "frugal"], "why": {"naive": "Naive means trusting people too easily because you have little experience.", "modest": "Modest means not boasting about yourself.", "frugal": "Frugal means careful with money."}, "sec": "Vocabulary MCQ", "src": "Nanyang WA1", "n": "9", "his": "naive", "st": "wrong"}, {"w": "Nanyang WA1 Q9", "a": "quiet", "wm": "Quiet (qui-et) = not noisy. Quite = fairly, as in “quite good”.", "am": "", "s": "“Reserved” means {quite} and private.", "t": "mcq", "o": ["quiet", "quite", "quit", "quiete"], "why": {"quite": "You wrote “quite” for “quiet” in your notes on two papers. QuiET ends with -et.", "quit": "Quit means to stop doing something.", "quiete": "There is no e at the end."}, "sec": "Vocabulary MCQ", "src": "Nanyang WA1", "n": "9", "his": "quite", "st": "wrong", "kind": "spell"}, {"w": "Nanyang WA1 Q29", "a": "development", "wm": "Develop + ment. There is no e after the p.", "am": "", "s": "The {divelopement} of effective vaccines is crucial.", "t": "mcq", "o": ["development", "developement", "devolopment", "divelopment"], "why": {"developement": "You marked this right, but it is misspelt. “Develop” has no e at the end: develop + ment.", "devolopment": "The middle is “vel”.", "divelopment": "It starts with de-."}, "sec": "Editing", "src": "Nanyang WA1", "n": "29", "his": "developement", "st": "wrong", "kind": "spell"}, {"w": "Raffles Girls WA1 Q4", "a": "independent and resilient", "wm": "He found his own way to get food and did not ask anyone for money (independent). He kept going through hard times (resilient).", "am": "", "s": "Which two words best describe the old man?", "t": "mcq", "o": ["independent and resilient", "humorous and resilient", "enthusiastic and generous", "rude and independent"], "why": {"humorous and resilient": "Humorous means funny. The old man had tears in his eyes. You got “resilient” right.", "enthusiastic and generous": "He was not excited, and he had nothing to give away.", "rude and independent": "He spoke politely and told them that they were good people."}, "sec": "Reading Compre", "src": "Raffles Girls WA1", "n": "4", "his": "humorous and resilient", "st": "wrong", "kind": "rc", "psg": "The old man has no job, and his wife is ill at home. He collects leftover food for the two of them. He worked hard for years so that his son could study. He never asks for money, and he tries to give Dad’s gift back."}, {"w": "Raffles Girls WA1 Q5a", "a": "surprised", "wm": "Sur-prised: there is an r before the p, and another r after it.", "am": "", "s": "The author was {suprised} when the old man scooped the leftovers into a bag.", "t": "mcq", "o": ["surprised", "suprised", "surprized", "surprissed"], "why": {"suprised": "The first r is missing: suR-prised.", "surprized": "British spelling uses s, not z.", "surprissed": "There is only one s after the i."}, "sec": "Reading Compre", "src": "Raffles Girls WA1", "n": "5a", "his": "suprised", "st": "wrong", "kind": "spell"}, {"w": "Raffles Girls WA1 Q8", "a": "meant", "wm": "Mean → meant → meant. Keep the “ea” even though it sounds like “e”.", "am": "", "s": "He {ment} that he could make the old lady happy.", "t": "mcq", "o": ["meant", "ment", "mean", "meaned"], "why": {"ment": "It comes from “mean”, so keep the a.", "mean": "The sentence is in the past.", "meaned": "There is no such word. The past tense is “meant”."}, "sec": "Reading Compre", "src": "Raffles Girls WA1", "n": "8", "his": "ment", "st": "fixed", "kind": "spell"}, {"w": "Raffles Girls WA1 Q10", "a": "lady", "wm": "La-dy: l-a-d-y. More than one: ladies.", "am": "", "s": "They helped an old man and an old {laydy}.", "t": "mcq", "o": ["lady", "laydy", "ladey", "ladie"], "why": {"laydy": "There is no y after the a.", "ladey": "There is no e before the y.", "ladie": "“Ladies” is the plural. One person is a “lady”."}, "sec": "Reading Compre", "src": "Raffles Girls WA1", "n": "10", "his": "laydy", "st": "wrong", "kind": "spell"}, {"w": "Tao Nan WA1 Q2", "a": "would", "wm": "“I am sure” shows that the writer is almost certain. “Would appreciate” is also a polite, fixed way to say it.", "am": "", "s": "I am sure the new teacher ___ appreciate some help looking for the staffroom.", "t": "mcq", "o": ["would", "could", "must", "should"], "why": {"could": "“Could” means maybe. It does not match “I am sure”.", "must": "“Must” is for a rule, or for something we work out from clues.", "should": "“Should” is for advice. The writer is not telling the teacher what to do."}, "sec": "Grammar MCQ", "src": "Tao Nan WA1", "n": "2", "his": "could", "st": "wrong"}, {"w": "Tao Nan WA1 Q3", "a": "enjoys", "wm": "With “neither … nor …”, the verb follows the nearer subject: her cousin (one person) enjoys.", "am": "", "s": "Neither Shu Mei nor her cousin ___ the movie because they find that it is too long.", "t": "mcq", "o": ["enjoys", "enjoy", "enjoyed", "had enjoyed"], "why": {"enjoy": "“They” comes later in the sentence, but the verb must match “her cousin”: enjoys.", "enjoyed": "“They find” is present tense, so use the present tense.", "had enjoyed": "“They find” is present tense."}, "sec": "Grammar MCQ", "src": "Tao Nan WA1", "n": "3", "his": "enjoy", "st": "wrong"}, {"w": "Tao Nan WA1 Q9", "a": "has undergone", "wm": "“Since then” means from that time until now. Use has/have: has undergone.", "am": "", "s": "This building was built more than a century ago and it ___ many renovations since then.", "t": "mcq", "o": ["has undergone", "had undergone", "underwent", "is undergoing"], "why": {"had undergone": "Use “had” only when something happened before another action in the past. “Since then” comes up to now.", "underwent": "“Underwent” is finished. “Since then” comes up to now.", "is undergoing": "“Is undergoing” is only about now."}, "sec": "Grammar MCQ", "src": "Tao Nan WA1", "n": "9", "his": "had undergone", "st": "wrong"}, {"w": "Tao Nan WA1 Q13", "a": "defiantly", "wm": "Defiantly = openly refusing to obey. The clue is “refusing to leave his seat”.", "am": "", "s": "“I haven’t done anything wrong!” the passenger exclaimed ___, refusing to leave his seat.", "t": "mcq", "o": ["defiantly", "lethargically", "listlessly", "indifferently"], "why": {"lethargically": "Lethargically means in a slow, tired way. He exclaimed, so he was not tired.", "listlessly": "Listlessly means with no energy or interest.", "indifferently": "Indifferently means without caring."}, "sec": "Vocabulary MCQ", "src": "Tao Nan WA1", "n": "13", "his": "lethargically", "st": "wrong"}, {"w": "Tao Nan WA1 Q14", "a": "get by", "wm": "To get by is to have just enough money to live.", "am": "", "s": "Mr Lim can hardly ___ with the meagre monthly salary of five hundred dollars.", "t": "mcq", "o": ["get by", "get along", "get over", "get through"], "why": {"get along": "To get along with someone is to be friendly with that person.", "get over": "To get over something is to recover from it.", "get through": "To get through something is to finish or survive a difficult time."}, "sec": "Vocabulary MCQ", "src": "Tao Nan WA1", "n": "14", "his": "get along", "st": "wrong"}, {"w": "Tao Nan WA1 Q26", "a": "Mrs Wong asked her son who that man at the door was.", "wm": "In a reported question, use normal sentence order: who + that man + was. Also keep the word “that”.", "am": "", "s": "“Who is that man at the door?” Mrs Wong asked her son. (Begin with: Mrs Wong asked her son …)", "t": "mcq", "o": ["Mrs Wong asked her son who that man at the door was.", "Mrs Wong asked her son who was the man at the door.", "Mrs Wong asked her son who that man at the door is.", "Mrs Wong asked her son who is that man at the door."], "why": {"Mrs Wong asked her son who was the man at the door.": "You changed “that man” to “the man”, and you kept the question order. The verb goes to the end.", "Mrs Wong asked her son who that man at the door is.": "“Is” must become “was”.", "Mrs Wong asked her son who is that man at the door.": "“Is” must become “was”, and the verb goes to the end."}, "sec": "Synthesis", "src": "Tao Nan WA1", "n": "26", "his": "Mrs Wong asked her son who was the man at the door.", "st": "wrong", "kind": "syn"}, {"w": "Tao Nan WA1 Q30", "a": "Safina’s parents had to cut short their anniversary dinner and rush to the hospital for the baby’s arrival.", "wm": "A CHANGE has two parts: the old plan (the anniversary dinner) and the new plan (rush to the hospital). Give both.", "am": "", "s": "Explain fully what “the change of plan” refers to. [2 marks]", "t": "mcq", "o": ["Safina’s parents had to cut short their anniversary dinner and rush to the hospital for the baby’s arrival.", "It refers to Safina’s aunt having a baby.", "The doctor changed the date of the baby’s birth.", "Safina’s parents decided to eat at another restaurant."], "why": {"It refers to Safina’s aunt having a baby.": "This is the reason for the change. It does not say what the old plan was or what the new plan is.", "The doctor changed the date of the baby’s birth.": "The baby came early, but “the change of plan” is about the parents’ dinner.", "Safina’s parents decided to eat at another restaurant.": "They left with their food packed."}, "sec": "Reading Compre", "src": "Tao Nan WA1", "n": "30", "his": "It refers to Safina’s aunt having a baby.", "st": "wrong", "kind": "rc", "psg": "Safina’s parents are at a restaurant for their wedding anniversary. They have just ordered when the phone rings: Safina’s aunt is on her way to the hospital. Father asks the waiter to pack the food, and ten minutes later they leave."}, {"w": "Henry Park WA2 Q3", "a": "the booth activities on choosing a suitable pet", "wm": "Check BOTH the date and the time. He is there on 21 October, in the MORNING. Only the booths are open then.", "am": "", "s": "Benny is planning to attend the carnival in the morning on 21 October 2025. He can take part in ___.", "t": "mcq", "o": ["the booth activities on choosing a suitable pet", "the “Owner and Pet Look-alike Competition”", "the “Flash Sale on Pet Supplies”", "the free talk on “How to Be a Responsible Pet Owner”"], "why": {"the “Owner and Pet Look-alike Competition”": "The date is right, but it is from 1 p.m. to 2 p.m. That is the afternoon.", "the “Flash Sale on Pet Supplies”": "This is on 20 October.", "the free talk on “How to Be a Responsible Pet Owner”": "This is on 20 October."}, "sec": "Visual Text", "src": "Henry Park WA2", "n": "3", "his": "the “Owner and Pet Look-alike Competition”", "st": "wrong", "kind": "vt", "psg": "POSTER: Pets Carnival 2025, 20 and 21 October, 9 a.m. – 5 p.m.\nFree talk on being a responsible pet owner: 20 October, 10 – 11 a.m.\nBooths on which pet suits you: daily, 9 a.m. – 5 p.m.\nFlash sale: 20 October, 10 – 11 a.m.\nOwner and Pet Look-alike Competition: 21 October, 1 – 2 p.m. (register by noon)."}, {"w": "Henry Park WA2 Q6", "a": "develop", "wm": "“Able to meet … and develop …”: both verbs are base verbs. There is no e at the end of “develop”.", "am": "", "s": "Children will be able to meet animals up close and {developing} life skills.", "t": "mcq", "o": ["develop", "develope", "devellop", "develops"], "why": {"develope": "There is no e at the end. You made the same mistake in “development” in the Nanyang paper.", "devellop": "There is only one l.", "develops": "After “able to”, use the base verb without s."}, "sec": "Editing", "src": "Henry Park WA2", "n": "6", "his": "develope", "st": "wrong", "kind": "spell"}, {"w": "Henry Park WA2 Q7", "a": "appreciation", "wm": "Ap-pre-ci-a-tion: double p, then “ci”. To appreciate nature is to enjoy and value it.", "am": "", "s": "The programme is aimed at fostering a deeper {apresiation} for nature.", "t": "mcq", "o": ["appreciation", "aspiration", "apreciation", "appresiation"], "why": {"aspiration": "An aspiration is a hope or an aim, such as a dream job. Say the wrong word aloud: a-pre-si-a-tion.", "apreciation": "There are two p’s.", "appresiation": "The middle is “ci”, not “si”."}, "sec": "Editing", "src": "Henry Park WA2", "n": "7", "his": "aspiration", "st": "wrong", "kind": "spell"}, {"w": "Henry Park WA2 Q11", "a": "complement", "wm": "ComplEment = go well with something and make it complete. Think of complEte.", "am": "", "s": "To {komplemant} their classroom learning, they will also visit wildlife parks.", "t": "mcq", "o": ["complement", "compliment", "complament", "complemant"], "why": {"compliment": "A complIment is something nice that you say about someone. Remember: “I like compliments.”", "complament": "The middle is “ple”, as in complete.", "complemant": "The ending is -ment."}, "sec": "Editing", "src": "Henry Park WA2", "n": "11", "his": "compliment", "st": "wrong", "kind": "spell"}, {"w": "Henry Park WA2 Q13", "a": "veterinarians", "wm": "Vet-er-i-nar-i-an: say all six parts. A vet is an animal doctor.", "am": "", "s": "The children were guided by animal care experts and {veterineriens}.", "t": "mcq", "o": ["veterinarians", "veternerians", "veterinerians", "vetrinarians"], "why": {"veternerians": "The “i” in the middle is missing, and the ending is -arian: vet-er-I-nAr-ian.", "veterinerians": "It is “nar”, not “ner”.", "vetrinarians": "The first e after t is missing: vet-ER."}, "sec": "Editing", "src": "Henry Park WA2", "n": "13", "his": "veternerians", "st": "wrong", "kind": "spell"}, {"w": "Henry Park WA2 Q25", "a": "spread", "wm": "Spread → spread → spread. The spelling never changes, and it has “ea”, like “bread”.", "am": "", "s": "Finn felt warmth {spred} through him.", "t": "mcq", "o": ["spread", "spred", "spreaded", "sprad"], "why": {"spred": "Keep the a: spr-EA-d.", "spreaded": "There is no such word. The past tense is also “spread”.", "sprad": "The vowels are “ea”."}, "sec": "Reading Compre", "src": "Henry Park WA2", "n": "25", "his": "spred", "st": "wrong", "kind": "spell"}, {"w": "Maha Bodhi WA2 Q9", "a": "scrutinised", "wm": "To scrutinise is to examine something very closely. Alfie poked the cakes and looked at them with suspicion.", "am": "", "s": "Alfie {examined} the cakes and poked a few pieces of the samples.", "t": "mcq", "o": ["scrutinised", "scanned", "skimmed", "surveyed"], "why": {"scanned": "To scan is to look over something quickly.", "skimmed": "To skim is to read quickly for the main idea.", "surveyed": "To survey is to look over a whole area."}, "sec": "Vocabulary Cloze", "src": "Maha Bodhi WA2", "n": "9", "his": "scanned", "st": "wrong"}, {"w": "Maha Bodhi WA2 Q9", "a": "closely", "wm": "Close + ly = closely. Keep the e.", "am": "", "s": "To scrutinise means to examine something very {closly}.", "t": "mcq", "o": ["closely", "closly", "closley", "closelly"], "why": {"closly": "Add -ly to the whole word “close”. Keep the e.", "closley": "The e comes before the l.", "closelly": "There is only one l."}, "sec": "Vocabulary Cloze", "src": "Maha Bodhi WA2", "n": "9", "his": "closly", "st": "wrong", "kind": "spell"}, {"w": "Maha Bodhi WA2 Q11", "a": "insulting", "wm": "To offend someone is to make that person upset or angry by being rude. “Insulting” is the closest.", "am": "", "s": "No one dared to take the risk of {offending} Alfie, afraid to be his next target.", "t": "mcq", "o": ["insulting", "challenging", "confronting", "disturbing"], "why": {"challenging": "To challenge someone is to invite that person to compete or fight.", "confronting": "To confront someone is to face that person in an angry way.", "disturbing": "To disturb someone is to interrupt that person."}, "sec": "Vocabulary Cloze", "src": "Maha Bodhi WA2", "n": "11", "his": "challenging", "st": "wrong"}, {"w": "Maha Bodhi WA2 Q19", "a": "during", "wm": "“During which” = in that time. “Which” is the day, and the flowers are pollinated in that day.", "am": "", "s": "Flowers are borne only for a day, ___ which they are pollinated and drop off.", "t": "mcq", "o": ["during", "before", "at", "by"], "why": {"before": "They are pollinated on that day. This does not happen before it.", "at": "We do not say “at a day”.", "by": "“By which” would mean “not later than”."}, "sec": "Grammar Cloze", "src": "Maha Bodhi WA2", "n": "19", "st": "wrong"}, {"w": "Maha Bodhi WA2 Q20", "a": "before", "wm": "First it ripens, and then it falls. “Before falling” shows the order.", "am": "", "s": "The fruit takes approximately three months to ripen, ___ falling and splitting on the ground.", "t": "mcq", "o": ["before", "by", "at", "over"], "why": {"by": "“By falling” would tell us HOW it ripens. A fruit does not ripen by falling.", "at": "“At falling” is not correct English.", "over": "“Over falling” is not correct English."}, "sec": "Grammar Cloze", "src": "Maha Bodhi WA2", "n": "20", "his": "by", "st": "wrong"}, {"w": "Maha Bodhi WA2 Q22", "a": "“huge problem”", "wm": "He thought that being left behind was a “huge problem”, because they might be sent home. So he did not want that.", "am": "", "s": "Which phrase shows that David did NOT want to be sent home?", "t": "mcq", "o": ["“huge problem”", "“leaned closer”", "“foster parents”", "“look after”"], "why": {"“leaned closer”": "This only shows how he spoke to Tuck (quietly). It does not show how he felt about going home.", "“foster parents”": "These are the people who took the other boys.", "“look after”": "This is what the boys needed. It does not show how he felt."}, "sec": "Reading Compre", "src": "Maha Bodhi WA2", "n": "22", "his": "leaned closer", "st": "wrong", "kind": "rc", "psg": "All the boys except Tuck and David have left with foster parents, and no adults are left. David realises that there is a huge problem. He leans closer to Tuck and asks if they will be sent home when nobody can be found to look after them."}, {"w": "Maha Bodhi WA2 Q24a", "a": "finding someone to look after the two boys", "wm": "Look at the sentence just before it. David is worried that nobody can be found to look after them. Miss Roberts will solve THAT.", "am": "", "s": "“Don’t worry, Miss Roberts will see to it.” What does “it” refer to?", "t": "mcq", "o": ["finding someone to look after the two boys", "the fact that one boy would not be sent home", "sending the two boys home", "registering the boys at the table"], "why": {"the fact that one boy would not be sent home": "Nobody has said that only one boy will stay. David asks about both of them.", "sending the two boys home": "This is what they are afraid of. “Don’t worry” means that it should not happen.", "registering the boys at the table": "Miss Evers does this at the start."}, "sec": "Reading Compre", "src": "Maha Bodhi WA2", "n": "24a", "his": "the fact that one boy would not be sent home", "st": "wrong", "kind": "rc", "psg": "Tuck and David are the last two boys. David asks Tuck if they will be sent home when they cannot find anyone to look after them. Tuck tells him not to worry, because Miss Roberts will see to it."}, {"w": "Rulang WA2 Q6", "a": "The team had met similar sensor failures in practice, so they had written a backup code. It was activated when the sensor failed.", "wm": "For 2 marks, give the cause too: WHY did they have a backup code? They had met the same problem in practice.", "am": "", "s": "Why was Swift able to complete the course at the final bend? [2 marks]", "t": "mcq", "o": ["The team had met similar sensor failures in practice, so they had written a backup code. It was activated when the sensor failed.", "The backup coding that the team wrote was activated and Swift navigated around the obstacle.", "The writer controlled Swift by hand around the final bend.", "Sarah repaired the sensor when Swift stopped."], "why": {"The backup coding that the team wrote was activated and Swift navigated around the obstacle.": "This is close to your answer. It tells us what happened, but not why the team was ready for it.", "The writer controlled Swift by hand around the final bend.": "The writer only held the control panel and waited.", "Sarah repaired the sensor when Swift stopped.": "Sarah was ready to help, but Swift moved by itself."}, "sec": "Reading Compre", "src": "Rulang WA2", "n": "6", "his": "The backup coding the writer’s team wrote activated sucessfully and Swift navigated around the obstacle.", "st": "wrong", "kind": "rc", "psg": "Swift the robot stops at the last bend because something is confusing its sensor. The team had this kind of sensor failure many times in practice. That taught them to prepare for the worst, so they had written a backup code. It switches on by itself. Swift goes around the obstacle and finishes."}, {"w": "Rulang WA2 Q6", "a": "successfully", "wm": "Success has double c AND double s. Successful + ly keeps double l too.", "am": "", "s": "The backup code was activated {sucessfully}.", "t": "mcq", "o": ["successfully", "sucessfully", "succesfully", "successfuly"], "why": {"sucessfully": "There are two c’s: suCCess.", "succesfully": "There are two s’s after the e.", "successfuly": "Successful + ly has two l’s."}, "sec": "Reading Compre", "src": "Rulang WA2", "n": "6", "his": "sucessfully", "st": "wrong", "kind": "spell"}, {"w": "Rulang WA2 Q8a", "a": "altruistic", "wm": "Altruistic = caring about others more than yourself. You circled “generous” in the paper; the key says “altruistic”.", "am": "", "s": "The writer helped a rival team and wanted nothing in return. He was ___.", "t": "mcq", "o": ["altruistic", "amiable", "patient", "anxious"], "why": {"amiable": "Amiable means friendly and pleasant.", "patient": "Patient means able to wait calmly.", "anxious": "Anxious means worried."}, "sec": "Reading Compre", "src": "Rulang WA2", "n": "8a", "his": "generous", "st": "wrong"}, {"w": "Rulang WA2 Q10", "a": "their", "wm": "T-H-E-I-R: “their” starts with “the”. It means belonging to them.", "am": "", "s": "The way {thier} robot halted was too familiar to the writer.", "t": "mcq", "o": ["their", "thier", "there", "they’re"], "why": {"thier": "“Their” starts with t-h-e. The e comes before the i.", "there": "“There” is a place.", "they’re": "“They’re” means “they are”."}, "sec": "Reading Compre", "src": "Rulang WA2", "n": "10", "his": "thier", "st": "wrong", "kind": "spell"}, {"w": "St Hilda’s WA2 Q1", "a": "scampered", "wm": "To scamper is to run with quick, light steps. Scam-pered.", "am": "", "s": "Their friends {skemperd} like wild rabbits.", "t": "mcq", "o": ["scampered", "scempered", "scamperd", "skampered"], "why": {"scempered": "The vowel is a: scAm.", "scamperd": "The past tense ending is -ed.", "skampered": "It starts with sc-."}, "sec": "Editing", "src": "St Hilda’s WA2", "n": "1", "his": "scempered", "st": "wrong", "kind": "spell"}, {"w": "St Hilda’s WA2 Q5", "a": "bewilderment", "wm": "Bewilder + ment. To bewilder someone is to confuse that person.", "am": "", "s": "She gasped in {bewilldament}.", "t": "mcq", "o": ["bewilderment", "bewildment", "bewilldement", "bewildament"], "why": {"bewildment": "The “er” is missing: bewildER + ment.", "bewilldement": "There is one l, and “er” is missing.", "bewildament": "It is bewildER, not bewildA."}, "sec": "Editing", "src": "St Hilda’s WA2", "n": "5", "his": "bewildment", "st": "wrong", "kind": "spell"}, {"w": "St Hilda’s WA2 Q7", "a": "wobbly", "wm": "Wobble → wobbly. Keep the double b.", "am": "", "s": "“No more fighting over the {worebly} bench!”", "t": "mcq", "o": ["wobbly", "wobly", "wobbely", "woobly"], "why": {"wobly": "The vowel is short, so there are two b’s.", "wobbely": "Drop the e: wobble → wobbly.", "woobly": "There is only one o."}, "sec": "Editing", "src": "St Hilda’s WA2", "n": "7", "his": "wobly", "st": "wrong", "kind": "spell"}, {"w": "St Hilda’s WA2 Q8", "a": "friendship", "wm": "The verb is “was” (singular), and the sentence is about an idea. So use the noun “friendship”.", "am": "", "s": "True {friend} was not about grand gestures.", "t": "mcq", "o": ["friendship", "friends", "friendly", "befriend"], "why": {"friends": "“Friends” is plural, so it cannot go with “was”. Always check the verb.", "friendly": "“Friendly” is an adjective. We need a noun.", "befriend": "“Befriend” is a verb. We need a noun."}, "sec": "Editing", "src": "St Hilda’s WA2", "n": "8", "his": "friends", "st": "wrong", "kind": "gram"}, {"w": "St Hilda’s WA2 Q14", "a": "Max, whom you met yesterday, is my neighbour.", "wm": "Max is a name, so “whom you met yesterday” is extra information. Put a comma BEFORE and AFTER it.", "am": "", "s": "Max is my neighbour. You met him yesterday. (Use: … whom …)", "t": "mcq", "o": ["Max, whom you met yesterday, is my neighbour.", "Max whom you met yesterday is my neighbour.", "Max, whom you met him yesterday, is my neighbour.", "Max is my neighbour, whom met you yesterday."], "why": {"Max whom you met yesterday is my neighbour.": "The two commas are missing. A name already tells us who, so the “whom” part needs commas.", "Max, whom you met him yesterday, is my neighbour.": "“Whom” already replaces “him”. Do not say it twice.", "Max is my neighbour, whom met you yesterday.": "This says that Max met you. The order must be “whom you met”."}, "sec": "Synthesis", "src": "St Hilda’s WA2", "n": "14", "his": "Max whom you met yesterday is my neighbour.", "st": "wrong", "kind": "syn"}, {"w": "St Hilda’s WA2 Q15", "a": "Miss Lim reminded the students on duty to sweep the floor before they left the classroom that day.", "wm": "Change EVERY part: you → they, leave → left, today → that day.", "am": "", "s": "“Sweep the floor before you leave the classroom today,” Miss Lim reminded the students on duty. (Begin with: Miss Lim reminded …)", "t": "mcq", "o": ["Miss Lim reminded the students on duty to sweep the floor before they left the classroom that day.", "Miss Lim reminded the students on duty to sweep the floor before they leave the classroom that day.", "Miss Lim reminded the students on duty to swept the floor before they left the classroom that day.", "Miss Lim reminded the students on duty to sweep the floor before they left the classroom today."], "why": {"Miss Lim reminded the students on duty to sweep the floor before they leave the classroom that day.": "You changed “you” and “today”, but “leave” must become “left”.", "Miss Lim reminded the students on duty to swept the floor before they left the classroom that day.": "After “to”, use the base verb: sweep.", "Miss Lim reminded the students on duty to sweep the floor before they left the classroom today.": "“Today” must become “that day”."}, "sec": "Synthesis", "src": "St Hilda’s WA2", "n": "15", "his": "Miss Lim reminded the students on duty to sweep the floor before they leave the classroom that day.", "st": "wrong", "kind": "syn"}, {"w": "Nan Hua WA3 Q19", "a": "enthusiasm", "wm": "The question is about Tom, Ravi and Ling together. “With renewed enthusiasm, the group …” is about all three of them.", "am": "", "s": "Which word shows how the mood of the whole GROUP had changed after Mrs Tan advised them?", "t": "mcq", "o": ["enthusiasm", "thankful", "unease", "tension"], "why": {"thankful": "Only Tom felt thankful. The question asks about the mood among all three.", "unease": "This was the mood before she spoke to them.", "tension": "This was the mood at the start of the project."}, "sec": "Reading Compre", "src": "Nan Hua WA3", "n": "19", "his": "thankful", "st": "wrong", "kind": "rc", "psg": "The group stops talking and sits in silence. Mrs Tan notices their unease and gives them advice. Ravi then suggests a new idea. Tom nods and is thankful for the talk with her. With renewed enthusiasm, the group changes the plan."}, {"w": "Nan Hua WA3 Q20", "a": "points of view", "wm": "The main noun is “point”, so the s goes there: one point of view, two points of view.", "am": "", "s": "At first, Ravi and Ling argued over different ___.", "t": "mcq", "o": ["points of view", "point-of-views", "point of views", "points of views"], "why": {"point-of-views": "The s goes on “point”, and there are no hyphens.", "point of views": "The s goes on “point”, not on “view”.", "points of views": "Only “point” takes the s."}, "sec": "Reading Compre", "src": "Nan Hua WA3", "n": "20", "his": "point-of-views", "st": "wrong"}, {"w": "Nanyang Practice Paper 1 Q3", "a": "I", "wm": "Take away “Grace and”: I will be assisting Mrs Lim. The doer of the action is “I”.", "am": "", "s": "Grace and ___ will be assisting Mrs Lim to decorate the class for the celebration this afternoon.", "t": "mcq", "o": ["I", "me", "her", "him"], "why": {"me": "Test it alone: “Me will be assisting” is wrong.", "her": "Test it alone: “Her will be assisting” is wrong.", "him": "Test it alone: “Him will be assisting” is wrong."}, "sec": "Grammar MCQ", "src": "Nanyang Practice Paper 1", "n": "3", "st": "changed"}, {"w": "Nanyang Practice Paper 1 Q40", "a": "up", "wm": "“Sum up” means to show the main idea of something in a short or simple way.", "am": "", "s": "Deepavali marks the triumph of light over darkness and is summed {over} in the simple act of lighting an oil lamp.", "t": "mcq", "o": ["up", "with", "in", "out"], "why": {"with": "“Summed with” is not a phrasal verb. You tried it, crossed it out and left the box empty.", "in": "“Summed in” is not correct. The word “in” comes later in the sentence.", "out": "“Summed out” is not a phrasal verb."}, "sec": "Editing", "src": "Nanyang Practice Paper 1", "n": "40", "st": "blank", "kind": "gram"}, {"w": "Nanyang Practice Paper 1 Q46", "a": "exquisitely", "wm": "Ex-qui-site + ly. The “kw” sound is spelt “qu”. Exquisite means very beautiful and delicate.", "am": "", "s": "You can see {exkuisitly} embroidered saris.", "t": "mcq", "o": ["exquisitely", "excuisitly", "exquisitly", "exquizitely"], "why": {"excuisitly": "Two mistakes: use “qu”, not “cu”, and keep the e before -ly.", "exquisitly": "Exquisite + ly keeps the e.", "exquizitely": "The z sound is spelt with an s."}, "sec": "Editing", "src": "Nanyang Practice Paper 1", "n": "46", "his": "excuisitly", "st": "wrong", "kind": "spell"}, {"w": "Nanyang Practice Paper 1 Q61", "a": "Fortunately", "wm": "Not needing much advertising is GOOD news for the inventors. So we need “Fortunately” (or “Luckily”) for them.", "am": "", "s": "___ for its inventors, the Post-it Notes do not need much advertising. Customers use them on documents that they send to others.", "t": "mcq", "o": ["Fortunately", "As", "Because", "Sadly"], "why": {"As": "“As for its inventors” would start to talk about the inventors, but the sentence talks about the notes. It also does not show that this is good news.", "Because": "“Because for its inventors” is not correct English.", "Sadly": "This is good news, not bad news."}, "sec": "Compre Cloze", "src": "Nanyang Practice Paper 1", "n": "61", "his": "As", "st": "wrong"}, {"w": "Nanyang Practice Paper 1 Q66", "a": "Mary asked Winston where he had been that morning.", "wm": "In reported speech, the past tense goes one step back: were → had been. This morning → that morning.", "am": "", "s": "“Where were you this morning?” Mary asked Winston. (Begin with: Mary asked …)", "t": "mcq", "o": ["Mary asked Winston where he had been that morning.", "Mary asked Winston where he was that morning.", "Mary asked Winston where had he been that morning.", "Mary asked Winston where he had been this morning."], "why": {"Mary asked Winston where he was that morning.": "The pronoun and the time words are right, but “were” must become “had been”.", "Mary asked Winston where had he been that morning.": "A reported question uses normal order: he had been.", "Mary asked Winston where he had been this morning.": "“This” must become “that”."}, "sec": "Synthesis", "src": "Nanyang Practice Paper 1", "n": "66", "his": "Mary asked Winston where he was that morning.", "st": "wrong", "kind": "syn"}, {"w": "Nanyang Practice Paper 1 Q71", "a": "South Africa", "wm": "Read the whole paragraph. It first says Africa, and then it tells us exactly where: a South African town.", "am": "", "s": "Where did the writer spend his childhood? Give the most exact answer.", "t": "mcq", "o": ["South Africa", "Africa", "America", "a trading store"], "why": {"Africa": "Africa is a whole continent. The passage gives a more exact place later in the same paragraph.", "America": "His parents came from America.", "a trading store": "He went there as an adult."}, "sec": "Reading Compre", "src": "Nanyang Practice Paper 1", "n": "71", "his": "Africa", "st": "wrong", "kind": "rc", "psg": "The writer’s parents moved from America to Africa, and he grew up there. He often went with his mother, a doctor, to villages near the South African town where they lived."}, {"w": "Nanyang Practice Paper 1 Q74", "a": "government", "wm": "Govern + ment. Listen for the n: gover-N-ment.", "am": "", "s": "He pretended to be part of the local {goverment}.", "t": "mcq", "o": ["government", "goverment", "governmant", "govenment"], "why": {"goverment": "The n is missing. The verb is “govern”.", "governmant": "The ending is -ment.", "govenment": "The r is missing: goveR-n."}, "sec": "Reading Compre", "src": "Nanyang Practice Paper 1", "n": "74", "his": "goverment", "st": "wrong", "kind": "spell"}, {"w": "Nanyang Practice Paper 1 Q75", "a": "gestured", "wm": "To gesture is to move your hands or head to tell someone something. That is a signal.", "am": "", "s": "Pick the word that has the same meaning as “signalled”: ___.", "t": "mcq", "o": ["gestured", "assigned", "erupted", "posed"], "why": {"assigned": "“Assigned” looks a little like “signalled”, but it means gave someone a job to do.", "erupted": "Erupted means broke out suddenly.", "posed": "Posed means stood in a certain way."}, "sec": "Reading Compre", "src": "Nanyang Practice Paper 1", "n": "75", "his": "assigned", "st": "wrong"}, {"w": "Nanyang Practice Paper 1 Q78", "a": "He did not expect an American to speak an African dialect.", "wm": "Explain WHY it was a surprise: the writer was an American, and foreigners do not usually know a local African dialect.", "am": "", "s": "Explain clearly why the commander was surprised when the writer first spoke to him. [2 marks]", "t": "mcq", "o": ["He did not expect an American to speak an African dialect.", "He was amazed that the writer knew how to speak the dialect.", "He remembered that the writer had given him a sugar lump.", "He thought that the writer could not speak at all."], "why": {"He was amazed that the writer knew how to speak the dialect.": "This tells us what surprised him, but not why. Who was the writer? An American.", "He remembered that the writer had given him a sugar lump.": "He found this out later, after he heard the writer’s name.", "He thought that the writer could not speak at all.": "The passage does not say this."}, "sec": "Reading Compre", "src": "Nanyang Practice Paper 1", "n": "78", "his": "He was amazed that the writer knew how to speak the dialect he was speaking.", "st": "wrong", "kind": "rc", "psg": "Soldiers catch the writer, an American reporter, and take him to their camp. The commander gives orders in an African dialect that the writer grew up with. The writer greets him in the same dialect. The commander is amazed and asks where he learnt it."}, {"w": "Nanyang Practice Paper 1 Q79a", "a": "False. He left Africa to escape the wars.", "wm": "The statement gives a REASON: “to take up a job”. The real reason was the wars. The job came after he left.", "am": "", "s": "“The writer left Africa to take up a job as a reporter.” True or false, and why?", "t": "mcq", "o": ["False. He left Africa to escape the wars.", "True. He worked at a newspaper as a reporter in America.", "True. A newspaper asked him to come to America.", "False. He never worked as a reporter."], "why": {"True. He worked at a newspaper as a reporter in America.": "You wrote “True” and marked it right, but the key says “False”. He did become a reporter, but he did not leave FOR that job.", "True. A newspaper asked him to come to America.": "The passage does not say this.", "False. He never worked as a reporter.": "He did work as a reporter."}, "sec": "Reading Compre", "src": "Nanyang Practice Paper 1", "n": "79a", "his": "True. As wars broke out in Africa, he escaped by leaving for America and worked at a newspaper as a reporter.", "st": "wrong", "kind": "rc", "psg": "When the writer was older, wars broke out in different African countries. To escape, he left for America. There, he worked for a newspaper as a reporter."}];
+
+</script>
+<script>
+(function(){
+const ALL = ENTRIES.map((x,i)=>({i,key:x.w+"|"+x.a,word:x.w,syn:x.a,meaning:x.wm,am:x.am,sentence:x.s,note:x.note,type:x.t,g:x.g,fakes:x.fakes||[],bf:new Set(x.bf||[]),br:new Set(x.br||[]),skip:!!x.skip,grp:x.grp||null,sp:x.sp||"",tag:x.tag||"",book:x.book||"",lit:x.lit||"",adj:x.adj||"",nouns:x.nouns||null,noun:x.noun||"",front:x.front||"",o:x.o||null,why:x.why||{},his:x.his||"",st:x.st||"",sec:x.sec||"",src:x.src||"",qn:x.n||"",qk:x.kind||"",psg:x.psg||""}));
+let W = ALL.filter(e=>!e.skip), typeSel='';
+const trkN=()=>W.filter(e=>tricky.has(e.key)).length;
+const alts = a=>a.split("/").map(s=>s.trim());
+const show = a=>a.replace(/\//g," / ");
+const GL={};ALL.forEach(e=>{GL[e.word.toLowerCase()]=GL[e.word.toLowerCase()]||e.meaning;alts(e.syn).forEach(s=>{GL[s.toLowerCase()]=GL[s.toLowerCase()]||e.am})});
+const PAIRTERMS=[...new Set(W.filter(e=>e.type==="pair").flatMap(e=>[e.word,...alts(e.syn)]))];
+const $ = s=>document.querySelector(s);
+const esc = s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const shuffle = a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const cap = s=>s.charAt(0).toUpperCase()+s.slice(1);
+const gloss=w=>GL[String(w).toLowerCase()]||"";
+
+
+
+
+/* ---------- hosted mode: Supabase storage when not inside Claude ---------- */
+const SUPA={url:"https://yezqrwjtwwhnuawmjeod.supabase.co",key:"sb_publishable_HTl05cHUNd1LJ_-ai8GaAw_oXjk-NCT"};
+const HOSTED=!(window.claude&&window.claude.use);
+let LEARNER="";try{LEARNER=localStorage.getItem("vocab-learner")||""}catch(e){}
+const cleanName=s=>String(s||"").trim().replace(/[^A-Za-z0-9 _-]/g,"").slice(0,30);
+function supaDB(learner){
+  const H={"apikey":SUPA.key,"Content-Type":"application/json"};
+  const base=SUPA.url+"/rest/v1/vocab_progress";
+  const q=(kind,key)=>`?learner=eq.${encodeURIComponent(learner)}&chapter=eq.${CHAPTER.num}&kind=eq.${kind}`+(key!=null?`&key=eq.${encodeURIComponent(key)}`:"");
+  const fail=async r=>{let m="";try{m=(await r.json()).message||""}catch(e){}return {code:"error "+r.status,message:m}};
+  return {
+    doc(p){const i=p.indexOf("/"),kind=p.slice(0,i),key=p.slice(i+1);return {
+      async set(data){const r=await fetch(base+"?on_conflict=learner,chapter,kind,key",{method:"POST",headers:{...H,"Prefer":"resolution=merge-duplicates,return=minimal"},body:JSON.stringify({learner,chapter:CHAPTER.num,kind,key,data,updated_at:new Date().toISOString()})});if(!r.ok)throw await fail(r)},
+      async get(){const r=await fetch(base+q(kind,key)+"&select=data",{headers:H});if(!r.ok)throw await fail(r);const j=await r.json();return {exists:j.length>0,data:()=>j[0]&&j[0].data}}
+    }},
+    collection(kind){return {onSnapshot(next,err){
+      const load=async()=>{try{const r=await fetch(base+q(kind)+"&select=data",{headers:H});if(!r.ok)throw await fail(r);const j=await r.json();next({docs:j.map(x=>({data:()=>x.data})),metadata:{fromCache:false}})}catch(e){err&&err(e)}};
+      load();const iv=setInterval(load,60000);return ()=>clearInterval(iv)}}}
+  };
+}
+function namePrompt(){
+  $("#bar").hidden=true;$("#status").hidden=true;
+  $("#stage").innerHTML=`<p class="ask">Who is practising?</p>
+    <p>Type your name once. Your progress is saved online under this name, so you can carry on from any device.</p>
+    <form id="nameForm" class="row"><input id="nameIn" type="text" autocomplete="off" maxlength="30" placeholder="Your name" style="flex:1 1 200px;background:var(--surface);border:2px solid var(--line);border-radius:10px;padding:10px 12px;font-size:18px"><button class="btn" type="submit">Start</button></form>
+    <p class="hint">Use the same name every time, on every device.</p>`;
+  $("#nameForm").onsubmit=ev=>{ev.preventDefault();const n=cleanName($("#nameIn").value);if(!n)return;try{localStorage.setItem("vocab-learner",n)}catch(e){}location.reload()};
+  $("#nameIn").focus();
+}
+/* learner state: which words have been asked, and which are tricky */
+const LKEY=CHAPTER.key+"-learner"+(HOSTED&&LEARNER?"-"+LEARNER.toLowerCase():""), ROUND=CHAPTER.round||(CHAPTER.num>=1000?1e9:10), MIX_AT=10, MIX_TRICKY=CHAPTER.mixTricky||3, GRADUATE=2;
+let L={seen:{},tricky:[],updatedAt:0};
+try{const s=JSON.parse(localStorage.getItem(LKEY)||"null");if(s&&s.seen)L=s;else{const old=JSON.parse(localStorage.getItem(CHAPTER.key+"-tricky")||"[]");L.tricky=old}}catch(e){}
+const known=a=>(a||[]).filter(k=>ALL.some(e=>e.key===k));
+let tricky=new Set(known(L.tricky));
+/* spaced review: a tricky item that has been learned (2 right in a row) comes back after 3 days, then after 7 more days.
+   seen[key].r = review stage (1 or 2), seen[key].d = day it is due. A wrong answer puts it back on the tricky list. */
+const REVIEW_DAYS=[3,7], REVIEW_FROM=Date.UTC(2026,11,17,16);
+const dayStart=(t,add)=>{const d=new Date(t);d.setHours(0,0,0,0);d.setDate(d.getDate()+(add||0));return d.getTime()};
+let learnerDirty=false, lastReview="";
+function mig(){ // once per page: items learned from their mistakes since 18 Dec 2026 get a review date too
+  const keys=new Set(ALL.map(e=>e.key));
+  for(const k in L.seen)if(!keys.has(k)&&L.seen[k].r){delete L.seen[k].r;delete L.seen[k].d;learnerDirty=true}
+  if(L.rv)return;L.rv=1;
+  for(const k in L.seen){const s=L.seen[k];if(keys.has(k)&&!s.r&&s.n>s.ok&&!tricky.has(k)&&s.last>=REVIEW_FROM){s.r=1;s.d=dayStart(s.last,REVIEW_DAYS[0])}}
+  if(Object.keys(L.seen).length){learnerDirty=true;try{localStorage.setItem(LKEY,JSON.stringify(L))}catch(e){}}
+}
+const isDue=k=>{const s=L.seen[k];return !!(s&&s.r&&s.d<=Date.now()&&!tricky.has(k))};
+const dueList=()=>W.filter(e=>isDue(e.key)).sort((a,b)=>L.seen[a.key].d-L.seen[b.key].d);
+const rvTip=()=>lastReview?`<p class="tip">${lastReview}</p>`:"";
+mig();
+const loadL=()=>{try{const s=JSON.parse(localStorage.getItem(LKEY)||"null");if(s&&s.seen){L=s;tricky=new Set(known(L.tricky));mig()}}catch(e){}};
+const saveL=()=>{L.tricky=[...tricky];L.updatedAt=Date.now();learnerDirty=true;try{localStorage.setItem(LKEY,JSON.stringify(L))}catch(e){}scheduleSave()};
+const saveTricky=saveL;
+const unseen=()=>W.filter(e=>!L.seen[e.key]);
+const lastAsked=e=>(L.seen[e.key]&&L.seen[e.key].last)||0;
+function record(word,ok){
+  loadL();const s=L.seen[word]||(L.seen[word]={n:0,ok:0,streak:0,last:0});
+  const due=isDue(word);lastReview="";
+  s.n++;s.last=Date.now();let graduated=false;
+  if(ok){s.ok++;s.streak++;
+    if(tricky.has(word)&&s.streak>=GRADUATE){tricky.delete(word);graduated=true;s.r=1;s.d=dayStart(s.last,REVIEW_DAYS[0]);lastReview=`It will come back in ${REVIEW_DAYS[0]} days to check that you still remember it.`}
+    else if(due&&s.r===1){s.r=2;s.d=dayStart(s.last,REVIEW_DAYS[1]);lastReview=`<b>You remembered it!</b> It will come back one last time in ${REVIEW_DAYS[1]} days.`}
+    else if(due){delete s.r;delete s.d;lastReview="<b>You still remember it.</b> This one is fully learned!"}}
+  else{s.streak=0;delete s.r;delete s.d;tricky.add(word)}
+  saveL();return graduated;
+}
+/* a round: 10 new words; once there are more than 10 tricky words, 3 tricky + 7 new.
+   When new words run out, fill with tricky words, then with the words seen longest ago. */
+function buildRound(){
+  const trk=W.filter(e=>tricky.has(e.key)).sort((a,b)=>lastAsked(a)-lastAsked(b));
+  const fresh=shuffle(unseen());
+  const pick=[];const add=list=>{for(const e of list){if(pick.length>=ROUND)break;if(!pick.includes(e))pick.push(e)}};
+  add(dueList().slice(0,MIX_TRICKY));
+  if(trkN()>MIX_AT)add(trk.slice(0,MIX_TRICKY));
+  add(fresh);add(trk);
+  add(W.filter(e=>L.seen[e.key]&&!tricky.has(e.key)).sort((a,b)=>lastAsked(a)-lastAsked(b)));
+  const nNew=pick.filter(e=>!L.seen[e.key]).length,nTricky=pick.filter(e=>tricky.has(e.key)).length;
+  return {items:shuffle(pick),mix:{nNew,nTricky,nReview:pick.length-nNew-nTricky}};
+}
+
+let mode="quiz", setSel="round";
+try{const m=localStorage.getItem(CHAPTER.key+"-mode");if(m)mode=m}catch(e){}
+if(location.hash==="#review"){mode="quiz";setSel="due"}
+
+function fillSets(){
+  const sel=$("#set");const quizish=mode==="quiz"||mode==="reverse";
+  const opts=quizish?[["round",ROUND<W.length?`Next round (${ROUND} questions)`:typeSel?`All ${typeSel} (${W.length} questions)`:`Whole set (${W.length} questions)`],["new",`Only new ${IW}s (${unseen().length})`],["tricky",`Only my tricky ${IW}s (${trkN()})`],["due",`Review again today (${dueList().length})`]]
+                    :[["all",`All ${(W).length} ${IW}s`],["new",`Only new ${IW}s (${unseen().length})`],["tricky",`My tricky ${IW}s (${trkN()})`]];
+  sel.innerHTML=opts.map(([v,l])=>`<option value="${v}">${esc(l)}</option>`).join("");
+  if(!opts.some(o=>o[0]===setSel))setSel=opts[0][0];
+  sel.value=setSel;
+  const left=unseen().length;
+  $("#status").innerHTML=`New ${IW}s left: <b>${left}</b> of ${W.length} · Tricky ${IW}s: <b>${trkN()}</b>`+(dueList().length?` · Review again today: <b>${dueList().length}</b>`:"")+(left===0?` · All ${IW}s seen! Rounds are now review.`:"");
+}
+function pool(){
+  if(setSel==="tricky")return W.filter(e=>tricky.has(e.key));
+  if(setSel==="new")return unseen();
+  return W;
+}
+
+const speakIcon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
+function sayBtn(t){return `<button class="say" data-say="${esc(t)}" aria-label="Hear ${esc(t)}">${speakIcon}</button>`}
+function say(t){try{const s=window.speechSynthesis;if(!s)return;s.cancel();const v=new SpeechSynthesisUtterance(t);v.lang="en-GB";v.rate=.9;s.speak(v)}catch(e){}}
+function sentenceHTML(e,swap){
+  return esc(e.sentence).replace(/\{([^}]+)\}/,(_,w)=>`<span class="target">${w}</span>`+(swap&&CHAPTER.swapLabel?` <span style="color:var(--blue)">(${CHAPTER.swapLabel} ${esc(show(e.syn))})</span>`:""));
+}
+function phraseHTML(e){return esc(e.sp).replace(/\{([^}]+)\}/,(_,w)=>`<span class="target">${w}</span>`)}
+function simBlank(e,part){const b=`<span class="blank">______</span>`;return esc(e.sentence).replace(/\{([^}]+)\}/,()=>`<b>${part==="noun"?`as ${esc(e.adj)} as ${b}`:`as ${b} as ${esc(e.noun)}`}</b>`)}
+function blankHTML(e){return esc(e.sentence).replace(/\{([^}]+)\}/,`<span class="blank">______</span>`)}
+function ruleHTML(e){const r=CHAPTER.rules&&CHAPTER.rules[e.g];return r?`<p class="tip"><b>Rule:</b> ${r}</p>`:""}
+function tipHTML(e){return e.note?`<p class="tip"><b>Tip:</b> ${esc(e.note)}</p>`:""}
+
+
+/* ---------- multiple-choice questions (Prelim Paper section) ---------- */
+const IW=CHAPTER.itemWord||"word", EXAM=CHAPTER.exam||"prelim";
+function mcqText(e){return esc(e.sentence).replace(/\{([^}]+)\}/,(_,w)=>`<span class="target">${w}</span>`).replace(/_{3,}/g,`<span class="blank">______</span>`)}
+function mcqTag(e){return e.src?`${esc(e.src)}${CHAPTER.paper?` · ${esc(CHAPTER.paper)}`:""} · ${esc(e.sec)} · Q${esc(e.qn)}${e.st==="unsure"?` · <b>you circled this one</b>`:e.st==="fixed"?` · <b>you corrected this word</b>`:e.st==="changed"?` · <b>you changed your answer</b>`:e.st==="blank"?` · <b>you left this one empty</b>`:""}`:esc(e.sec)}
+function mcqPsg(e){return e.psg?`<div class="psg"><b>${e.qk==="vt"?"Read this":"From the passage"}</b>${esc(e.psg)}</div>`:""}
+function mcqAsk(e){return e.qk==="vt"?"Which is the best answer?":e.qk==="rc"?(CHAPTER.typeFilter?"Which is the best answer?":"Which is the most complete answer?"):e.qk==="spell"||e.qk==="gram"?"Which is the correct word for the underlined part?"
+  :e.qk==="syn"?"Which is the correct way to rewrite it?"
+  :/\{/.test(e.sentence)?"Which word is closest in meaning to the underlined words?":"Which answer fits the blank best?"}
+function mcqQ(e){return `<p class="qtag">${mcqTag(e)}</p>${mcqPsg(e)}<p class="sentence">${mcqText(e)}</p><p class="ask">${mcqAsk(e)}</p>`}
+function mcqFb(o,ok,q,e,graduated,wasTricky){
+  const praise=["Well done!","Correct!","Yes, that’s right!","Great job!","Spot on!"];
+  const why=!ok&&e.why[o]?`<p><b>Why not “${esc(o)}”?</b> ${esc(e.why[o])}</p>`:"";
+  const his=e.st==="changed"?`<p class="tip"><b>In the ${EXAM}</b> ${e.his?`you first chose “${esc(e.his)}”, then changed to the right answer`:"you changed your answer before you got it right"}.${ok?" Now you know why it is right!":" You were not sure then, so read the explanation carefully."}</p>`
+    :e.st==="fixed"?`<p class="tip"><b>In the ${EXAM}</b> ${e.his?`you first wrote “${esc(e.his)}”, then corrected it`:"you changed the spelling before you got it right"}.${ok?" You know it now!":" This word is easy to get wrong, so read the explanation carefully."}</p>`
+    :e.his&&e.st!=="unsure"?`<p class="tip"><b>In the ${EXAM}</b> you wrote “${esc(e.his)}”.${!ok&&o===e.his?" Same mistake again, so read the explanation carefully.":ok?" You got it right this time!":""}</p>`
+    :e.st==="unsure"?`<p class="tip"><b>In the ${EXAM}</b> you got this right but circled it.${ok?" Now you know why it is right!":""}</p>`
+    :e.st==="blank"?`<p class="tip"><b>In the ${EXAM}</b> you left this one empty.${ok?" Now you know it!":" In an exam, always write your best guess."}</p>`
+    :e.st==="wrong"?`<p class="tip"><b>In the ${EXAM}</b> you got this one wrong.${ok?" You got it right this time!":""}</p>`:"";
+  $("#fb").innerHTML=`<div class="fb ${ok?"ok":"no"}">
+     <h3>${ok?praise[Math.floor(Math.random()*praise.length)]:q.ans.length>40?"Not quite. The best answer is shown in green.":`Not quite. The answer is “${esc(q.ans)}”.`}</h3>
+     <p>${esc(e.meaning)}</p>
+     ${why}${his}${graduated?"":rvTip()}
+     ${graduated?`<p class="tip"><b>Nice!</b> Right twice in a row, so this question is off your tricky list. ${lastReview}</p>`
+       :ok&&wasTricky?`<p class="tip"><b>Good!</b> Get this one right once more to take it off your tricky list.</p>`
+       :!ok?`<p class="tip">This question is now on your tricky list. It will come back in later rounds.</p>`:""}
+   </div>
+   <div class="row" style="margin-top:12px"><button class="btn" id="next">${Q.k+1<Q.qs.length?"Next question":"See my score"}</button></div>`;
+  $("#next").focus({preventScroll:true});window.flagQ&&flagQ(e,CHAPTER);
+}
+function mcqMiss(e){return `<li><span style="color:var(--muted);font-size:14px">${mcqTag(e)}</span><br>${mcqText(e)}<br><b style="color:var(--blue)">Answer: ${esc(e.syn)}</b><br><span style="color:var(--muted)">${esc(e.meaning)}</span></li>`}
+function mcqRow(e){return `<li><div class="pair"><span style="color:var(--muted);font-size:13px">${mcqTag(e)}</span><br>${mcqText(e)}</div>
+  <button class="star" data-star="${esc(e.key)}" aria-pressed="${tricky.has(e.key)}">Tricky</button>
+  <div class="m"><b style="color:var(--blue)">Answer: ${esc(e.syn)}</b>. ${esc(e.meaning)}${e.his&&e.st!=="unsure"?` <br>In the ${EXAM} you ${e.st==="fixed"||e.st==="changed"?"first ":""}wrote “${esc(e.his)}”.`:""}</div></li>`}
+function renderFq(){
+  const e=F.items[F.k];
+  $("#stage").innerHTML=`
+    <div class="meta"><span>Card ${F.k+1} of ${F.items.length}</span><span>${tricky.has(e.key)?"In my tricky questions":""}</span></div>
+    <button class="flash" id="card" aria-label="Flip card">
+      <p class="qtag">${mcqTag(e)}</p>${mcqPsg(e)}
+      <p class="fq">${mcqText(e)}</p>
+      ${F.flip?`<span class="eq">Answer</span><p class="syn" style="font-size:clamp(20px,4.5vw,28px)">${esc(e.syn)}</p><p class="mean">${esc(e.meaning)}</p>`
+        :`<span class="eq">${CHAPTER.cardHint}</span>`}
+    </button>
+    <div class="row" style="justify-content:space-between">
+      <div class="row"><button class="btn ghost" id="prev">Back</button><button class="btn ghost" id="shuf">Shuffle</button></div>
+      <div class="row">${F.flip?`<button class="btn ghost" id="learning">Still learning</button><button class="btn" id="know">I knew it</button>`:`<button class="btn" id="flip">Show answer</button>`}</div>
+    </div>`;
+  $("#card").onclick=()=>{F.flip=!F.flip;if(F.flip)track.flip();renderFq()};
+  $("#prev").onclick=()=>{F.k=(F.k-1+F.items.length)%F.items.length;F.flip=false;renderFq()};
+  $("#shuf").onclick=()=>{F.items=shuffle(F.items);F.k=0;F.flip=false;renderFq()};
+  if(F.flip){$("#know").onclick=()=>adv();$("#learning").onclick=()=>{loadL();tricky.add(e.key);saveTricky();adv()}}
+  else $("#flip").onclick=()=>{F.flip=true;track.flip();renderFq()};
+}
+
+/* ---------- quiz (forward + reverse) ---------- */
+let Q=null;
+function startQuiz(){
+  let items,mix=null;
+  if(setSel==="new"){const t=unseen();if(!t.length){emptySet("new");return}items=shuffle(t)}
+  else if(setSel==="due"){const t=dueList();if(!t.length){emptySet("due");return}items=shuffle(t)}
+  else if(setSel==="tricky"){const t=W.filter(e=>tricky.has(e.key)).sort((a,b)=>lastAsked(a)-lastAsked(b));if(!t.length){emptyTricky();return}items=shuffle(t)}
+  else{const r=buildRound();items=r.items;mix=r.mix}
+  const qs=items.map(makeQ);
+  Q={qs,k:0,score:0,missed:[],answered:false,rev:mode==="reverse",mix};
+  renderQ();
+}
+function pick3(list,skip){const out=[];for(const x of shuffle(list)){if(out.length===3)break;if(skip(x)||out.includes(x))continue;out.push(x)}return out}
+function makeQ(e){
+  if(e.type==="mcq")return {e,ans:e.syn,kind:"mcq",opts:shuffle(e.o)};
+  const rev=mode==="reverse";
+  if(e.type==="sim"){
+    const strip=s=>s.toLowerCase().replace(/^(a|an|the) /,"");
+    const CL=(CHAPTER.clusters||[]).filter(g=>g.includes(e.adj)).flat();
+    const sameAdj=new Set([e.adj,...CL]);
+    if(!rev){
+      const mine=new Set(e.nouns.map(strip));
+      // nouns that go with this adjective or a near-synonym are never wrong answers
+      W.forEach(x=>{if(sameAdj.has(x.adj))x.nouns.forEach(n=>mine.add(strip(n)))});
+      const cand=[...new Set(W.filter(x=>x!==e).map(x=>x.noun))].filter(n=>!mine.has(strip(n)));
+      return {e,ans:e.noun,kind:"sim",opts:shuffle([e.noun,...pick3(cand,n=>false)])};
+    }
+    const n0=strip(e.noun);
+    const bad=new Set(sameAdj);W.forEach(x=>{if(x.nouns.some(n=>strip(n)===n0))bad.add(x.adj)});
+    const cand=[...new Set(W.map(x=>x.adj))].filter(a=>!bad.has(a));
+    return {e,ans:e.adj,kind:"simrev",opts:shuffle([e.adj,...pick3(cand,a=>false)])};
+  }
+  if(e.type==="prov"){
+    const o=W.filter(x=>x!==e);
+    return rev?{e,ans:e.word,ask:"",kind:"provrev",opts:shuffle([e.word,...pick3(o.map(x=>x.word),x=>false)])}
+              :{e,ans:e.syn,ask:e.word,kind:"prov",opts:shuffle([e.syn,...pick3(o.map(x=>x.syn),x=>false)])};
+  }
+  if(e.type==="pv"){
+    const base=CHAPTER.family===false?"\u0000":e.word.split(" ")[0];
+    const others=W.filter(x=>x.type==="pv"&&x.word!==e.word&&x.tag!==e.tag);
+    if(!rev){
+      const fam=shuffle(others.filter(x=>x.word.split(" ")[0]===base)),rest=shuffle(others);
+      const opts=[e.syn];for(const x of fam.concat(rest)){if(opts.length===4)break;if(!opts.includes(x.syn))opts.push(x.syn)}
+      const shown=(e.sentence.match(/\{([^}]+)\}/)||[,e.word])[1];
+      return {e,ans:e.syn,ask:shown,kind:"pv",opts:shuffle(opts)};
+    }
+    const badPV=new Set(W.filter(x=>x.type==="pv"&&x.tag===e.tag).map(x=>x.word));
+    const cand=[...new Set(W.filter(x=>x.type==="pv"&&!badPV.has(x.word)).map(x=>x.word))];
+    const fam=shuffle(cand.filter(w=>w.split(" ")[0]===base)),rest=shuffle(cand);
+    const opts=[e.word];for(const w of fam.concat(rest)){if(opts.length===4)break;if(!opts.includes(w))opts.push(w)}
+    return {e,ans:e.word,ask:e.syn,kind:"pvrev",opts:shuffle(opts)};
+  }
+  if(e.type==="sub"){
+    const pool=W.filter(x=>x!==e&&!e.bf.has(x.word));
+    return rev?{e,ans:e.syn,ask:e.word,kind:"subrev",opts:shuffle([e.syn,...pick3(pool.map(x=>x.syn),x=>x===e.syn)])}
+              :{e,ans:e.word,ask:e.syn,kind:"sub",opts:shuffle([e.word,...pick3(pool.map(x=>x.word),x=>x===e.word)])};
+  }
+  if(e.type==="homo"){
+    const ws=e.grp.map(g=>g.w);
+    return rev?{e,ans:e.word,ask:e.meaning,kind:"homorev",opts:shuffle(ws)}:{e,ans:e.word,ask:e.word,kind:"homo",opts:shuffle(ws)};
+  }
+  if(e.type==="prefix"){
+    if(!rev){
+      const plaus=e.fakes.filter(x=>/^(un|dis|in|im)/.test(x)||(x.startsWith("il")&&/^l/i.test(e.word))||(x.startsWith("ir")&&/^r/i.test(e.word)));
+      let fk=shuffle(plaus).slice(0,3);if(fk.length<3)fk=fk.concat(shuffle(e.fakes.filter(x=>!fk.includes(x))).slice(0,3-fk.length));
+      return {e,ans:e.syn,ask:e.word,kind:"prefix",opts:shuffle([e.syn,...fk])};
+    }
+    const o=pick3(W.filter(x=>x.type==="prefix").map(x=>x.word),x=>x===e.word);
+    return {e,ans:e.word,ask:e.syn,kind:"prefixrev",opts:shuffle([e.word,...o])};
+  }
+  if(e.type==="ful"){
+    const pool=W.filter(x=>x.type==="ful"&&x!==e).map(x=>rev?x.word:x.syn);
+    const ans=rev?e.word:e.syn;
+    return {e,ans,ask:rev?e.syn:e.word,kind:"ful",opts:shuffle([ans,...pick3(pool,x=>x===ans)])};
+  }
+  const A=alts(e.syn);
+  if(!rev){
+    const ans=A[Math.floor(Math.random()*A.length)];
+    const o=pick3(PAIRTERMS,x=>e.bf.has(x.toLowerCase())||x.toLowerCase()===e.word.toLowerCase()||A.includes(x));
+    return {e,ans,ask:e.word,kind:"pair",opts:shuffle([ans,...o])};
+  }
+  const o=pick3(PAIRTERMS,x=>e.br.has(x.toLowerCase())||x===e.word||A.includes(x));
+  return {e,ans:e.word,ask:show(e.syn),kind:"pair",opts:shuffle([e.word,...o])};
+}
+function renderQ(){
+  const {qs,k,score,rev}=Q;const q=qs[k];const e=q.e;
+  const pct=Math.round(k/qs.length*100);
+  $("#stage").innerHTML=`
+    <div class="meta"><span>Question ${k+1} of ${qs.length}</span><span>${Q.mix?mixLabel(Q.mix)+" · ":""}Score ${score}</span></div>
+    <div class="progress"><i style="width:${pct}%"></i></div>
+    ${q.kind==="mcq"?mcqQ(e):q.kind==="sim"?`<p class="sentence">${simBlank(e,"noun")}</p><p class="ask">${CHAPTER.forwardPrompt()}</p>`
+     :q.kind==="simrev"?`<p class="sentence">${simBlank(e,"adj")}</p><p class="ask">${CHAPTER.reversePrompt()}</p>`
+     :q.kind==="provrev"?`<p class="sentence">${esc(e.sentence)}</p><p class="ask">${CHAPTER.reversePrompt()}</p>`
+     :q.kind==="prov"?`<p class="sentence" style="font-weight:700">“${esc(e.word)}”</p><p class="ask">${CHAPTER.forwardPrompt()} ${sayBtn(e.word)}</p>`
+     :rev?`<p class="ask">${CHAPTER.reversePrompt(esc(q.ask))} ${q.kind==="homorev"||q.kind==="subrev"||q.kind==="pvrev"?sayBtn(e.word):sayBtn(q.ask)}</p>`
+         :q.kind==="pv"?`<p class="sentence">${sentenceHTML(e)}</p><p class="ask">${CHAPTER.forwardPrompt(esc(q.ask))} ${sayBtn(q.ask)}</p>`
+         :q.kind==="sub"?`<p class="sentence">${phraseHTML(e)}</p><p class="ask">${CHAPTER.forwardPrompt(esc(e.syn))}</p>`
+         :q.kind==="homo"?`<p class="sentence">${blankHTML(e)}</p><p class="ask">${CHAPTER.forwardPrompt()} ${sayBtn(e.word)}</p><p class="hint">Tap the speaker to hear the word. All the choices sound the same, so think about the meaning.</p>`
+         :`<p class="sentence">${sentenceHTML(e)}</p><p class="ask">${(q.kind==="prefix"?CHAPTER.prefixPrompt:CHAPTER.forwardPrompt)(esc(e.word))} ${sayBtn(e.word)}</p>`}
+    <div class="opts${q.opts.some(o=>o.length>26)?" one":""}">${q.opts.map((o,i)=>`<button class="opt" data-o="${esc(o)}"><span class="k">${"ABCD"[i]}</span><span>${esc(o)}</span></button>`).join("")}</div>
+    <div id="fb"></div>
+    <p class="hint">Tip: press 1–4 to answer and Enter for the next question.</p>`;
+  Q.answered=false;
+}
+function mixLabel(m){const p=[];if(m.nNew)p.push(m.nNew+" new");if(m.nTricky)p.push(m.nTricky+" tricky");if(m.nReview)p.push(m.nReview+" review");return p.join(", ")}
+function owner(t,rev){ // which list entry does a wrong option belong to?
+  return rev?W.find(x=>x.word===t):W.find(x=>x.syn===t);
+}
+function answer(o){
+  if(Q.answered)return;Q.answered=true;
+  const q=Q.qs[Q.k],e=q.e,ok=o===q.ans,rev=Q.rev;
+  document.querySelectorAll(".opt").forEach(b=>{b.disabled=true;const v=b.dataset.o;if(v===q.ans)b.classList.add("right");else if(v===o)b.classList.add("wrong")});
+  const wasTricky=tricky.has(e.key);
+  if(ok){Q.score++;}else{Q.missed.push(e)}
+  const graduated=record(e.key,ok);fillSets();
+  track.q(ok,e.word);
+  if(e.type==="mcq"){mcqFb(o,ok,q,e,graduated,wasTricky);return}
+  let why="";
+  if(!ok){
+    if(q.kind==="prefix")why=`<p><b>${esc(o)}</b> is not a real word. The opposite of <b>${esc(e.word)}</b> is <b>${esc(e.syn)}</b>.</p>`;
+    else if(q.kind==="sim"){const w=W.find(x=>x.noun===o);why=w?`<p>“As ${esc(e.adj)} as ${esc(o)}” is not the saying. <b>${esc(cap(o))}</b> goes with <b>as ${esc(w.adj)} as ${esc(o)}</b>.</p>`:""}
+    else if(q.kind==="simrev"){const w=W.find(x=>x.adj===o);why=w?`<p>“As ${esc(o)} as ${esc(e.noun)}” is not the saying. The simile with <b>${esc(o)}</b> is <b>as ${esc(o)} as ${esc(w.noun)}</b>.</p>`:""}
+    else if(q.kind==="prov"){const w=W.find(x=>x.syn===o);why=w?`<p>You picked “${esc(o)}”. That is the meaning of <b>${esc(w.word)}</b>.</p>`:""}
+    else if(q.kind==="provrev"){const w=W.find(x=>x.word===o);why=w?`<p>You picked <b>${esc(o)}</b>, which means ${esc(w.syn)}.</p>`:""}
+    else if(q.kind==="pv"){const w=W.find(x=>x.syn===o);why=w?`<p>You picked “${esc(o)}”. That is what <b>${esc(w.word)}</b> means.</p>`:""}
+    else if(q.kind==="pvrev"){const ws=W.filter(x=>x.word===o).map(x=>x.syn);why=ws.length?`<p>You picked <b>${esc(o)}</b>, which means ${ws.map(esc).join(", or ")}.</p>`:""}
+    else if(q.kind==="subrev"){const w=W.find(x=>x.syn===o);why=w?`<p>You picked “${esc(o)}”. That phrase goes with <b>${esc(w.word)}</b>.</p>`:""}
+    else if(e.type==="sub"&&gloss(o))why=`<p>You picked <b>${esc(o)}</b>, which means ${esc(gloss(o))}.</p>`;
+    else if(e.grp)why=`<p>You picked <b>${esc(o)}</b>. It sounds the same, but it means ${esc(gloss(o))}.</p>`;
+    else if(gloss(o))why=`<p>You picked <b>${esc(o)}</b>, which means ${esc(gloss(o))}.</p>`;
+  }
+  const praise=["Well done!","Correct!","Yes, that’s right!","Great job!","Spot on!"];
+  $("#fb").innerHTML=`<div class="fb ${ok?"ok":"no"}">
+     <h3>${ok?praise[Math.floor(Math.random()*praise.length)]:`Not quite. The answer is “${esc(q.ans)}”.`}</h3>
+     ${e.type==="sim"?`<p><b>${esc(cap(e.word))}</b> means ${esc(e.syn)}.</p><p><b>Why:</b> ${esc(e.lit)}</p>`
+     :e.type==="prov"?`<p><b>“${esc(e.word)}”</b> means ${esc(e.syn)}.</p><p><b>Picture it:</b> ${esc(e.lit)}</p>`
+     :e.type==="pv"?`<p><b>${esc(cap(e.word))}</b> here means <b>${esc(e.syn)}</b>.</p>${(()=>{const o=W.filter(x=>x.word===e.word&&x!==e);return o.length?`<p>It can also mean: ${o.map(x=>esc(x.syn)).join("; ")}.</p>`:""})()}${e.lit?`<p><b>Picture it:</b> ${esc(e.lit)}</p>`:""}`
+     :e.grp?e.grp.map(g=>`<p${g.w===e.word?' style="font-weight:700"':""}><b>${esc(cap(g.w))}</b> means ${esc(g.m)}.</p>`).join(""):`<p><b>${esc(cap(e.word))}</b> means ${esc(e.meaning)}.</p>
+     ${e.am?`<p><b>${esc(cap(show(e.syn)))}</b> means ${esc(e.am)}.</p>`:""}`}
+     ${e.type==="pv"||e.type==="prov"||e.type==="sim"?"":`<p>${CHAPTER.relation(esc(e.word),esc(show(e.syn)))}</p>`}
+     ${ruleHTML(e)}
+     ${why}
+     <p class="sentence" style="font-size:17px">${e.type==="prov"?`<b>Example:</b> ${esc(e.sentence)}`:sentenceHTML(e,true)}</p>
+     ${tipHTML(e)}
+     ${graduated?"":rvTip()}
+     ${graduated?`<p class="tip"><b>Nice!</b> Right twice in a row, so <b>${esc(e.word)}</b> is off your tricky list. ${lastReview}</p>`
+       :ok&&wasTricky?`<p class="tip"><b>Good!</b> Get <b>${esc(e.word)}</b> right once more to take it off your tricky list.</p>`
+       :!ok?`<p class="tip"><b>${esc(e.word)}</b> is now on your tricky list. It will come back in later rounds.</p>`:""}
+   </div>
+   <div class="row" style="margin-top:12px"><button class="btn" id="next">${Q.k+1<Q.qs.length?"Next question":"See my score"}</button></div>`;
+  $("#next").focus({preventScroll:true});window.flagQ&&flagQ(e,CHAPTER);
+}
+function next(){if(!Q||Q.k>=Q.qs.length)return; /* score screen already shown: extra Enter presses must not count the round again */ Q.k++;if(Q.k<Q.qs.length)renderQ();else results()}
+function results(){
+  const {score,qs,missed}=Q;const pct=score/qs.length;
+  track.quiz();flush();
+  const msg=pct===1?"Perfect score!":pct>=.8?"Excellent work!":pct>=.5?"Good effort. Keep practising!":"Keep going. Every try helps you remember!";
+  fillSets();
+  $("#stage").innerHTML=`
+    <div class="row" style="justify-content:space-between"><div><div class="score">${score}/${qs.length}</div><p class="ask" style="margin-top:6px">${msg}</p></div></div>
+    ${missed.length?`<div><p class="ask" style="font-size:18px">${CHAPTER.missHead||"Words to look at again"}</p>
+      <ul class="missed">${missed.map(e=>e.type==="mcq"?mcqMiss(e):`<li><b>${esc(e.word)}</b> ${CHAPTER.joiner} <b style="color:var(--blue)">${esc(show(e.syn))}</b><br><span style="color:var(--muted)">${esc(cap(e.word))}: ${esc(e.meaning)}.${e.am?` ${esc(cap(show(e.syn)))}: ${esc(e.am)}.`:""}</span></li>`).join("")}</ul>
+      <p class="hint" style="margin-top:8px">These are on your tricky list. They will come back in later rounds until you get each one right twice in a row.</p></div>`:""}
+    <div class="row">
+      <button class="btn" id="again">Next round</button>
+      ${missed.length?`<button class="btn ghost" id="redo">Practise these again</button>`:""}
+    </div>`;
+  $("#again").onclick=startQuiz;
+  if(missed.length)$("#redo").onclick=()=>{const m=missed.slice();Q={qs:shuffle(m).map(e=>{const old=qs.find(x=>x.e===e);return {...old,opts:shuffle(old.opts)}}),k:0,score:0,missed:[],answered:false,rev:Q.rev};renderQ()};
+}
+function emptySet(k){
+  $("#stage").innerHTML=k==="new"?`<p class="ask">No new ${IW}s left</p><p>You have seen every ${IW} here. Choose “Next round” or your tricky ${IW}s to practise again.</p>`
+    :`<p class="ask">Nothing to review today</p><p>When you learn a tricky ${IW}, it comes back here after ${REVIEW_DAYS[0]} days and again after ${REVIEW_DAYS[1]} more days, to check that you still remember it.</p>`;
+}
+function emptyTricky(){
+  $("#stage").innerHTML=`<p class="ask">No tricky ${IW}s yet</p><p>${IW==="word"?"Words":"Questions"} you get wrong in a quiz, or mark “Still learning” on a flashcard, are saved here so you can practise them again. Choose another option above to start.</p>`;
+}
+
+/* ---------- flashcards ---------- */
+let F=null;
+function startLearn(){const p=pool();if(!p.length){if(setSel==="new")emptySet("new");else emptyTricky();return}F={items:p.slice(),k:0,flip:false};renderF()}
+function renderF(){
+  if(F.items[F.k].type==="mcq"){renderFq();return}
+  const e=F.items[F.k];
+  $("#stage").innerHTML=`
+    <div class="meta"><span>Card ${F.k+1} of ${F.items.length}</span><span>${tricky.has(e.key)?"In my tricky words":""}</span></div>
+    <button class="flash" id="card" aria-label="Flip card">
+      <p class="big"${e.word.length>20?' style="font-size:clamp(22px,5vw,30px)"':""}>${esc(!F.flip&&e.front?e.front:e.word)}</p>
+      ${F.flip?`<span class="eq">${CHAPTER.pairWord}</span><p class="syn">${esc(show(e.syn))}</p>${e.am?`<p class="mean" style="font-size:15px;color:var(--muted)">(${esc(show(e.syn))}: ${esc(e.am)})</p>`:""}
+        ${e.meaning!==e.syn?`<p class="mean">${esc(cap(e.meaning))}.</p>`:""}${e.lit?`<p class="mean" style="font-size:15px;color:var(--muted)">${e.type==="sim"?"Why":"Picture it"}: ${esc(e.lit)}</p>`:""}<p class="sentence" style="font-size:18px">${sentenceHTML(e)}</p>${e.note?`<p class="mean" style="font-size:15px;color:var(--muted)">${esc(e.note)}</p>`:""}${CHAPTER.rules&&CHAPTER.rules[e.g]?`<p class="mean" style="font-size:15px;color:var(--muted)">${CHAPTER.rules[e.g]}</p>`:""}`
+      :`<span class="eq">${CHAPTER.cardHint}</span>`}
+    </button>
+    <div class="row" style="justify-content:space-between">
+      <div class="row">${sayBtn(e.word)}<button class="btn ghost" id="prev">Back</button><button class="btn ghost" id="shuf">Shuffle</button></div>
+      <div class="row">${F.flip?`<button class="btn ghost" id="learning">Still learning</button><button class="btn" id="know">I knew it</button>`:`<button class="btn" id="flip">Show answer</button>`}</div>
+    </div>`;
+  $("#card").onclick=()=>{F.flip=!F.flip;if(F.flip)track.flip();renderF()};
+  $("#prev").onclick=()=>{F.k=(F.k-1+F.items.length)%F.items.length;F.flip=false;renderF()};
+  $("#shuf").onclick=()=>{F.items=shuffle(F.items);F.k=0;F.flip=false;renderF()};
+  if(F.flip){
+    $("#know").onclick=()=>adv();
+    $("#learning").onclick=()=>{loadL();tricky.add(e.key);saveTricky();adv()};
+  }else $("#flip").onclick=()=>{F.flip=true;track.flip();renderF()};
+}
+function adv(){track.card();F.fc=false;fillSets();F.k=(F.k+1)%F.items.length;F.flip=false;renderF()}
+
+/* ---------- word list ---------- */
+function startList(){
+  $("#stage").innerHTML=`<input type="search" id="q" placeholder="Search a word or meaning" aria-label="Search">
+    <p class="hint" id="count"></p><ul class="wl" id="wl"></ul>`;
+  const draw=()=>{const t=$("#q").value.trim().toLowerCase();
+    const items=pool().filter(e=>!t||e.word.toLowerCase().includes(t)||e.syn.toLowerCase().includes(t)||e.meaning.toLowerCase().includes(t));
+    $("#count").textContent=`${items.length} ${IW}${items.length===1?"":"s"}. Tap “Tricky” to save a ${IW} for extra practice.`;
+    $("#wl").innerHTML=items.map(e=>e.type==="mcq"?mcqRow(e):`<li><div class="pair"><b>${esc(e.word)}</b> ${CHAPTER.joiner} <span>${esc(show(e.syn))}</span>${e.skip?` <small style="color:var(--bad)">(not in quizzes)</small>`:""}</div>
+      <button class="star" data-star="${esc(e.key)}" aria-pressed="${tricky.has(e.key)}">Tricky</button>
+      <div class="m"><b>${esc(e.word)}</b>: ${esc(e.meaning)}.${e.am?` <b>${esc(show(e.syn))}</b>: ${esc(e.am)}.`:""}<br><i>${esc(e.sentence.replace(/[{}]/g,""))}</i>${e.note?` <br>${/tip/i.test(e.note.slice(0,12))?"":"Tip: "}${esc(e.note)}`:""}</div></li>`).join("");};
+  $("#q").oninput=draw;draw();
+}
+
+
+/* ---------- usage tracking ---------- */
+const UKEY=CHAPTER.key+"-usage"+(HOSTED&&LEARNER?"-"+LEARNER.toLowerCase():"");
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+let U={days:{}};try{U=JSON.parse(localStorage.getItem(UKEY)||'{"days":{}}')}catch(e){}
+let DEV="";try{DEV=localStorage.getItem("vocab-device")||"";if(!DEV){DEV=Math.random().toString(36).slice(2,10);localStorage.setItem("vocab-device",DEV)}}catch(e){DEV=Math.random().toString(36).slice(2,10)}
+const loadU=()=>{try{const x=JSON.parse(localStorage.getItem(UKEY)||"null");if(x&&x.days)U=x}catch(e){}};
+/* re-read before every change, so two open tabs add to each other instead of overwriting */
+const day=(k=today())=>{loadU();return U.days[k]||(U.days[k]={questions:0,correct:0,cards:0,quizzes:0,seconds:0,missed:[]})};
+const saveU=()=>{try{localStorage.setItem(UKEY,JSON.stringify(U))}catch(e){}};
+let DB=null,dirty=false,writing=false,REMOTE=null,remoteState="loading";
+const track={
+  q(ok,word){const d=day();d.questions++;const tq=d.tq||(d.tq={});tq[mode]=(tq[mode]||0)+1;if(ok)d.correct++;else if(!d.missed.includes(word)){d.missed.push(word);if(d.missed.length>60)d.missed.shift()}saveU();dirty=true;scheduleSave()},
+  card(){day().cards++;saveU();dirty=true;scheduleSave()},
+  flip(){if(F.fc)return;F.fc=true;const d=day();d.flips=(d.flips||0)+1;saveU();dirty=true;scheduleSave()},
+  quiz(){day().quizzes++;saveU();dirty=true;flush()}
+};
+/* ---------- time ----------
+   Active time: the page is on screen and was tapped/scrolled/typed on within the idle limit.
+   On-screen time: the page is on screen at all. Both are worked out from timestamps, so a
+   browser that runs timers late cannot lose time. Each visit is logged as a session. */
+const IDLE=()=>mode==="list"||mode==="progress"?90000:30000, SESS_GAP=600000, STEP_MAX=120000;
+const TAB=Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const r1=x=>Math.round(x*10)/10;
+let lastAct=Date.now(),lastT=Date.now(),onScreen=document.visibilityState==="visible",sess=null,sessN=0;
+function accrue(){
+  const now=Date.now(),from=lastT;lastT=now;
+  if(!onScreen||now<=from)return;
+  const step=now-from;if(step>STEP_MAX)return; // page was frozen (device asleep): count nothing
+  const act=Math.max(0,Math.min(now,lastAct+IDLE())-from)/1000,vis=step/1000;
+  if(!sess||from-sess.b>SESS_GAP)sess={id:TAB+"-"+(++sessN),a:from,b:now};else sess.b=now;
+  const d=day();
+  d.seconds=r1((d.seconds||0)+act);d.vis=r1((d.vis||0)+vis);
+  const t=d.tabs||(d.tabs={});t[mode]=r1((t[mode]||0)+act);
+  const ss=d.sess||(d.sess=[]);let e=ss.find(x=>x.id===sess.id);
+  if(!e){e={id:sess.id,a:sess.a,b:now,act:0,vis:0};ss.push(e);if(ss.length>40)ss.shift()}
+  e.b=now;e.act=r1(e.act+act);e.vis=r1(e.vis+vis);
+  saveU();dirty=true;
+}
+["pointerdown","keydown","scroll"].forEach(ev=>addEventListener(ev,()=>{accrue();lastAct=Date.now()},{passive:true,capture:true}));
+setInterval(accrue,5000);
+let saveState="checking",saveErr="",savedAt=null,pendingSave=false,saveTimer=null;
+function saveNote(){const el=document.getElementById("saveNote");if(!el)return;
+  const t=savedAt?savedAt.toLocaleTimeString("en-SG",{hour:"numeric",minute:"2-digit"}):"";
+  el.className="savenote "+saveState;
+  el.textContent=saveState==="checking"?"Checking where progress is saved…"
+    :saveState==="local"?(HOSTED?"Progress is saved on this device only.":"Not signed in to Claude: progress is saved on this device only.")
+    :saveState==="saving"?(HOSTED?`Saving progress for ${LEARNER}…`:"Saving progress to your account…")
+    :saveState==="saved"?`Progress saved ${HOSTED?"online for "+LEARNER:"to your account"}${t?" at "+t:""}.`
+    :saveState==="ready"?(HOSTED?`Practising as ${LEARNER}: progress is saved online.`:"Signed in: progress will be saved to your account.")
+    :`Couldn’t save to your account (${saveErr}). Progress is kept on this device for now; it will retry.${HOSTED?"":" If the page says “Can view” at the top, ask for edit access."}`}
+function scheduleSave(){if(!DB)return;clearTimeout(saveTimer);saveTimer=setTimeout(flush,1200)}
+const writeDay=(k,d)=>DB.doc("usage/"+k+"_"+DEV).set({date:k,device:DEV,chapter:CHAPTER.num,questions:d.questions,correct:d.correct,cards:d.cards,quizzes:d.quizzes,seconds:d.seconds,vis:d.vis||0,sess:(d.sess||[]).map(({a,b,act,vis})=>({a,b,act,vis})),tabs:d.tabs||{},tq:d.tq||{},flips:d.flips||0,missed:(d.missed||[]).slice(-60),updatedAt:new Date().toISOString()});
+/* earlier days (last 7) that were never confirmed as saved online */
+const unsentDays=()=>{loadU();const t=today(),lim=new Date(Date.now()-7*864e5).toISOString().slice(0,10);return Object.keys(U.days).filter(k=>k<t&&k>=lim&&!(U.synced&&U.synced[k]))};
+async function flush(){
+  if(!DB)return;
+  if(writing){pendingSave=true;return}
+  if(!learnerDirty&&!dirty)return;
+  writing=true;pendingSave=false;saveState="saving";saveNote();
+  const errs=[];
+  if(dirty){dirty=false;const k=today();
+    try{await writeDay(k,day(k))}
+    catch(e){dirty=true;errs.push("daily record: "+((e&&(e.code||e.message))||"unknown"))}}
+  for(const k of unsentDays()){try{await writeDay(k,day(k));loadU();(U.synced||(U.synced={}))[k]=1;saveU()}catch(e){}}
+  if(learnerDirty){learnerDirty=false;loadL();
+    try{await DB.doc("learner/main").set({items:Object.entries(L.seen).map(([k,v])=>({k,n:v.n||0,o:v.ok||0,s:v.streak||0,t:v.last||0,...(v.r?{r:v.r,d:v.d}:{})})),rv:L.rv||0,tricky:[...tricky],updatedAt:L.updatedAt||Date.now()})}
+    catch(e){learnerDirty=true;errs.push("word progress: "+((e&&(e.code||e.message))||"unknown"))}}
+  if(errs.length){saveState="error";saveErr=errs.join("; ");setTimeout(flush,15000)}
+  else{saveState="saved";savedAt=new Date();saveErr=""}
+  writing=false;saveNote();
+  if(pendingSave)flush();
+}
+document.addEventListener("visibilitychange",()=>{accrue();onScreen=document.visibilityState==="visible";lastT=Date.now();if(onScreen)lastAct=Date.now();else flush()});
+addEventListener("pagehide",()=>{accrue();flush()});
+(async()=>{
+  try{if(!HOSTED){DB=await window.claude.use("db")}
+    else if(LEARNER){DB=supaDB(LEARNER)}
+    else{saveState="local";saveNote();remoteState="none";return}
+    if(!DB){saveState="local";saveNote();remoteState="none";if(mode==="progress")startProgress();return}
+    saveState="ready";saveNote();
+    const timer=setTimeout(()=>{if(remoteState==="loading"){remoteState="slow";if(mode==="progress")startProgress()}},10000);
+    DB.collection("usage").onSnapshot(s=>{
+      if(!s.metadata?.fromCache){clearTimeout(timer)}
+      REMOTE=s.docs.map(x=>x.data());remoteState="ok";if(mode==="progress")startProgress();
+    },()=>{clearTimeout(timer);remoteState="none";if(mode==="progress")startProgress()});
+    try{const s=await DB.doc("learner/main").get();const r=s.exists?s.data():null;
+      let rs=null;if(r&&Array.isArray(r.items)){rs={};r.items.forEach(it=>{if(Array.isArray(it)){const [k,n,ok,streak,last]=it;rs[k]={n,ok,streak,last}}else if(it&&it.k)rs[it.k]={n:it.n,ok:it.o,streak:it.s,last:it.t,...(it.r?{r:it.r,d:it.d}:{})}})}else if(r&&r.seen)rs=r.seen;
+      if(rs&&(r.updatedAt||0)>(L.updatedAt||0)){L={seen:rs,tricky:r.tricky||[],updatedAt:r.updatedAt,rv:r.rv||0};tricky=new Set(known(L.tricky));mig();try{localStorage.setItem(LKEY,JSON.stringify(L))}catch(e){}fillSets();if(!Q||(Q.k===0&&!Q.answered))go()}
+      else if(L.updatedAt)learnerDirty=true;
+    }catch(e){}
+    const dd=day();if(dd.questions||dd.cards||dd.seconds||dd.vis)dirty=true;if(unsentDays().length)dirty=true;flush();
+  }catch(e){saveState="error";saveErr=(e&&(e.code||e.message))||"unknown";saveNote();remoteState="none"}
+})();
+const fmtTime=s=>{s=Math.round(s);if(s<60)return s?s+" sec":"0 min";const m=Math.round(s/60);return m<60?m+" min":Math.floor(m/60)+" h "+(m%60)+" min"};
+function rows(){ // per-day totals, all devices
+  const by={};
+  const add=(k,d)=>{const r=by[k]||(by[k]={date:k,questions:0,correct:0,cards:0,quizzes:0,seconds:0,missed:new Set()});
+    r.questions+=d.questions||0;r.correct+=d.correct||0;r.cards+=d.cards||0;r.quizzes+=d.quizzes||0;r.seconds+=d.seconds||0;(d.missed||[]).forEach(w=>r.missed.add(w))};
+  if(REMOTE){REMOTE.forEach(d=>{if(d.device!==DEV)add(d.date,d)})}
+  Object.entries(U.days).forEach(([k,d])=>add(k,d)); // this device: local copy is always the freshest
+  return Object.values(by).sort((a,b)=>a.date<b.date?1:-1);
+}
+function sum(rs){return rs.reduce((a,r)=>({questions:a.questions+r.questions,correct:a.correct+r.correct,cards:a.cards+r.cards,seconds:a.seconds+r.seconds,days:a.days+1}),{questions:0,correct:0,cards:0,seconds:0,days:0})}
+function tile(lab,s){const acc=s.questions?Math.round(s.correct/s.questions*100)+"% correct":"no questions yet";
+  return `<div class="tile"><span class="lab">${lab}</span><span class="val">${fmtTime(s.seconds)}</span><span class="det">${s.questions} questions · ${acc}</span><span class="det">${s.cards} flashcard${s.cards===1?"":"s"}</span></div>`}
+function startProgress(){
+  flush();
+  const rs=rows();const t=today();
+  const wk=new Date();wk.setDate(wk.getDate()-6);const wkey=wk.getFullYear()+"-"+String(wk.getMonth()+1).padStart(2,"0")+"-"+String(wk.getDate()).padStart(2,"0");
+  const src=remoteState==="ok"?"Practice from every device that opens this page is added up here."
+    :remoteState==="loading"?"Loading practice from other devices…"
+    :remoteState==="slow"?"Can’t reach saved practice from other devices right now. Showing this device only."
+    :"Showing practice on this device only.";
+  const nice=k=>{const [y,m,d]=k.split("-").map(Number);return new Date(y,m-1,d).toLocaleDateString("en-SG",{weekday:"short",day:"numeric",month:"short"})};
+  $("#stage").innerHTML=`
+    <p class="ask">Practice record</p>
+    <p style="margin:0">${IW==="word"?"Words":"Questions"} practised: <b>${known(Object.keys(L.seen)).length}</b> of ${ALL.length} · Tricky right now: <b>${tricky.size}</b> · Learned (right and not tricky): <b>${ALL.filter(e=>L.seen[e.key]&&!tricky.has(e.key)&&L.seen[e.key].ok>0).length}</b></p>
+    <div class="tiles">${tile("Today",sum(rs.filter(r=>r.date===t)))}${tile("Last 7 days",sum(rs.filter(r=>r.date>=wkey)))}${tile("All time",sum(rs))}</div>
+    ${rs.length?`<div class="tbl"><table><thead><tr><th>Day</th><th class="n">Time</th><th class="n">Qns</th><th class="n">Right</th><th class="n">Cards</th></tr></thead><tbody>
+      ${rs.map(r=>`<tr><td>${nice(r.date)}</td><td class="n">${fmtTime(r.seconds)}</td><td class="n">${r.questions}</td><td class="n">${r.questions?Math.round(r.correct/r.questions*100)+"%":"–"}</td><td class="n">${r.cards}</td></tr>${r.missed.size?`<tr><td colspan="5" style="font-size:14px;color:var(--muted);padding-top:0">Missed: ${esc([...r.missed].slice(0,15).join(", "))}${r.missed.size>15?` and ${r.missed.size-15} more`:""}</td></tr>`:""}`).join("")}
+      </tbody></table></div>`:`<p>No practice recorded yet. Time counts while the page is open and being used; each answered question and flashcard is added here.</p>`}
+    <p class="src">${src} Time only counts while the page is open and being used (it pauses after 30 seconds with no taps, or 90 seconds on the word list).</p>`;
+}
+
+/* ---------- wiring ---------- */
+function go(){
+  if(HOSTED&&!LEARNER){namePrompt();return}
+  try{localStorage.setItem(CHAPTER.key+"-mode",mode)}catch(e){}
+  fillSets();
+  document.querySelectorAll("[data-mode]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.mode===mode));
+  const quizish=mode==="quiz"||mode==="reverse";
+  $("#bar").hidden=mode==="progress";$("#status").hidden=mode==="progress";flush();
+  if(mode==="progress"){startProgress();return}
+  if(quizish)startQuiz();else if(mode==="learn")startLearn();else startList();
+}
+document.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>{mode=b.dataset.mode;setSel="";go()});
+$("#set").onchange=e=>{setSel=e.target.value;go()};
+$("#type").onchange=e=>{typeSel=e.target.value;W=ALL.filter(x=>!typeSel||x.sec===typeSel);go()};
+document.addEventListener("click",ev=>{
+  const o=ev.target.closest(".opt");if(o&&Q){answer(o.dataset.o);return}
+  if(ev.target.closest("#next")){next();return}
+  const s=ev.target.closest("[data-say]");if(s){ev.stopPropagation();say(s.dataset.say);return}
+  const st=ev.target.closest("[data-star]");if(st){const w=st.dataset.star;loadL();tricky.has(w)?tricky.delete(w):tricky.add(w);saveTricky();st.setAttribute("aria-pressed",tricky.has(w));fillSets();}
+},true);
+document.addEventListener("keydown",ev=>{
+  if(!(mode==="quiz"||mode==="reverse")||!Q||ev.target.tagName==="INPUT"||ev.target.tagName==="SELECT")return;
+  if(!Q.answered&&/^[1-4]$/.test(ev.key)){const b=document.querySelectorAll(".opt")[+ev.key-1];if(b)answer(b.dataset.o)}
+  else if(Q.answered&&ev.key==="Enter"&&document.activeElement?.id!=="next"){ev.preventDefault();next()}
+});
+
+$("#title").textContent=CHAPTER.title;
+$("#sub").textContent=`${CHAPTER.label||"Chapter "+CHAPTER.num} · ${W.length} ${CHAPTER.unit||"words"} · ${CHAPTER.pages}`;
+$("#rule").innerHTML=CHAPTER.rule;
+$("#foot").textContent=CHAPTER.footer||`Words from Chapter ${CHAPTER.num} (${CHAPTER.pages}). Meanings and example sentences are written in simple English for practice.`;
+if(HOSTED){const w=$("#who");w.hidden=false;w.innerHTML=(LEARNER?`Practising as <b>${esc(LEARNER)}</b> · <button id="chg">Change name</button> · `:"")+`<a href="index.html">All chapters</a>`;const c=$("#chg");if(c)c.onclick=()=>{try{localStorage.removeItem("vocab-learner")}catch(e){}location.reload()}}
+if(CHAPTER.noReverse){$("#m-reverse").hidden=true;$(".modes").style.gridTemplateColumns="repeat(3,1fr)";if(mode==="reverse")mode="quiz"}
+if(CHAPTER.typeFilter){const T=["Grammar MCQ","Vocabulary MCQ","Vocabulary Cloze","Visual Text","Grammar Cloze","Editing","Compre Cloze","Synthesis","Reading Compre"],n=s=>ALL.filter(e=>e.sec===s).length;$("#typeBox").hidden=false;$("#type").innerHTML=`<option value="">All types (${ALL.length})</option>`+T.filter(n).map(s=>`<option value="${s}">${s} (${n(s)})</option>`).join("")}
+if(CHAPTER.listLabel)$("#m-list").textContent=CHAPTER.listLabel;
+fillSets();go();
+})();
+</script>
+</body></html>
