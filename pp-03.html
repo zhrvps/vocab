@@ -331,7 +331,7 @@ function renderFq(){
 let Q=null;
 function startQuiz(){
   let items,mix=null;
-  if(setSel==="tricky"){const t=W.filter(e=>tricky.has(e.key)).sort((a,b)=>lastAsked(a)-lastAsked(b));if(!t.length){emptyTricky();return}items=shuffle(t.slice(0,ROUND))}
+  if(setSel==="tricky"){const t=W.filter(e=>tricky.has(e.key)).sort((a,b)=>lastAsked(a)-lastAsked(b));if(!t.length){emptyTricky();return}items=shuffle(t)}
   else{const r=buildRound();items=r.items;mix=r.mix}
   const qs=items.map(makeQ);
   Q={qs,k:0,score:0,missed:[],answered:false,rev:mode==="reverse",mix};
