@@ -280,7 +280,7 @@ function tipHTML(e){return e.note?`<p class="tip"><b>Tip:</b> ${esc(e.note)}</p>
 /* ---------- multiple-choice questions (Prelim Paper section) ---------- */
 const IW=CHAPTER.itemWord||"word";
 function mcqText(e){return esc(e.sentence).replace(/\{([^}]+)\}/,(_,w)=>`<span class="target">${w}</span>`).replace(/_{3,}/g,`<span class="blank">______</span>`)}
-function mcqTag(e){return e.src?`${esc(e.src)} · ${esc(e.sec)} · Q${esc(e.qn)}${e.st==="unsure"?` · <b>you circled this one</b>`:""}`:esc(e.sec)}
+function mcqTag(e){return e.src?`${esc(e.src)} · ${esc(e.sec)} · Q${esc(e.qn)}${e.st==="unsure"?` · <b>you circled this one</b>`:e.st==="fixed"?` · <b>you corrected this word</b>`:""}`:esc(e.sec)}
 function mcqPsg(e){return e.psg?`<div class="psg"><b>From the passage</b>${esc(e.psg)}</div>`:""}
 function mcqAsk(e){return e.qk==="rc"?"Which is the most complete answer?":e.qk==="spell"||e.qk==="gram"?"Which is the correct word for the underlined part?"
   :e.qk==="syn"?"Which is the correct way to rewrite it?"
@@ -289,7 +289,8 @@ function mcqQ(e){return `<p class="qtag">${mcqTag(e)}</p>${mcqPsg(e)}<p class="s
 function mcqFb(o,ok,q,e,graduated,wasTricky){
   const praise=["Well done!","Correct!","Yes, that’s right!","Great job!","Spot on!"];
   const why=!ok&&e.why[o]?`<p><b>Why not “${esc(o)}”?</b> ${esc(e.why[o])}</p>`:"";
-  const his=e.his&&e.st!=="unsure"?`<p class="tip"><b>In the prelim</b> you wrote “${esc(e.his)}”.${!ok&&o===e.his?" Same mistake again, so read the explanation carefully.":ok?" You got it right this time!":""}</p>`
+  const his=e.st==="fixed"?`<p class="tip"><b>In the prelim</b> ${e.his?`you first wrote “${esc(e.his)}”, then corrected it`:"you changed the spelling before you got it right"}.${ok?" You know it now!":" This word is easy to get wrong, so read the explanation carefully."}</p>`
+    :e.his&&e.st!=="unsure"?`<p class="tip"><b>In the prelim</b> you wrote “${esc(e.his)}”.${!ok&&o===e.his?" Same mistake again, so read the explanation carefully.":ok?" You got it right this time!":""}</p>`
     :e.st==="unsure"?`<p class="tip"><b>In the prelim</b> you got this right but circled it.${ok?" Now you know why it is right!":""}</p>`
     :e.st==="wrong"?`<p class="tip"><b>In the prelim</b> you got this one wrong.${ok?" You got it right this time!":""}</p>`:"";
   $("#fb").innerHTML=`<div class="fb ${ok?"ok":"no"}">
@@ -306,7 +307,7 @@ function mcqFb(o,ok,q,e,graduated,wasTricky){
 function mcqMiss(e){return `<li><span style="color:var(--muted);font-size:14px">${mcqTag(e)}</span><br>${mcqText(e)}<br><b style="color:var(--blue)">Answer: ${esc(e.syn)}</b><br><span style="color:var(--muted)">${esc(e.meaning)}</span></li>`}
 function mcqRow(e){return `<li><div class="pair"><span style="color:var(--muted);font-size:13px">${mcqTag(e)}</span><br>${mcqText(e)}</div>
   <button class="star" data-star="${esc(e.key)}" aria-pressed="${tricky.has(e.key)}">Tricky</button>
-  <div class="m"><b style="color:var(--blue)">Answer: ${esc(e.syn)}</b>. ${esc(e.meaning)}${e.his&&e.st!=="unsure"?` <br>In the prelim you wrote “${esc(e.his)}”.`:""}</div></li>`}
+  <div class="m"><b style="color:var(--blue)">Answer: ${esc(e.syn)}</b>. ${esc(e.meaning)}${e.his&&e.st!=="unsure"?` <br>In the prelim you ${e.st==="fixed"?"first ":""}wrote “${esc(e.his)}”.`:""}</div></li>`}
 function renderFq(){
   const e=F.items[F.k];
   $("#stage").innerHTML=`
