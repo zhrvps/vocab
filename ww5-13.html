@@ -154,6 +154,7 @@ footer{font-size:13px;color:var(--muted);text-align:center}
   <footer id="foot"></footer>
 </div>
 
+<script src="login.js"></script>
 <script src="flag.js"></script>
 <script>
 const CHAPTER = {"num": 5013, "key": "ww5-13", "title": "Wordly Wise 5", "label": "Lesson 13", "unit": "meanings", "family": false, "pages": "16 words", "rule": "Learn what each word means and how it is used in a sentence. Some words have <mark>more than one meaning</mark>, so read the sentence carefully.", "footer": "Words from Wordly Wise 5, Lesson 13. Example sentences are from the lesson.", "pairWord": "means", "cardHint": "What does this word mean? Tap to check.", "swapLabel": "", "joiner": "=", "rules": {}, "forwardPrompt": (w) => `What does <b>${w}</b> mean in this sentence?`, "reversePrompt": (m) => `Which word means “${m}”?`, "relation": () => ``};
@@ -180,31 +181,21 @@ const gloss=w=>GL[String(w).toLowerCase()]||"";
 /* ---------- hosted mode: Supabase storage when not inside Claude ---------- */
 const SUPA={url:"https://yezqrwjtwwhnuawmjeod.supabase.co",key:"sb_publishable_HTl05cHUNd1LJ_-ai8GaAw_oXjk-NCT"};
 const HOSTED=!(window.claude&&window.claude.use);
-let LEARNER="";try{LEARNER=localStorage.getItem("vocab-learner")||""}catch(e){}
-const cleanName=s=>String(s||"").trim().replace(/[^A-Za-z0-9 _-]/g,"").slice(0,30);
+const LEARNER=(window.FAMILY||{}).name||"";   // from the Google sign-in (login.js)
 function supaDB(learner){
-  const H={"apikey":SUPA.key,"Content-Type":"application/json"};
+  const H={"Content-Type":"application/json"};
   const base=SUPA.url+"/rest/v1/vocab_progress";
   const q=(kind,key)=>`?learner=eq.${encodeURIComponent(learner)}&chapter=eq.${CHAPTER.num}&kind=eq.${kind}`+(key!=null?`&key=eq.${encodeURIComponent(key)}`:"");
   const fail=async r=>{let m="";try{m=(await r.json()).message||""}catch(e){}return {code:"error "+r.status,message:m}};
   return {
     doc(p){const i=p.indexOf("/"),kind=p.slice(0,i),key=p.slice(i+1);return {
-      async set(data){const r=await fetch(base+"?on_conflict=learner,chapter,kind,key",{method:"POST",headers:{...H,"Prefer":"resolution=merge-duplicates,return=minimal"},body:JSON.stringify({learner,chapter:CHAPTER.num,kind,key,data,updated_at:new Date().toISOString()})});if(!r.ok)throw await fail(r)},
-      async get(){const r=await fetch(base+q(kind,key)+"&select=data",{headers:H});if(!r.ok)throw await fail(r);const j=await r.json();return {exists:j.length>0,data:()=>j[0]&&j[0].data}}
+      async set(data){const r=await FAMILY.fetch(base+"?on_conflict=learner,chapter,kind,key",{method:"POST",headers:{...H,"Prefer":"resolution=merge-duplicates,return=minimal"},body:JSON.stringify({learner,chapter:CHAPTER.num,kind,key,data,updated_at:new Date().toISOString()})});if(!r.ok)throw await fail(r)},
+      async get(){const r=await FAMILY.fetch(base+q(kind,key)+"&select=data",{headers:H});if(!r.ok)throw await fail(r);const j=await r.json();return {exists:j.length>0,data:()=>j[0]&&j[0].data}}
     }},
     collection(kind){return {onSnapshot(next,err){
-      const load=async()=>{try{const r=await fetch(base+q(kind)+"&select=data",{headers:H});if(!r.ok)throw await fail(r);const j=await r.json();next({docs:j.map(x=>({data:()=>x.data})),metadata:{fromCache:false}})}catch(e){err&&err(e)}};
+      const load=async()=>{try{const r=await FAMILY.fetch(base+q(kind)+"&select=data",{headers:H});if(!r.ok)throw await fail(r);const j=await r.json();next({docs:j.map(x=>({data:()=>x.data})),metadata:{fromCache:false}})}catch(e){err&&err(e)}};
       load();const iv=setInterval(load,60000);return ()=>clearInterval(iv)}}}
   };
-}
-function namePrompt(){
-  $("#bar").hidden=true;$("#status").hidden=true;
-  $("#stage").innerHTML=`<p class="ask">Who is practising?</p>
-    <p>Type your name once. Your progress is saved online under this name, so you can carry on from any device.</p>
-    <form id="nameForm" class="row"><input id="nameIn" type="text" autocomplete="off" maxlength="30" placeholder="Your name" style="flex:1 1 200px;background:var(--surface);border:2px solid var(--line);border-radius:10px;padding:10px 12px;font-size:18px"><button class="btn" type="submit">Start</button></form>
-    <p class="hint">Use the same name every time, on every device.</p>`;
-  $("#nameForm").onsubmit=ev=>{ev.preventDefault();const n=cleanName($("#nameIn").value);if(!n)return;try{localStorage.setItem("vocab-learner",n)}catch(e){}location.reload()};
-  $("#nameIn").focus();
 }
 /* learner state: which words have been asked, and which are tricky */
 const LKEY=CHAPTER.key+"-learner"+(HOSTED&&LEARNER?"-"+LEARNER.toLowerCase():""), ROUND=CHAPTER.round||(CHAPTER.num>=1000?1e9:10), MIX_AT=10, MIX_TRICKY=CHAPTER.mixTricky||3, GRADUATE=2;
@@ -632,7 +623,7 @@ function startProgress(){
 
 /* ---------- wiring ---------- */
 function go(){
-  if(HOSTED&&!LEARNER){namePrompt();return}
+  if(HOSTED&&!LEARNER)return;   // login.js shows the sign-in screen
   try{localStorage.setItem(CHAPTER.key+"-mode",mode)}catch(e){}
   fillSets();
   document.querySelectorAll("[data-mode]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.mode===mode));
@@ -659,7 +650,7 @@ $("#title").textContent=CHAPTER.title;
 $("#sub").textContent=`${CHAPTER.label||"Chapter "+CHAPTER.num} · ${W.length} ${CHAPTER.unit||"words"} · ${CHAPTER.pages}`;
 $("#rule").innerHTML=CHAPTER.rule;
 $("#foot").textContent=CHAPTER.footer||`Words from Chapter ${CHAPTER.num} (${CHAPTER.pages}). Meanings and example sentences are written in simple English for practice.`;
-if(HOSTED){const w=$("#who");w.hidden=false;w.innerHTML=(LEARNER?`Practising as <b>${esc(LEARNER)}</b> · <button id="chg">Change name</button> · `:"")+`<a href="index.html">All chapters</a>`;const c=$("#chg");if(c)c.onclick=()=>{try{localStorage.removeItem("vocab-learner")}catch(e){}location.reload()}}
+if(HOSTED){const w=$("#who");w.hidden=false;w.innerHTML=(LEARNER?`Practising as <b>${esc(LEARNER)}</b> · <button id="chg">Switch account</button> · `:"")+`<a href="index.html">All chapters</a>`;const c=$("#chg");if(c)c.onclick=()=>FAMILY.signOut()}
 fillSets();go();
 })();
 </script>

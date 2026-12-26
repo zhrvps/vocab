@@ -66,6 +66,7 @@ tr.sess .sp{display:inline-block;margin-right:18px;white-space:nowrap}
 tr.sess .tag{font-size:11px;padding:1px 6px;margin-left:4px}
 tr.les td div{font-size:12px}
 </style>
+<script src="login.js"></script>
 </head>
 <body>
 <div class="wrap">
@@ -104,11 +105,12 @@ let ROWS=[];let DOPEN={};try{DOPEN=JSON.parse(localStorage.getItem("dash-open")|
 try{const s=JSON.parse(localStorage.getItem("dash-filters")||"{}");if(s.range)$("#range").value=s.range}catch(e){}
 
 async function load(){
+  if(!FAMILY.name)return;   // login.js shows the sign-in screen
   $("#note").className="note";$("#note").textContent="Loading…";
   try{
     /* Supabase returns at most 1000 rows per request, so read in pages until everything is in */
     ROWS=[];for(let off=0;;off+=1000){
-      const r=await fetch(`${SUPA.url}/rest/v1/vocab_progress?select=learner,chapter,kind,key,data,updated_at&or=(chapter.lt.600,chapter.gt.699)&order=learner,chapter,kind,key&offset=${off}&limit=1000`,{headers:{apikey:SUPA.key}});
+      const r=await FAMILY.fetch(`${SUPA.url}/rest/v1/vocab_progress?select=learner,chapter,kind,key,data,updated_at&or=(chapter.lt.600,chapter.gt.699)&order=learner,chapter,kind,key&offset=${off}&limit=1000`);
       if(!r.ok)throw new Error("error "+r.status);
       const page=await r.json();ROWS.push(...page);if(page.length<1000)break}
     ROWS=ROWS.filter(x=>!(x.chapter>=600&&x.chapter<700)); // Chinese has its own dashboard (HMTP6A)
@@ -118,9 +120,11 @@ async function load(){
     ROWS.forEach(x=>{x.learner=canon[x.learner.trim().toLowerCase()]});
     FLAGS=ROWS.filter(x=>x.chapter===FLAG_CH);ROWS=ROWS.filter(x=>x.chapter!==FLAG_CH);
     const learners=[...new Set(ROWS.concat(FLAGS).map(x=>x.learner))].sort();
-    const sel=$("#who"),prev=sel.value||(()=>{try{return JSON.parse(localStorage.getItem("dash-filters")||"{}").who}catch(e){return ""}})()||localStorage.getItem("vocab-learner")||"";
+    const sel=$("#who"),prev=sel.value||(()=>{try{return JSON.parse(localStorage.getItem("dash-filters")||"{}").who}catch(e){return ""}})()||"";
     sel.innerHTML=learners.map(n=>`<option>${esc(n)}</option>`).join("")||`<option value="">No learners yet</option>`;
-    if(learners.includes(prev))sel.value=prev;
+    /* first visit: show the learner with the most records, not the parent's own test practice */
+    const most=learners.filter(n=>n!==FAMILY.name).sort((a,b)=>ROWS.filter(x=>x.learner===b).length-ROWS.filter(x=>x.learner===a).length)[0];
+    if(learners.includes(prev))sel.value=prev;else if(most)sel.value=most;
     const latest=ROWS.reduce((a,x)=>x.updated_at>a?x.updated_at:a,"");
     $("#note").textContent=latest?`Last activity saved ${new Date(latest).toLocaleString("en-SG",{dateStyle:"medium",timeStyle:"short"})}.`:"No practice saved yet.";
     render();
@@ -157,7 +161,7 @@ $("#flags").addEventListener("click",async ev=>{
   const b=ev.target.closest("button[data-st]");if(!b)return;const el=b.closest(".fl"),x=FLAGS[+el.dataset.i],inp=el.querySelector("input");
   const data={...x.data,status:b.dataset.st,reply:inp?inp.value.trim():x.data.reply||"",reviewed:Date.now()};
   el.querySelectorAll("button").forEach(z=>z.disabled=true);
-  try{const r=await fetch(`${SUPA.url}/rest/v1/vocab_progress?on_conflict=learner,chapter,kind,key`,{method:"POST",headers:{apikey:SUPA.key,"Content-Type":"application/json",Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify({learner:x.raw,chapter:FLAG_CH,kind:"learner",key:x.key,data,updated_at:new Date().toISOString()})});
+  try{const r=await FAMILY.fetch(`${SUPA.url}/rest/v1/vocab_progress?on_conflict=learner,chapter,kind,key`,{method:"POST",headers:{"Content-Type":"application/json",Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify({learner:x.raw,chapter:FLAG_CH,kind:"learner",key:x.key,data,updated_at:new Date().toISOString()})});
     if(!r.ok)throw new Error("error "+r.status);x.data=data;renderFlags()}
   catch(e){el.querySelectorAll("button").forEach(z=>z.disabled=false);const m=el.querySelector(".err");m.hidden=false;m.textContent="Couldn’t save ("+e.message+"). Try again."}
 });

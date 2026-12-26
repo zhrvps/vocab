@@ -4,10 +4,10 @@
    one row per learner and question. The parent dashboard lists the flags.
    Master copy: vocab-src/shared/flag.js (pp/pp.py copies it to the site). */
 (function(){
-  const URL_="https://yezqrwjtwwhnuawmjeod.supabase.co/rest/v1/vocab_progress",KEY="sb_publishable_HTl05cHUNd1LJ_-ai8GaAw_oXjk-NCT",FCH=90001;
-  const H={apikey:KEY,"Content-Type":"application/json"};
+  const URL_="https://yezqrwjtwwhnuawmjeod.supabase.co/rest/v1/vocab_progress",FCH=90001;
+  const H={"Content-Type":"application/json"};
   const REASONS=["The answer looks wrong","More than one answer looks right","I don’t understand the question or the explanation"];
-  let who="";try{who=localStorage.getItem("vocab-learner")||""}catch(e){}
+  const who=(window.FAMILY||{}).name||"";   // from the Google sign-in (login.js)
   const OUT="vocab-flags-out",SEEN="vocab-flags-"+who;
   const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
   const put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
@@ -19,14 +19,14 @@
   /* flags wait in OUT until the server has them, so a bad connection loses nothing */
   let sending=false;
   async function flush(){
-    if(sending)return;sending=true;
+    if(sending||!who)return;sending=true;
     try{for(;;){
-      const out=get(OUT,[]);if(!out.length)break;const row=out[0];
-      const r=await fetch(URL_+"?on_conflict=learner,chapter,kind,key",{method:"POST",headers:{...H,Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify(row)});
+      const row=get(OUT,[]).find(x=>x.learner===who);if(!row)break;   // flags made under another account wait for that account
+      const r=await FAMILY.fetch(URL_+"?on_conflict=learner,chapter,kind,key",{method:"POST",headers:{...H,Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify(row)});
       if(!r.ok)throw 0;
       const now=get(OUT,[]);put(OUT,now.filter(x=>!(x.learner===row.learner&&x.key===row.key&&x.updated_at===row.updated_at)))}
     }catch(e){}
-    sending=false;return get(OUT,[]).length===0}
+    sending=false;return !get(OUT,[]).some(x=>x.learner===who)}
   function save(key,data){
     mine[key]=data;put(SEEN,mine);
     const row={learner:who,chapter:FCH,kind:"learner",key,data,updated_at:new Date().toISOString()};
@@ -34,7 +34,7 @@
     return flush()}
   async function pull(){
     if(!who)return;
-    try{const r=await fetch(`${URL_}?learner=eq.${encodeURIComponent(who)}&chapter=eq.${FCH}&kind=eq.learner&select=key,data`,{headers:H});
+    try{const r=await FAMILY.fetch(`${URL_}?learner=eq.${encodeURIComponent(who)}&chapter=eq.${FCH}&kind=eq.learner&select=key,data`,{headers:H});
       if(!r.ok)return;const rows=await r.json(),m={};
       rows.forEach(x=>{if(x&&/^f-/.test(x.key||"")&&x.data)m[x.key]=x.data});
       get(OUT,[]).forEach(x=>{if(x.learner===who)m[x.key]=x.data});

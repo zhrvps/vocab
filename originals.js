@@ -1,44 +1,13 @@
-/* Original passages and posters for signed-in family members (My Mistakes / Reading / Visual Text pages).
+/* Original passages and posters (My Mistakes / Reading / Visual Text pages).
    The pictures are NOT on this public site: they are in the private Supabase bucket "papers". Only a Google account
-   on the family_emails list can read them (checked by the database, see vocab-src/setup-papers.sql).
-   Everyone else keeps seeing the short summary. Master copy: vocab-src/shared/originals.js (pp/pp.py copies it). */
+   on the family_emails list can read them (checked by the database, see vocab-src/setup-papers.sql). Sign-in: login.js.
+   If a picture does not load, the short summary is shown. Master copy: vocab-src/shared/originals.js (pp/pp.py copies it). */
 (function(){
-  const BASE="https://yezqrwjtwwhnuawmjeod.supabase.co",KEY="sb_publishable_HTl05cHUNd1LJ_-ai8GaAw_oXjk-NCT",BUCKET="papers";
-  const SK="vocab-family-session",VK="vocab-family-verifier";
-  const get=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},put=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
-  const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-  const b64=u=>btoa(String.fromCharCode(...u)).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
-  let msg="";
-  const keep=j=>{if(!j||!j.access_token)throw new Error("no session");
-    put(SK,{at:j.access_token,rt:j.refresh_token,exp:Date.now()+(j.expires_in||3600)*1000,email:(j.user&&j.user.email)||(get(SK)||{}).email||""})};
-  const tokenCall=async(type,body)=>{const r=await fetch(`${BASE}/auth/v1/token?grant_type=${type}`,{method:"POST",headers:{apikey:KEY,"Content-Type":"application/json"},body:JSON.stringify(body)});
-    if(!r.ok){const e=new Error("sign-in "+r.status);e.status=r.status;throw e}return r.json()};
-  async function signIn(){
-    const v=b64(crypto.getRandomValues(new Uint8Array(48)));put(VK,v);
-    const ch=b64(new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(v))));
-    location.href=`${BASE}/auth/v1/authorize?provider=google&prompt=select_account&code_challenge=${ch}&code_challenge_method=s256&redirect_to=${encodeURIComponent(location.origin+location.pathname)}`}
-  /* back from Google: ?code=… (or ?error=… when the account is not on the family list) */
-  async function comeBack(){
-    const q=new URLSearchParams(location.search),h=new URLSearchParams(location.hash.slice(1)),code=q.get("code"),err=q.get("error_description")||q.get("error")||h.get("error_description");
-    if(!code&&!err)return;
-    history.replaceState(null,"",location.pathname);
-    if(err){msg="This Google account is not on the family list.";return}
-    const v=get(VK);put(VK,null);
-    try{keep(await tokenCall("pkce",{auth_code:code,code_verifier:v}))}catch(e){msg="Sign-in did not work. Please try again."}}
-  /* one refresh at a time, also across tabs: each refresh token works once */
-  async function fresh(force){
-    const ok=s=>s&&!force&&s.exp-Date.now()>60000;let s=get(SK);if(!s)return null;if(ok(s))return s.at;
-    const old=s.rt,run=async()=>{s=get(SK);if(!s)return null;if(ok(s)||s.rt!==old)return s.at;
-      try{keep(await tokenCall("refresh_token",{refresh_token:s.rt}));return get(SK).at}
-      catch(e){if(e.status>=400&&e.status<500&&e.status!==429){put(SK,null);msg="Please sign in again."}return null}};
-    return navigator.locks?navigator.locks.request("vocab-family-refresh",run):run()}
-  const ready=comeBack(),pics=new Map();
+  const BASE="https://yezqrwjtwwhnuawmjeod.supabase.co",BUCKET="papers",pics=new Map();
   async function pic(name){
     if(pics.has(name))return pics.get(name);
-    const go=async force=>{const at=await fresh(force);if(!at)throw Object.assign(new Error("signed out"),{out:true});
-      return fetch(`${BASE}/storage/v1/object/authenticated/${BUCKET}/${name}.webp`,{headers:{apikey:KEY,Authorization:"Bearer "+at}})};
-    const p=(async()=>{await ready;let r=await go(false);if(r.status===401||r.status===403)r=await go(true);
-      if(!r.ok)throw Object.assign(new Error("picture "+r.status),{status:r.status});return URL.createObjectURL(await r.blob())})();
+    const p=(async()=>{const r=await FAMILY.fetch(`${BASE}/storage/v1/object/authenticated/${BUCKET}/${name}.webp`);
+      if(!r.ok)throw new Error("picture "+r.status);return URL.createObjectURL(await r.blob())})();
     pics.set(name,p);p.catch(()=>pics.delete(name));return p}
   const css=document.createElement("style");css.textContent=`
 .psg.orig{white-space:normal}
@@ -66,19 +35,15 @@
   async function fill(box){
     if(box.dataset.done)return;box.dataset.done="1";
     const sum=box.querySelector(".sum"),names=box.dataset.img.split(","),bar=document.createElement("div");bar.className="obar";box.classList.add("orig");
-    await ready;if(!box.isConnected)return;
-    const out=()=>{sum.hidden=false;bar.innerHTML=`<button type="button" class="olink">Sign in with Google to read the original page</button>${msg?`<span>${esc(msg)}</span>`:""}`;bar.querySelector("button").onclick=signIn;box.appendChild(bar)};
-    if(!get(SK))return out();
     sum.hidden=true;const wait=document.createElement("p");wait.style.margin="0";wait.textContent="Loading the original page…";box.appendChild(wait);
     try{
       const srcs=await Promise.all(names.map(pic));wait.remove();
       const sc=document.createElement("div");sc.className="osc";sc.tabIndex=0;sc.innerHTML=srcs.map(s=>`<img src="${s}" alt="Original page from the paper">`).join("");sc.onclick=()=>zoom(srcs);box.insertBefore(sc,sum);
       const id=names.join()+sum.textContent;const draw=()=>{sum.hidden=!open.has(id);bar.innerHTML=`<span>Scroll to read it all · tap to enlarge</span><button type="button" class="olink">${sum.hidden?"Show a short summary":"Hide the summary"}</button>`;bar.querySelector("button").onclick=()=>{open.has(id)?open.delete(id):open.add(id);draw()}};
       draw();box.appendChild(bar)
-    }catch(e){wait.remove();if(e.out||!get(SK))return out();
-      sum.hidden=false;const no=e.status>=400&&e.status<500;
-      bar.innerHTML=`<span>${no?`${esc((get(SK)||{}).email||"This account")} cannot open the original page.`:"The original page did not load. Check the connection."}</span><button type="button" class="olink">${no?"Use another Google account":"Try again"}</button>`;
-      bar.querySelector("button").onclick=()=>{if(no){put(SK,null);signIn()}else{bar.remove();delete box.dataset.done;fill(box)}};box.appendChild(bar)}}
+    }catch(e){wait.remove();sum.hidden=false;
+      bar.innerHTML=`<span>The original page did not load. Check the connection.</span><button type="button" class="olink">Try again</button>`;
+      bar.querySelector("button").onclick=()=>{bar.remove();delete box.dataset.done;fill(box)};box.appendChild(bar)}}
   const scan=()=>document.querySelectorAll(".psg[data-img]:not([data-done])").forEach(fill);
   addEventListener("DOMContentLoaded",()=>{new MutationObserver(scan).observe(document.body,{childList:true,subtree:true});scan()});
 })();

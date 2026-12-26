@@ -53,6 +53,7 @@ input{flex:1 1 200px;background:var(--surface);color:var(--ink);border:2px solid
 :focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 @media (max-width:480px){.ch{grid-template-columns:56px minmax(0,1fr)}.go{display:none}.num{width:50px;height:46px;font-size:22px}}
 </style>
+<script src="login.js"></script>
 </head>
 <body>
 <div class="wrap">
@@ -188,8 +189,7 @@ const CH=[
   {n:30007,g:"S",label:"S6",t:"S6 · Visual Text: Posters & Articles",f:"pp-07.html",total:22,u:"questions"}/*PP-END*/];
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const cleanName=s=>String(s||"").trim().replace(/[^A-Za-z0-9 _-]/g,"").slice(0,30);
-let LEARNER="";try{LEARNER=localStorage.getItem("vocab-learner")||""}catch(e){}
+const LEARNER=(window.FAMILY||{}).name||"";   // from the Google sign-in (login.js)
 const fmt=s=>{s=Math.round(s||0);if(s<60)return s?s+" sec":"0 min";const m=Math.round(s/60);return m<60?m+" min":Math.floor(m/60)+" h "+(m%60)+" min"};
 
 const groupOf=c=>c.g==="M"?"My Mistakes":c.g==="S"?"Skills Practice":c.n>=20000?"Phrasal Verbs A–Z":c.n>=1000?`Wordly Wise ${Math.floor(c.n/1000)}`:"Vocabulary Book · Chapters 54–61";
@@ -227,7 +227,7 @@ async function load(){
   render(null);
   $("#note").textContent="Loading progress…";
   try{
-    const r=await fetch(`${SUPA.url}/rest/v1/vocab_progress?learner=eq.${encodeURIComponent(LEARNER)}&select=chapter,kind,data`,{headers:{apikey:SUPA.key}});
+    const r=await FAMILY.fetch(`${SUPA.url}/rest/v1/vocab_progress?learner=eq.${encodeURIComponent(LEARNER)}&select=chapter,kind,data`);
     if(!r.ok)throw new Error("error "+r.status);
     const rows=await r.json(),stats={};
     rows.forEach(({chapter,kind,data})=>{const s=stats[chapter]||(stats[chapter]={seconds:0,questions:0,correct:0,seen:0,tricky:0});
@@ -238,14 +238,9 @@ async function load(){
   }catch(e){$("#note").className="note err";$("#note").textContent="Couldn’t load progress right now ("+e.message+"). You can still practise; it will be saved when the connection works."}
 }
 function start(){
-  if(!LEARNER){
-    $("#who").textContent="";
-    $("#main").innerHTML=`<div class="card"><b style="font:700 22px/1.2 var(--display)">Who is practising?</b><p style="margin:0">Type your name once. Your progress is saved online under this name, so you can carry on from any device.</p><form id="f"><input id="nm" maxlength="30" placeholder="Your name" autocomplete="off"><button class="btn">Start</button></form><span class="note">Use the same name every time, on every device.</span></div>`;
-    $("#f").onsubmit=e=>{e.preventDefault();const n=cleanName($("#nm").value);if(!n)return;try{localStorage.setItem("vocab-learner",n)}catch(x){}LEARNER=n;start()};
-    $("#nm").focus();return;
-  }
-  $("#who").innerHTML=`Practising as <b>${esc(LEARNER)}</b> · <button id="chg">Change name</button>`;
-  $("#chg").onclick=()=>{try{localStorage.removeItem("vocab-learner")}catch(e){}LEARNER="";start()};
+  if(!LEARNER)return;   // login.js shows the sign-in screen
+  $("#who").innerHTML=`Practising as <b>${esc(LEARNER)}</b> · <button id="chg">Switch account</button>${FAMILY.parent?` · <a href="dashboard.html">Practice Dashboard</a>`:""}`;
+  $("#chg").onclick=()=>FAMILY.signOut();
   load();
 }
 start();
