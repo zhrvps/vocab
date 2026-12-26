@@ -1,3 +1,4 @@
+/* data-late: he must write the answer himself, so the summary (which is close to the answer) is offered only if the picture fails. */
 /* Original passages and posters (My Mistakes / Reading / Visual Text pages).
    The pictures are NOT on this public site: they are in the private Supabase bucket "papers". Only a Google account
    on the family_emails list can read them (checked by the database, see vocab-src/setup-papers.sql). Sign-in: login.js.
@@ -39,7 +40,7 @@
     try{
       const srcs=await Promise.all(names.map(pic));wait.remove();
       const sc=document.createElement("div");sc.className="osc";sc.tabIndex=0;sc.innerHTML=srcs.map(s=>`<img src="${s}" alt="Original page from the paper">`).join("");sc.onclick=()=>zoom(srcs);box.insertBefore(sc,sum);
-      const id=names.join()+sum.textContent;const draw=()=>{sum.hidden=!open.has(id);bar.innerHTML=`<span>Scroll to read it all · tap to enlarge</span><button type="button" class="olink">${sum.hidden?"Show a short summary":"Hide the summary"}</button>`;bar.querySelector("button").onclick=()=>{open.has(id)?open.delete(id):open.add(id);draw()}};
+      const id=names.join()+sum.textContent;const draw=()=>{sum.hidden=!open.has(id);bar.innerHTML=`<span>Scroll to read it all · tap to enlarge</span>${box.dataset.late?"":`<button type="button" class="olink">${sum.hidden?"Show a short summary":"Hide the summary"}</button>`}`;const sb=bar.querySelector("button");if(sb)sb.onclick=()=>{open.has(id)?open.delete(id):open.add(id);draw()}};
       draw();box.appendChild(bar)
     }catch(e){wait.remove();sum.hidden=false;
       bar.innerHTML=`<span>The original page did not load. Check the connection.</span><button type="button" class="olink">Try again</button>`;

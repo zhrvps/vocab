@@ -134,6 +134,20 @@ footer{font-size:13px;color:var(--muted);text-align:center}
 .psg{margin:4px 0 12px;padding:12px 14px;border-left:4px solid var(--blue);background:rgba(37,99,235,.06);border-radius:8px;font-size:16px;line-height:1.55;text-align:left;white-space:pre-line}
 .psg b{display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
 .flash .psg{font-size:14px}
+.wbox{border:2px solid var(--blue);border-radius:12px;padding:14px 16px;margin-top:12px;display:flex;flex-direction:column;gap:10px;text-align:left}
+.wbox p,.wbox ul{margin:0}
+.wbox textarea{font:inherit;font-size:18px;line-height:1.45;color:inherit;background:var(--surface);border:2px solid var(--line);border-radius:10px;padding:10px 12px;width:100%;box-sizing:border-box}
+.mytext{white-space:pre-wrap;background:var(--blue-soft);border-radius:8px;padding:10px 12px}
+.model{background:var(--good-soft);border-radius:8px;padding:10px 12px}
+.aip{list-style:none;padding:0;display:flex;flex-direction:column;gap:8px}
+.aip li{display:flex;gap:10px;align-items:flex-start;border-radius:8px;padding:10px 12px;background:var(--surface);border:1px solid var(--line)}
+.aip .ic{flex:none;font:700 20px/1.3 system-ui,sans-serif;width:20px;text-align:center}
+.aip .yes .ic{color:var(--good)} .aip .no .ic{color:var(--bad)} .aip .partly .ic{color:var(--blue)}
+.slip{background:var(--bad-soft);border-radius:8px;padding:10px 12px}
+.lang{font-size:16px}.lang ul,.kws{padding-left:22px}
+.chk{display:flex;gap:10px;align-items:flex-start;cursor:pointer}
+.chk input{width:22px;height:22px;flex:none;margin:2px 0 0}
+.whys p{margin:8px 0 0}.whys summary{cursor:pointer}
 @media (prefers-reduced-motion: reduce){*{transition:none!important}}
 </style>
 
@@ -174,7 +188,7 @@ const ENTRIES = [{"w": "PLMGS Q22", "a": "a thriller", "wm": "Put the clues toge
 </script>
 <script>
 (function(){
-const ALL = ENTRIES.map((x,i)=>({i,key:x.w+"|"+x.a,word:x.w,syn:x.a,meaning:x.wm,am:x.am,sentence:x.s,note:x.note,type:x.t,g:x.g,fakes:x.fakes||[],bf:new Set(x.bf||[]),br:new Set(x.br||[]),skip:!!x.skip,grp:x.grp||null,sp:x.sp||"",tag:x.tag||"",book:x.book||"",lit:x.lit||"",adj:x.adj||"",nouns:x.nouns||null,noun:x.noun||"",front:x.front||"",o:x.o||null,why:x.why||{},his:x.his||"",st:x.st||"",sec:x.sec||"",src:x.src||"",qn:x.n||"",qk:x.kind||"",psg:x.psg||"",img:x.img||null}));
+const ALL = ENTRIES.map((x,i)=>({i,key:x.w+"|"+x.a,word:x.w,syn:x.a,meaning:x.wm,am:x.am,sentence:x.s,note:x.note,type:x.t,g:x.g,fakes:x.fakes||[],bf:new Set(x.bf||[]),br:new Set(x.br||[]),skip:!!x.skip,grp:x.grp||null,sp:x.sp||"",tag:x.tag||"",book:x.book||"",lit:x.lit||"",adj:x.adj||"",nouns:x.nouns||null,noun:x.noun||"",front:x.front||"",o:x.o||null,why:x.why||{},his:x.his||"",st:x.st||"",sec:x.sec||"",src:x.src||"",qn:x.n||"",qk:x.kind||"",psg:x.psg||"",img:x.img||null,kw:x.kw||null}));
 let W = ALL.filter(e=>!e.skip), typeSel='';
 const trkN=()=>W.filter(e=>tricky.has(e.key)).length;
 const alts = a=>a.split("/").map(s=>s.trim());
@@ -298,27 +312,28 @@ function tipHTML(e){return e.note?`<p class="tip"><b>Tip:</b> ${esc(e.note)}</p>
 const IW=CHAPTER.itemWord||"word", EXAM=CHAPTER.exam||"prelim";
 function mcqText(e){return esc(e.sentence).replace(/\{([^}]+)\}/,(_,w)=>`<span class="target">${w}</span>`).replace(/_{3,}/g,`<span class="blank">______</span>`)}
 function mcqTag(e){return e.src?`${esc(e.src)}${CHAPTER.paper?` · ${esc(CHAPTER.paper)}`:""} · ${esc(e.sec)} · Q${esc(e.qn)}${e.st==="unsure"?` · <b>you circled this one</b>`:e.st==="fixed"?` · <b>you corrected this word</b>`:e.st==="changed"?` · <b>you changed your answer</b>`:e.st==="blank"?` · <b>you left this one empty</b>`:""}`:esc(e.sec)}
-function mcqPsg(e){return e.psg?`<div class="psg"${e.img?` data-img="${e.img.join()}"`:""}><b>${e.qk==="vt"?"Read this":"From the passage"}</b><span class="sum">${esc(e.psg)}</span></div>`:""}
+function mcqPsg(e){return e.psg?`<div class="psg"${e.img?` data-img="${e.img.join()}"${isW(e)?` data-late="1"`:""}`:""}><b>${e.qk==="vt"?"Read this":"From the passage"}</b><span class="sum">${esc(e.psg)}</span></div>`:""}
 function mcqAsk(e){return e.qk==="vt"?"Which is the best answer?":e.qk==="rc"?(CHAPTER.typeFilter?"Which is the best answer?":"Which is the most complete answer?"):e.qk==="spell"||e.qk==="gram"?"Which is the correct word for the underlined part?"
   :e.qk==="syn"?"Which is the correct way to rewrite it?"
   :/\{/.test(e.sentence)?"Which word is closest in meaning to the underlined words?":"Which answer fits the blank best?"}
-function mcqQ(e){return `<p class="qtag">${mcqTag(e)}</p>${mcqPsg(e)}<p class="sentence">${mcqText(e)}</p><p class="ask">${mcqAsk(e)}</p>`}
-function mcqFb(o,ok,q,e,graduated,wasTricky){
+function mcqQ(e){return `<p class="qtag">${mcqTag(e)}</p>${mcqPsg(e)}<p class="sentence">${mcqText(e)}</p>${isW(e)?"":`<p class="ask">${mcqAsk(e)}</p>`}`}
+function mcqFb(o,ok,q,e,graduated,wasTricky,n,all){
   const praise=["Well done!","Correct!","Yes, that’s right!","Great job!","Spot on!"];
-  const why=!ok&&e.why[o]?`<p><b>Why not “${esc(o)}”?</b> ${esc(e.why[o])}</p>`:"";
+  const w=isW(e),ks=w?Object.keys(e.why):[];
+  const why=w?(ks.length?`<details class="whys"><summary>Common answers that lose marks</summary>${ks.map(x=>`<p><i>${esc(x)}</i>${x===e.his?` <b>(your answer in the ${EXAM})</b>`:""}<br>${esc(e.why[x])}</p>`).join("")}</details>`:""):!ok&&e.why[o]?`<p><b>Why not “${esc(o)}”?</b> ${esc(e.why[o])}</p>`:"";
   const his=e.st==="changed"?`<p class="tip"><b>In the ${EXAM}</b> ${e.his?`you first chose “${esc(e.his)}”, then changed to the right answer`:"you changed your answer before you got it right"}.${ok?" Now you know why it is right!":" You were not sure then, so read the explanation carefully."}</p>`
     :e.st==="fixed"?`<p class="tip"><b>In the ${EXAM}</b> ${e.his?`you first wrote “${esc(e.his)}”, then corrected it`:"you changed the spelling before you got it right"}.${ok?" You know it now!":" This word is easy to get wrong, so read the explanation carefully."}</p>`
     :e.his&&e.st!=="unsure"?`<p class="tip"><b>In the ${EXAM}</b> you wrote “${esc(e.his)}”.${!ok&&o===e.his?" Same mistake again, so read the explanation carefully.":ok?" You got it right this time!":""}</p>`
     :e.st==="unsure"?`<p class="tip"><b>In the ${EXAM}</b> you got this right but circled it.${ok?" Now you know why it is right!":""}</p>`
     :e.st==="blank"?`<p class="tip"><b>In the ${EXAM}</b> you left this one empty.${ok?" Now you know it!":" In an exam, always write your best guess."}</p>`
     :e.st==="wrong"?`<p class="tip"><b>In the ${EXAM}</b> you got this one wrong.${ok?" You got it right this time!":""}</p>`:"";
-  $("#fb").innerHTML=`<div class="fb ${ok?"ok":"no"}">
-     <h3>${ok?praise[Math.floor(Math.random()*praise.length)]:q.ans.length>40?"Not quite. The best answer is shown in green.":`Not quite. The answer is “${esc(q.ans)}”.`}</h3>
+  $("#fb").innerHTML=`<div class="fb ${ok||all?"ok":"no"}">
+     <h3>${ok?praise[Math.floor(Math.random()*praise.length)]:w?(all?"Good work! You fixed it with the hints.":n?`Almost. You have ${n} of ${e.kw.length} points.`:"Not yet. Read how to build the answer."):q.ans.length>40?"Not quite. The best answer is shown in green.":`Not quite. The answer is “${esc(q.ans)}”.`}</h3>
      <p>${esc(e.meaning)}</p>
      ${why}${his}${graduated?"":rvTip()}
      ${graduated?`<p class="tip"><b>Nice!</b> Right twice in a row, so this question is off your tricky list. ${lastReview}</p>`
        :ok&&wasTricky?`<p class="tip"><b>Good!</b> Get this one right once more to take it off your tricky list.</p>`
-       :!ok?`<p class="tip">This question is now on your tricky list. It will come back in later rounds.</p>`:""}
+       :!ok?`<p class="tip">${all?"You needed the hints, so this question will come back later. Try to get every point on your first try.</p>":"This question is now on your tricky list. It will come back in later rounds.</p>"}`:""}
    </div>
    <div class="row" style="margin-top:12px"><button class="btn" id="next">${Q.k+1<Q.qs.length?"Next question":"See my score"}</button></div>`;
   $("#next").focus({preventScroll:true});window.flagQ&&flagQ(e,CHAPTER);
@@ -347,6 +362,63 @@ function renderFq(){
   if(F.flip){$("#know").onclick=()=>adv();$("#learning").onclick=()=>{loadL();tricky.add(e.key);saveTricky();adv()}}
   else $("#flip").onclick=()=>{F.flip=true;track.flip();renderFq()};
 }
+/* ---------- written answers (reading questions with "kw" marking points) ----------
+   He writes, the AI marks each point and gives hints, he improves it once, then sees the full answer.
+   Right = all points on the first try. AI marker: Supabase Edge Function english-mark. If it cannot answer, he ticks the points himself. */
+const isW=e=>!!e.kw;
+const wkey=k=>{let h=5381;for(const c of k)h=(h*33^c.charCodeAt(0))>>>0;return "w-"+h.toString(36)};   // same rule as wkey() in pp.py
+async function aiMark(e,t){
+  const r=await FAMILY.fetch(SUPA.url+"/functions/v1/english-mark",{method:"POST",signal:AbortSignal.timeout(30000),headers:{"Content-Type":"application/json"},body:JSON.stringify({k:wkey(e.key),t})});
+  if(!r.ok)throw new Error("error "+r.status);
+  const m=await r.json();if(!Array.isArray(m.points)||m.points.length!==e.kw.length)throw new Error("points");
+  return m}
+const AIR={yes:["✓","Good"],partly:["~","Partly there"],no:["✗","Missing"]};
+function aiPoints(e,m,open){return `<ul class="aip">${m.points.map((p,i)=>`<li class="${p.r}"><span class="ic" aria-hidden="true">${AIR[p.r][0]}</span><span><b>${open?esc(e.kw[i]):`${e.kw.length>1?`Point ${i+1}: `:""}${AIR[p.r][1]}`}</b><br>${esc(p.note)}</span></li>`).join("")}</ul>`}
+function writeQ(e){
+  const box=$("#wbox"),q=Q.qs[Q.k],here=()=>document.body.contains(box)&&Q.qs[Q.k]===q&&!Q.answered;
+  box.addEventListener("keydown",ev=>ev.stopPropagation());   // typing must not answer or skip questions
+  let first=null,lastM=null,busy=false;                       // first: the text of the first try, once it is marked
+  const mine=t=>`<p class="ask">Your answer</p><p class="mytext">${esc(t)}</p>`,full=`<p class="ask">Full answer</p><p class="model">${esc(e.syn)}</p>`;
+  const self=t=>{const at=Date.now(),T=()=>[...box.querySelectorAll("input:checked")].map(x=>+x.value),save=()=>t&&saveWritten(e,{at,t,ticks:T(),try:first===null?1:2});
+    if(!t){box.innerHTML=`${full}<p class="ask">What it must have</p><ul class="kws">${e.kw.map(k=>`<li>${esc(k)}</li>`).join("")}</ul>`;answer(null,0,false);return}
+    box.innerHTML=`${mine(t)}${full}<p class="hint">The AI marker is not available now, so check your answer yourself.</p><p><b>Tick each point that is in your answer.</b> The same idea in other words is fine. If you did not write it, do not tick it.</p>
+      ${e.kw.map((k,i)=>`<label class="chk"><input type="checkbox" value="${i}"> <span>${esc(k)}</span></label>`).join("")}
+      <div class="row"><button class="btn" type="button" id="wfin">Done ticking</button></div>`;
+    save();
+    $("#wfin").onclick=()=>{if(Q.answered)return;save();const n=T().length,all=n===e.kw.length;box.querySelectorAll("input").forEach(c=>c.disabled=true);$("#wfin").parentElement.remove();answer(all&&first===null?e.syn:null,n,all)}};
+  const done=(t,m)=>{const n=m.points.filter(p=>p.r==="yes").length,all=n===e.kw.length;
+    box.innerHTML=`${mine(t)}<p class="ask">Marking</p>${aiPoints(e,m,true)}${m.mistake?`<p class="slip"><b>Check this:</b> ${esc(m.mistake)}</p>`:""}${(m.language||[]).length?`<div class="lang"><b>Spelling and grammar</b> (you did not lose a point for these)<ul>${m.language.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`:""}${full}<p class="hint">An AI marked this, and it can make mistakes. If the marking looks wrong, flag it below.</p>`;
+    answer(all&&first===null?e.syn:null,n,all)};
+  const form=(t,m)=>{
+    box.innerHTML=`${m?`<p class="ask">${m.points.some(p=>p.r!=="no")?"Good start. Make it better":"Try again with these hints"}</p>${aiPoints(e,m,false)}${m.mistake?`<p class="slip"><b>Something in your answer does not match the passage.</b> Read that part again.</p>`:m.tip?`<p>${esc(m.tip)}</p>`:""}<label class="ask" for="wtext">Change your answer</label>`:`<label class="ask" for="wtext">Write your answer</label>`}
+      <textarea id="wtext" rows="${m||e.syn.length>40?4:2}" maxlength="1200" placeholder="Write it as you would in the exam">${esc(t)}</textarea><p class="hint" id="wmsg" role="status"></p>
+      <div class="row"><button class="btn" type="button" id="wdone">${m?"Check again":"Check my answer"}</button><button class="btn ghost" type="button" id="wskip">${m?"Show the full answer":"I don’t know"}</button></div>`;
+    $("#wtext").oninput=()=>{Q.typing=true};
+    $("#wskip").onclick=()=>{if(busy)return;first===null?self(""):done(first,lastM)};
+    $("#wdone").onclick=async()=>{if(busy)return;const x=$("#wtext").value.trim();if(!x){$("#wtext").focus();return}
+      if(x===first){$("#wmsg").textContent="Change your answer first. Use the hints.";$("#wtext").focus();return}
+      busy=true;Q.typing=true;box.querySelectorAll("button,textarea").forEach(z=>z.disabled=true);$("#wdone").textContent="Marking…";
+      let r=null;try{r=await aiMark(e,x)}catch(err){}
+      busy=false;if(!here())return;
+      if(!r){self(x);return}
+      saveWritten(e,{at:Date.now(),t:x,ticks:r.points.flatMap((p,i)=>p.r==="yes"?[i]:[]),ai:{r:r.points.map(p=>p.r),n:r.points.map(p=>p.note),m:r.mistake||"",l:r.language||[]},try:first===null?1:2});
+      if(first!==null||r.points.every(p=>p.r==="yes")){done(x,r);return}
+      first=x;lastM=r;form(x,r);box.scrollIntoView({block:"nearest"})}};
+  form("",null)}
+/* what he wrote: one row per question under the reserved chapter 90002, the last 10 attempts; kept on the device until it is saved online */
+const WCH=90002,WKEY="vocab-written"+(LEARNER?"-"+LEARNER.toLowerCase():"");
+const wGet=()=>{try{return JSON.parse(localStorage.getItem(WKEY)||"{}")}catch(x){return {}}},wPut=a=>{try{localStorage.setItem(WKEY,JSON.stringify(a))}catch(x){}};
+let wq=Promise.resolve();
+function saveWritten(e,a){
+  const all=wGet(),k=wkey(e.key),r=all[k]||{k:e.key,ch:CHAPTER.num,src:e.src,n:e.qn,h:[]};
+  r.h=r.h.filter(x=>x.at!==a.at).concat(a).slice(-10);r.q=e.sentence;r.kw=e.kw;r.un=1;all[k]=r;wPut(all);sendWritten()}
+function sendWritten(){if(!LEARNER)return;wq=wq.then(async()=>{const all=wGet(),U=SUPA.url+"/rest/v1/vocab_progress";
+  for(const k in all)if(all[k].un){const r=all[k],was=JSON.stringify(r.h);
+    try{const g=await FAMILY.fetch(`${U}?learner=eq.${encodeURIComponent(LEARNER)}&chapter=eq.${WCH}&kind=eq.learner&key=eq.${k}&select=data`);if(!g.ok)continue;   // another device may have added attempts
+      const old=(await g.json())[0],m=new Map(((old&&old.data&&old.data.h)||[]).map(x=>[x.at,x]));r.h.forEach(x=>m.set(x.at,x));const h=[...m.values()].sort((a,b)=>a.at-b.at).slice(-10);
+      const s=await FAMILY.fetch(U+"?on_conflict=learner,chapter,kind,key",{method:"POST",headers:{"Content-Type":"application/json",Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify({learner:LEARNER,chapter:WCH,kind:"learner",key:k,data:{k:r.k,ch:r.ch,src:r.src,n:r.n,q:r.q,kw:r.kw,h},updated_at:new Date().toISOString()})});
+      if(!s.ok)continue;const now=wGet();if(now[k]&&JSON.stringify(now[k].h)===was){now[k].h=h;delete now[k].un;wPut(now)}}catch(x){}}})}
+sendWritten();addEventListener("online",sendWritten);
 
 /* ---------- quiz (forward + reverse) ---------- */
 let Q=null;
@@ -447,16 +519,16 @@ function renderQ(){
          :q.kind==="sub"?`<p class="sentence">${phraseHTML(e)}</p><p class="ask">${CHAPTER.forwardPrompt(esc(e.syn))}</p>`
          :q.kind==="homo"?`<p class="sentence">${blankHTML(e)}</p><p class="ask">${CHAPTER.forwardPrompt()} ${sayBtn(e.word)}</p><p class="hint">Tap the speaker to hear the word. All the choices sound the same, so think about the meaning.</p>`
          :`<p class="sentence">${sentenceHTML(e)}</p><p class="ask">${(q.kind==="prefix"?CHAPTER.prefixPrompt:CHAPTER.forwardPrompt)(esc(e.word))} ${sayBtn(e.word)}</p>`}
-    <div class="opts${q.opts.some(o=>o.length>26)?" one":""}">${q.opts.map((o,i)=>`<button class="opt" data-o="${esc(o)}"><span class="k">${"ABCD"[i]}</span><span>${esc(o)}</span></button>`).join("")}</div>
+    ${q.kind==="mcq"&&isW(e)?`<div id="wbox" class="wbox"></div>`:`<div class="opts${q.opts.some(o=>o.length>26)?" one":""}">${q.opts.map((o,i)=>`<button class="opt" data-o="${esc(o)}"><span class="k">${"ABCD"[i]}</span><span>${esc(o)}</span></button>`).join("")}</div>`}
     <div id="fb"></div>
-    <p class="hint">Tip: press 1–4 to answer and Enter for the next question.</p>`;
-  Q.answered=false;
+    ${q.kind==="mcq"&&isW(e)?"":`<p class="hint">Tip: press 1–4 to answer and Enter for the next question.</p>`}`;
+  Q.answered=false;Q.typing=false;if(q.kind==="mcq"&&isW(e))writeQ(e);
 }
 function mixLabel(m){const p=[];if(m.nNew)p.push(m.nNew+" new");if(m.nTricky)p.push(m.nTricky+" tricky");if(m.nReview)p.push(m.nReview+" review");return p.join(", ")}
 function owner(t,rev){ // which list entry does a wrong option belong to?
   return rev?W.find(x=>x.word===t):W.find(x=>x.syn===t);
 }
-function answer(o){
+function answer(o,n,all){
   if(Q.answered)return;Q.answered=true;
   const q=Q.qs[Q.k],e=q.e,ok=o===q.ans,rev=Q.rev;
   document.querySelectorAll(".opt").forEach(b=>{b.disabled=true;const v=b.dataset.o;if(v===q.ans)b.classList.add("right");else if(v===o)b.classList.add("wrong")});
@@ -464,7 +536,7 @@ function answer(o){
   if(ok){Q.score++;}else{Q.missed.push(e)}
   const graduated=record(e.key,ok);fillSets();
   track.q(ok,e.word);
-  if(e.type==="mcq"){mcqFb(o,ok,q,e,graduated,wasTricky);return}
+  if(e.type==="mcq"){mcqFb(o,ok,q,e,graduated,wasTricky,n,all);return}
   let why="";
   if(!ok){
     if(q.kind==="prefix")why=`<p><b>${esc(o)}</b> is not a real word. The opposite of <b>${esc(e.word)}</b> is <b>${esc(e.syn)}</b>.</p>`;
@@ -588,7 +660,7 @@ const track={
    Active time: the page is on screen and was tapped/scrolled/typed on within the idle limit.
    On-screen time: the page is on screen at all. Both are worked out from timestamps, so a
    browser that runs timers late cannot lose time. Each visit is logged as a session. */
-const IDLE=()=>mode==="list"||mode==="progress"?90000:30000, SESS_GAP=600000, STEP_MAX=120000;
+const IDLE=()=>mode==="list"||mode==="progress"||document.getElementById("wbox")?90000:30000, SESS_GAP=600000, STEP_MAX=120000;
 const TAB=Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const r1=x=>Math.round(x*10)/10;
 let lastAct=Date.now(),lastT=Date.now(),onScreen=document.visibilityState==="visible",sess=null,sessN=0;
@@ -655,7 +727,7 @@ addEventListener("pagehide",()=>{accrue();flush()});
     },()=>{clearTimeout(timer);remoteState="none";if(mode==="progress")startProgress()});
     try{const s=await DB.doc("learner/main").get();const r=s.exists?s.data():null;
       let rs=null;if(r&&Array.isArray(r.items)){rs={};r.items.forEach(it=>{if(Array.isArray(it)){const [k,n,ok,streak,last]=it;rs[k]={n,ok,streak,last}}else if(it&&it.k)rs[it.k]={n:it.n,ok:it.o,streak:it.s,last:it.t,...(it.r?{r:it.r,d:it.d}:{})}})}else if(r&&r.seen)rs=r.seen;
-      if(rs&&(r.updatedAt||0)>(L.updatedAt||0)){L={seen:rs,tricky:r.tricky||[],updatedAt:r.updatedAt,rv:r.rv||0};tricky=new Set(known(L.tricky));mig();try{localStorage.setItem(LKEY,JSON.stringify(L))}catch(e){}fillSets();if(!Q||(Q.k===0&&!Q.answered))go()}
+      if(rs&&(r.updatedAt||0)>(L.updatedAt||0)){L={seen:rs,tricky:r.tricky||[],updatedAt:r.updatedAt,rv:r.rv||0};tricky=new Set(known(L.tricky));mig();try{localStorage.setItem(LKEY,JSON.stringify(L))}catch(e){}fillSets();if(!Q||(Q.k===0&&!Q.answered&&!Q.typing))go()}
       else if(L.updatedAt)learnerDirty=true;
     }catch(e){}
     const dd=day();if(dd.questions||dd.cards||dd.seconds||dd.vis)dirty=true;if(unsentDays().length)dirty=true;flush();

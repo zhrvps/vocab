@@ -83,6 +83,7 @@ tr.les td div{font-size:12px}
   <p class="note" id="note">Loading…</p>
   <section class="kpis" id="kpis"></section>
   <section class="panel" id="flagPanel" hidden><h2 id="flagHead">Flagged questions</h2><p class="note" style="margin-top:-4px">Questions whose answer looked wrong during practice. Decide on each one here, or ask Claude to “review the flagged questions”.</p><div id="flags"></div></section>
+  <section class="panel" id="wPanel" hidden><h2>Answers he wrote</h2><p class="note" style="margin-top:-4px">Reading questions that he answered in his own words, newest first. ✓ = the point is in his answer, ~ = partly, ✗ = missing.</p><div id="written"></div></section>
   <section class="panel"><h2>Minutes practised per day</h2><div class="legend" id="legend"></div><div class="chart" id="chart"></div></section>
   <section class="panel"><h2>Time by tab</h2><div id="tabs"></div></section>
   <section class="panel"><h2>Daily activity</h2><p class="note" style="margin-top:-4px">Time = active practice: page on screen and touched recently. From 5 Nov each day also lists its practice sessions (start–end) and on-screen time.</p><div class="tbl" id="log"></div></section>
@@ -118,7 +119,7 @@ async function load(){
     const spell={};ROWS.forEach(x=>{const k=x.learner.trim().toLowerCase();(spell[k]||(spell[k]={}))[x.learner]=((spell[k]||{})[x.learner]||0)+1});
     ROWS.forEach(x=>{x.raw=x.learner});const canon={};for(const k in spell)canon[k]=Object.entries(spell[k]).sort((a,b)=>b[1]-a[1])[0][0];
     ROWS.forEach(x=>{x.learner=canon[x.learner.trim().toLowerCase()]});
-    FLAGS=ROWS.filter(x=>x.chapter===FLAG_CH);ROWS=ROWS.filter(x=>x.chapter!==FLAG_CH);
+    FLAGS=ROWS.filter(x=>x.chapter===FLAG_CH);WRITTEN=ROWS.filter(x=>x.chapter===WCH&&x.data&&Array.isArray(x.data.h));ROWS=ROWS.filter(x=>x.chapter<90000);
     const learners=[...new Set(ROWS.concat(FLAGS).map(x=>x.learner))].sort();
     const sel=$("#who"),prev=sel.value||(()=>{try{return JSON.parse(localStorage.getItem("dash-filters")||"{}").who}catch(e){return ""}})()||"";
     sel.innerHTML=learners.map(n=>`<option>${esc(n)}</option>`).join("")||`<option value="">No learners yet</option>`;
@@ -142,6 +143,15 @@ const sessRow=k=>{const all=[];Object.values(byDayRef[k]||{}).forEach(c=>(c.sess
 let byDayRef={};
 /* flagged questions: rows of the reserved chapter 90001, written by flag.js on the practice pages */
 const FLAG_CH=90001;let FLAGS=[],FOPEN=false;
+/* written answers: rows of the reserved chapter 90002, one per question with the last 10 attempts (vocab-src/pp/write.js) */
+const WCH=90002;let WRITTEN=[],WALL=false;
+function renderWritten(){
+  const who=$("#who").value,L=[];WRITTEN.filter(x=>x.learner===who).forEach(x=>x.data.h.forEach(a=>L.push({...a,d:x.data})));
+  $("#wPanel").hidden=!L.length;L.sort((a,b)=>b.at-a.at);const show=WALL?L:L.slice(0,10);
+  $("#written").innerHTML=show.map(a=>{const kw=a.d.kw||[],T=new Set(a.ticks||[]),ai=a.ai;return `<div class="fl"><p class="note">${new Date(a.at).toLocaleString("en-SG",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit"})} · ${esc(chName(a.d.ch))} · ${esc(a.d.src)} Q${esc(a.d.n)} · ${a.try===2?"after hints":"first try"}</p>
+    <p class="fq">${esc(a.d.q)}</p><p class="say" style="white-space:pre-wrap">${esc(a.t)}</p>
+    <p class="note">${ai?"AI marked":"He ticked"} ${T.size} of ${kw.length}: ${kw.map((k,i)=>T.has(i)?`<b class="good">✓ ${esc(k)}</b>`:`<span>${ai&&ai.r[i]==="partly"?"~":"✗"} ${esc(k)}</span>`).join(" · ")}</p>${ai&&ai.m?`<p class="note">Mistake: ${esc(ai.m)}</p>`:""}${ai&&(ai.l||[]).length?`<p class="note">Spelling and grammar: ${ai.l.map(esc).join(" · ")}</p>`:""}</div>`}).join("")+(L.length>show.length?`<button class="btn" id="wmore">Show all ${L.length}</button>`:"");
+  const b=$("#wmore");if(b)b.onclick=()=>{WALL=true;renderWritten()}}
 const FSTAT={keep:"Answer is right",fix:"Needs fixing",done:"Fixed"};
 function renderFlags(){
   const who=$("#who").value,mine=FLAGS.filter(x=>x.learner===who&&x.data&&x.data.status!=="removed").sort((a,b)=>(b.data.at||0)-(a.data.at||0));
@@ -150,7 +160,7 @@ function renderFlags(){
   const item=x=>{const d=x.data,i=FLAGS.indexOf(x),o=d.status==="open";
     return `<div class="fl" data-i="${i}"><p class="note">${esc(chName(d.ch))}${d.tag?" · "+esc(d.tag):""} · ${new Date(d.at).toLocaleDateString("en-SG",{day:"numeric",month:"short"})}</p>
     ${d.psg?`<details><summary class="note">Show the passage</summary><p class="fp">${esc(d.psg)}</p></details>`:""}<p class="fq">${esc(d.q)}</p>
-    <ul>${(d.opts||[]).map(v=>`<li>${esc(v)}${v===d.ans?' <b class="good">← answer on the site</b>':""}${v===d.picked&&v!==d.ans?' <b class="badc">← picked</b>':""}</li>`).join("")}</ul>
+    <ul>${[...new Set(d.opts||[])].map(v=>`<li>${esc(v)}${v===d.ans?' <b class="good">← answer on the site</b>':""}${v===d.picked&&v!==d.ans?' <b class="badc">← picked</b>':""}</li>`).join("")}</ul>
     <p class="say"><b>${esc(d.reason)}</b>${d.note?`: “${esc(d.note)}”`:""}</p>
     ${o?`<div class="act"><input maxlength="300" placeholder="Reply (optional). It shows when the question comes up again."><button class="btn" data-st="keep">Answer is right</button><button class="btn" data-st="fix">Needs fixing</button></div>`
       :`<p><b>${FSTAT[d.status]||esc(d.status)}</b>${d.reply?`: “${esc(d.reply)}”`:""} ${d.status==="fix"?'<button class="btn" data-st="done" style="padding:5px 10px;font-size:13px">Mark as fixed</button> ':""}<button class="btn" data-st="open" style="padding:5px 10px;font-size:13px">Review again</button></p>`}<p class="note err" hidden></p></div>`};
@@ -166,7 +176,7 @@ $("#flags").addEventListener("click",async ev=>{
   catch(e){el.querySelectorAll("button").forEach(z=>z.disabled=false);const m=el.querySelector(".err");m.hidden=false;m.textContent="Couldn’t save ("+e.message+"). Try again."}
 });
 function render(){
-  renderFlags();
+  renderFlags();renderWritten();
   const who=$("#who").value,days=+$("#range").value,subj="en";
   try{localStorage.setItem("dash-filters",JSON.stringify({who,range:days}))}catch(e){}
   const keep=x=>x.learner===who&&(subj==="all"||subjOf(x.chapter)===subj);

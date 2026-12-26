@@ -61,6 +61,8 @@
     const ask=[...document.querySelectorAll("#stage > .sentence,#stage > .ask")].map(n=>{const c=n.cloneNode(true);c.querySelectorAll("button").forEach(b=>b.remove());return c.textContent.replace(/\s+/g," ").trim()}).join("\n");
     const info={ch:CH.num,name:document.title,page:location.pathname.split("/").pop(),k:qk,tag:txt("#stage > .qtag"),psg:(document.querySelector("#stage > .psg .sum")||{}).textContent||"",q:ask,
       opts:[...document.querySelectorAll("#stage .opt")].map(b=>b.dataset.o),ans:val(".opt.right"),picked:val(".opt.wrong")||val(".opt.right")};
+    const wb=document.querySelector("#stage > #wbox");   // a written answer: his text and the marking
+    if(wb){info.ans=e.syn;info.picked=txt("#wbox .mytext");info.opts=[e.syn,info.picked].filter(Boolean);info.mark=[...wb.querySelectorAll(".aip li")].map(n=>n.innerText.replace(/\s+/g," ").trim())}
     const box=document.createElement("div");box.id="flagBox";fb.appendChild(box);
     box.addEventListener("keydown",ev=>ev.stopPropagation());   // typing here must not answer or skip questions
     const isOn=()=>mine[key]&&mine[key].status==="open";
