@@ -35,7 +35,12 @@ h1 mark{background:linear-gradient(transparent 55%,var(--hl) 55%);color:inherit}
 .gbar i{display:block;height:100%;background:var(--blue)}
 .grp .list{padding:0 12px 12px}
 .tg{margin:6px 14px 6px;font:700 17px/1.2 var(--display);color:var(--muted)}
-.ch.t{grid-template-columns:minmax(0,1fr) auto}.ch.t .bar{grid-column:1/-1}
+.tps{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;padding:0 12px 12px;margin:0;list-style:none}
+.tps li.all{grid-column:1/-1}
+.tp{display:flex;flex-direction:column;gap:4px;height:100%;border:1px solid var(--line);border-radius:12px;padding:10px 12px;text-decoration:none;color:inherit}
+.tp:hover{border-color:var(--blue)}
+.tp b{font:700 18px/1.15 var(--display)}
+.tp .gbar{margin-top:auto}
 .grp .ch{border-width:1px;padding:10px 12px}
 .list{display:flex;flex-direction:column;gap:10px;margin:0;padding:0;list-style:none}
 .ch{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:6px 14px;align-items:center;background:var(--surface);border:2px solid var(--line);border-radius:14px;padding:12px 14px;text-decoration:none;color:inherit}
@@ -206,13 +211,13 @@ function row(c,s){
   return `<li><a class="ch" href="${c.f}"><span class="num"${String(short).length>3?` style="font-size:18px"`:""}>${short}</span><span><span class="name">${esc(name)}</span><br><span class="meta">${line}</span></span><span class="go">Practise →</span>${s?`<span class="bar"><i style="width:${pct}%"></i></span>`:""}</a></li>`;
 }
 const TOPIC_G="Practise by Topic";
-function topicRow(name,href,total,s){const pct=s?Math.round(s.seen/total*100):0;
-  return `<li><a class="ch t" href="${href}"><span><span class="name">${esc(name)}</span><br><span class="meta">${s?`${s.seen}/${total} seen${s.n?` · ${Math.round(s.o/s.n*100)}% right`:""} · ${s.tricky} tricky`:`${total} questions`}</span></span><span class="go">Practise →</span>${s?`<span class="bar"><i style="width:${pct}%"></i></span>`:""}</a></li>`}
+function topicCard(name,href,total,s,all){const seen=s?s.seen:0;   // small cards, as on the science site (parent's request)
+  return `<li${all?' class="all"':""}><a class="tp" href="${href}"><b>${esc(name)}</b><span class="meta">${seen?`${seen} of ${total} seen${s.tricky?` · ${s.tricky} tricky`:""}`:`${total} questions`}${all?" · like a real exam":""}</span><span class="gbar"><i style="width:${Math.round(seen/total*100)}%"></i></span></a></li>`}
 function topicBox(stats){
   const T=TOPICS,R=stats&&stats.topics,all=T.total.reduce((a,b)=>a+b,0),sum=R&&R.reduce((a,r)=>({seen:a.seen+r.seen,tricky:a.tricky+r.tricky,n:a.n+r.n,o:a.o+r.o}),{seen:0,tricky:0,n:0,o:0});
   const sec=stats?[T.chapter,...T.parts].reduce((a,c)=>a+((stats[c]||{}).seconds||0),0):0,open=TOPIC_G in OPEN?OPEN[TOPIC_G]:true;
   return `<details class="grp" data-g="${TOPIC_G}"${open?" open":""}><summary><span class="gname">${TOPIC_G}</span><span class="meta">${T.topics.length} topics · ${all} questions${sum?` · ${fmt(sec)}${sum.n?` · ${Math.round(sum.o/sum.n*100)}% right`:""}`:""}</span>${sum?`<span class="gbar"><i style="width:${Math.round(sum.seen/all*100)}%"></i></span>`:""}</summary>
-    <ul class="list">${topicRow("All topics mixed","topic.html#all",all,sum)}</ul>${T.groups.map(([g,L])=>`<p class="tg">${esc(g)}</p><ul class="list">${L.map(x=>{const i=T.topics.indexOf(x);return topicRow(x,"topic.html#t="+T.slug(x),T.total[i],R&&R[i])}).join("")}</ul>`).join("")}</details>`}
+    <ul class="tps">${topicCard("All topics mixed","topic.html#all",all,sum,true)}</ul>${T.groups.map(([g,L])=>`<p class="tg">${esc(g)}</p><ul class="tps">${L.map(x=>{const i=T.topics.indexOf(x);return topicCard(x,"topic.html#t="+T.slug(x),T.total[i],R&&R[i])}).join("")}</ul>`).join("")}</details>`}
 function render(stats){
   const groups=[];CH.filter(c=>SHOW_SETS||!c.g).forEach(c=>{const g=groupOf(c);let G=groups.find(x=>x.g===g);if(!G)groups.push(G={g,items:[]});G.items.push(c)});
   $("#main").innerHTML=reviewBox(stats)+topicBox(stats)+groups.map(G=>{
