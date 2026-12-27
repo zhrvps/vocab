@@ -362,10 +362,12 @@ function renderFq(){
   if(F.flip){$("#know").onclick=()=>adv();$("#learning").onclick=()=>{loadL();tricky.add(e.key);saveTricky();adv()}}
   else $("#flip").onclick=()=>{F.flip=true;track.flip();renderFq()};
 }
-/* ---------- written answers (reading questions with "kw" marking points) ----------
+/* ---------- written answers (reading questions with "kw" marking points, and all synthesis sentences) ----------
    He writes, the AI marks each point and gives hints, he improves it once, then sees the full answer.
    Right = all points on the first try. AI marker: Supabase Edge Function english-mark. If it cannot answer, he ticks the points himself. */
-const isW=e=>!!e.kw;
+const isW=e=>!!e.kw,isSyn=e=>e.qk==="syn";
+/* synthesis: the exact sentence is right at once, without the AI (only quote marks and spaces may differ) */
+const synSame=(a,b)=>{const n=s=>s.replace(/[‘’]/g,"'").replace(/[“”]/g,'"').replace(/\s+/g," ").trim();return n(a)===n(b)};
 const wkey=k=>{let h=5381;for(const c of k)h=(h*33^c.charCodeAt(0))>>>0;return "w-"+h.toString(36)};   // same rule as wkey() in pp.py
 async function aiMark(e,t){
   const r=await FAMILY.fetch(SUPA.url+"/functions/v1/english-mark",{method:"POST",signal:AbortSignal.timeout(30000),headers:{"Content-Type":"application/json"},body:JSON.stringify({k:wkey(e.key),t})});
@@ -373,7 +375,7 @@ async function aiMark(e,t){
   const m=await r.json();if(!Array.isArray(m.points)||m.points.length!==e.kw.length)throw new Error("points");
   return m}
 const AIR={yes:["✓","Good"],partly:["~","Partly there"],no:["✗","Missing"]};
-function aiPoints(e,m,open){return `<ul class="aip">${m.points.map((p,i)=>`<li class="${p.r}"><span class="ic" aria-hidden="true">${AIR[p.r][0]}</span><span><b>${open?esc(e.kw[i]):`${e.kw.length>1?`Point ${i+1}: `:""}${AIR[p.r][1]}`}</b><br>${esc(p.note)}</span></li>`).join("")}</ul>`}
+function aiPoints(e,m,open){return `<ul class="aip">${m.points.map((p,i)=>`<li class="${p.r}"><span class="ic" aria-hidden="true">${AIR[p.r][0]}</span><span><b>${open?esc(e.kw[i]):`${isSyn(e)?e.kw[i].split(":")[0]+": ":e.kw.length>1?`Point ${i+1}: `:""}${AIR[p.r][1]}`}</b><br>${esc(p.note)}</span></li>`).join("")}</ul>`}
 function writeQ(e){
   const box=$("#wbox"),q=Q.qs[Q.k],here=()=>document.body.contains(box)&&Q.qs[Q.k]===q&&!Q.answered;
   box.addEventListener("keydown",ev=>ev.stopPropagation());   // typing must not answer or skip questions
@@ -387,18 +389,19 @@ function writeQ(e){
     save();
     $("#wfin").onclick=()=>{if(Q.answered)return;save();const n=T().length,all=n===e.kw.length;box.querySelectorAll("input").forEach(c=>c.disabled=true);$("#wfin").parentElement.remove();answer(all&&first===null?e.syn:null,n,all)}};
   const done=(t,m)=>{const n=m.points.filter(p=>p.r==="yes").length,all=n===e.kw.length;
-    box.innerHTML=`${mine(t)}<p class="ask">Marking</p>${aiPoints(e,m,true)}${m.mistake?`<p class="slip"><b>Check this:</b> ${esc(m.mistake)}</p>`:""}${(m.language||[]).length?`<div class="lang"><b>Spelling and grammar</b> (you did not lose a point for these)<ul>${m.language.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`:""}${full}<p class="hint">An AI marked this, and it can make mistakes. If the marking looks wrong, flag it below.</p>`;
+    box.innerHTML=`${mine(t)}<p class="ask">Marking</p>${aiPoints(e,m,true)}${m.mistake?`<p class="slip"><b>Check this:</b> ${esc(m.mistake)}</p>`:""}${(m.language||[]).length?`<div class="lang"><b>Spelling and grammar</b>${isSyn(e)?"":" (you did not lose a point for these)"}<ul>${m.language.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`:""}${full}${m.exact?"":`<p class="hint">An AI marked this, and it can make mistakes. If the marking looks wrong, flag it below.</p>`}`;
     answer(all&&first===null?e.syn:null,n,all)};
   const form=(t,m)=>{
-    box.innerHTML=`${m?`<p class="ask">${m.points.some(p=>p.r!=="no")?"Good start. Make it better":"Try again with these hints"}</p>${aiPoints(e,m,false)}${m.mistake?`<p class="slip"><b>Something in your answer does not match the passage.</b> Read that part again.</p>`:m.tip?`<p>${esc(m.tip)}</p>`:""}<label class="ask" for="wtext">Change your answer</label>`:`<label class="ask" for="wtext">Write your answer</label>`}
-      <textarea id="wtext" rows="${m||e.syn.length>40?4:2}" maxlength="1200" placeholder="Write it as you would in the exam">${esc(t)}</textarea><p class="hint" id="wmsg" role="status"></p>
+    box.innerHTML=`${m?`<p class="ask">${m.points.some(p=>p.r!=="no")?"Good start. Make it better":"Try again with these hints"}</p>${aiPoints(e,m,false)}${m.mistake?`<p class="slip"><b>Something in your answer does not match the passage.</b> Read that part again.</p>`:m.tip?`<p>${esc(m.tip)}</p>`:""}<label class="ask" for="wtext">Change your answer</label>`:`<label class="ask" for="wtext">${isSyn(e)?"Write the whole sentence":"Write your answer"}</label>`}
+      <textarea id="wtext" rows="${isSyn(e)?3:m||e.syn.length>40?4:2}" maxlength="1200" placeholder="Write it as you would in the exam">${esc(t)}</textarea><p class="hint" id="wmsg" role="status"></p>
       <div class="row"><button class="btn" type="button" id="wdone">${m?"Check again":"Check my answer"}</button><button class="btn ghost" type="button" id="wskip">${m?"Show the full answer":"I don’t know"}</button></div>`;
     $("#wtext").oninput=()=>{Q.typing=true};
+    if(isSyn(e))$("#wtext").onkeydown=ev=>{if(ev.key==="Enter"&&!ev.isComposing){ev.preventDefault();if(!ev.repeat)$("#wdone").click()}};   // one sentence: Enter checks it
     $("#wskip").onclick=()=>{if(busy)return;first===null?self(""):done(first,lastM)};
     $("#wdone").onclick=async()=>{if(busy)return;const x=$("#wtext").value.trim();if(!x){$("#wtext").focus();return}
       if(x===first){$("#wmsg").textContent="Change your answer first. Use the hints.";$("#wtext").focus();return}
       busy=true;Q.typing=true;box.querySelectorAll("button,textarea").forEach(z=>z.disabled=true);$("#wdone").textContent="Marking…";
-      let r=null;try{r=await aiMark(e,x)}catch(err){}
+      let r=null;if(isSyn(e)&&synSame(x,e.syn))r={points:e.kw.map(()=>({r:"yes",note:"Correct"})),mistake:"",language:[],tip:"",exact:1};else try{r=await aiMark(e,x)}catch(err){}
       busy=false;if(!here())return;
       if(!r){self(x);return}
       saveWritten(e,{at:Date.now(),t:x,ticks:r.points.flatMap((p,i)=>p.r==="yes"?[i]:[]),ai:{r:r.points.map(p=>p.r),n:r.points.map(p=>p.note),m:r.mistake||"",l:r.language||[]},try:first===null?1:2});
