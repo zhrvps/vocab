@@ -414,7 +414,7 @@ const wGet=()=>{try{return JSON.parse(localStorage.getItem(WKEY)||"{}")}catch(x)
 let wq=Promise.resolve();
 function saveWritten(e,a){
   const all=wGet(),k=wkey(e.key),r=all[k]||{k:e.key,ch:CHAPTER.num,src:e.src,n:e.qn,h:[]};
-  r.h=r.h.filter(x=>x.at!==a.at).concat(a).slice(-10);r.q=e.sentence;r.kw=e.kw;r.un=1;all[k]=r;wPut(all);sendWritten()}
+  r.h=r.h.filter(x=>x.at!==a.at&&x.at!==1798343111720).concat(a).slice(-10);r.q=e.sentence;r.kw=e.kw;r.un=1;all[k]=r;wPut(all);sendWritten()}
 function sendWritten(){if(!LEARNER)return;wq=wq.then(async()=>{const all=wGet(),U=SUPA.url+"/rest/v1/vocab_progress";
   for(const k in all)if(all[k].un){const r=all[k],was=JSON.stringify(r.h);
     try{const g=await FAMILY.fetch(`${U}?learner=eq.${encodeURIComponent(LEARNER)}&chapter=eq.${WCH}&kind=eq.learner&key=eq.${k}&select=data`);if(!g.ok)continue;   // another device may have added attempts

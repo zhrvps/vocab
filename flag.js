@@ -63,12 +63,13 @@
       opts:[...document.querySelectorAll("#stage .opt")].map(b=>b.dataset.o),ans:val(".opt.right"),picked:val(".opt.wrong")||val(".opt.right")};
     const wb=document.querySelector("#stage > #wbox");   // a written answer: his text and the marking
     if(wb){info.ans=e.syn;info.picked=txt("#wbox .mytext");info.opts=[e.syn,info.picked].filter(Boolean);info.mark=[...wb.querySelectorAll(".aip li")].map(n=>n.innerText.replace(/\s+/g," ").trim())}
+    info.why=fb.innerText.replace(/\n{2,}/g,"\n").trim().slice(0,1500);   // the explanation he saw, for the dashboard
     const box=document.createElement("div");box.id="flagBox";fb.appendChild(box);
     box.addEventListener("keydown",ev=>ev.stopPropagation());   // typing here must not answer or skip questions
     const isOn=()=>mine[key]&&mine[key].status==="open";
     function closed(msg){
       const d=mine[key],done=d&&(d.status==="keep"||d.status==="fix"||d.status==="done");
-      box.innerHTML=(done?`<p class="flagmsg">You flagged this before. ${d.status==="keep"?"It was checked: the answer is right.":d.status==="fix"?"It was checked: it will be fixed.":"It was checked and fixed."}${d.reply?` “${esc(d.reply)}”`:""}</p>`:"")
+      box.innerHTML=(done?`<p class="flagmsg">You flagged this before. ${d.status==="keep"?"It was checked: the answer on the website is right.":d.status==="fix"?"It was checked: you are right. The question will be fixed.":"It was checked and fixed."}${d.reply?` “${esc(d.reply)}”`:""}</p>`:"")
         +`<button type="button" class="flagbtn${isOn()?" on":""}" id="flagBtn">${isOn()?"🚩 Flagged for review · change":"🚩 Is this answer wrong? Flag it"}</button>${msg?`<p class="flagmsg" role="status" style="margin-top:6px">${msg}</p>`:""}`;
       box.querySelector("#flagBtn").onclick=open}
     function open(){

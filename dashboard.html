@@ -9,11 +9,11 @@
 /* Layout: parent's report — filters, headline numbers, daily chart, then the activity log and chapter progress. */
 :root{
   --paper:#F6F8FC; --surface:#FFFFFF; --ink:#18233A; --muted:#5B6782; --line:#D6DDEB; --grid:#E8ECF4;
-  --en:#2350C8; --zh:#C2552B; --hl:#FFE066; --good:#1E8A4C; --bad:#C23B3B; --blue-soft:#E3EAFB;
+  --en:#2350C8; --zh:#C2552B; --hl:#FFE066; --good:#1E8A4C; --bad:#C23B3B; --mid:#A86400; --blue:var(--en); --blue-soft:#E3EAFB;
   --display:"Baloo 2","Noto Sans SC","Trebuchet MS",system-ui,sans-serif; --body:"Atkinson Hyperlegible","Noto Sans SC",Verdana,system-ui,sans-serif;
   color-scheme:light;
 }
-@media (prefers-color-scheme: dark){:root{--paper:#0F1626;--surface:#172238;--ink:#E8EDF7;--muted:#9AA6C0;--line:#2B3954;--grid:#223049;--en:#7FA2FF;--zh:#F08A5D;--hl:#8A6F00;--good:#5BD08A;--bad:#FF8A80;--blue-soft:#1F2D4D;color-scheme:dark}}
+@media (prefers-color-scheme: dark){:root{--paper:#0F1626;--surface:#172238;--ink:#E8EDF7;--muted:#9AA6C0;--line:#2B3954;--grid:#223049;--en:#7FA2FF;--zh:#F08A5D;--hl:#8A6F00;--good:#5BD08A;--bad:#FF8A80;--mid:#E8B04A;--blue-soft:#1F2D4D;color-scheme:dark}}
 *{box-sizing:border-box}
 html,body{margin:0}
 body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -45,15 +45,41 @@ tr.day td{background:var(--paper);font-weight:700}
 .tag{display:inline-block;font-size:11px;font-weight:700;padding:1px 7px;border-radius:999px;color:var(--surface);margin-right:6px;vertical-align:1px}
 .tag.en{background:var(--en)} .tag.zh{background:var(--zh)}
 .miss{color:var(--muted);font-size:13px}
-.pc{display:grid;grid-template-columns:minmax(0,1fr) 110px;gap:4px 12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
-.pc .bar{height:8px;background:var(--grid);border-radius:6px;overflow:hidden;grid-column:1/-1}
-.pc .bar i{display:block;height:100%}
-.dg{border-top:1px solid var(--line);padding:6px 0}.dg:first-child{border-top:0}.dg summary{cursor:pointer;padding:6px 0;font-size:16px}
 .note{font-size:13px;color:var(--muted)} .note.err{color:var(--bad)}
 .good{color:var(--good)} .badc{color:var(--bad)}
 :focus-visible{outline:3px solid var(--en);outline-offset:2px}
-.fl{border-top:1px solid var(--line);padding:12px 0}.fl:first-child{border-top:0}.fl p{margin:4px 0}.fl .fq{font-weight:700;white-space:pre-line}.fl .fp{font-size:14px;color:var(--muted);white-space:pre-line}.fl ul{margin:4px 0;padding-left:20px}.fl .say{background:var(--blue-soft);border-radius:8px;padding:6px 10px}
-.fl .act{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.fl input{flex:1 1 220px;min-width:0;font:inherit;color:inherit;background:var(--surface);border:2px solid var(--line);border-radius:10px;padding:6px 10px}
+.fl{border-top:1px solid var(--line);padding:12px 0}.fl:first-child{border-top:0}.fl p,.fc .in p{margin:4px 0}.fl .fq,.fc .fq{font-weight:700;white-space:pre-line}.fl .fp,.fc .fp{font-size:14px;color:var(--muted);white-space:pre-line}.fl ul,.fc ul{margin:4px 0;padding-left:20px}.fl .say,.fc .say{background:var(--blue-soft);border-radius:8px;padding:6px 10px}
+.fl .act,.fc .act{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.fl input,.fc input{flex:1 1 220px;min-width:0;font:inherit;color:inherit;background:var(--surface);border:2px solid var(--line);border-radius:10px;padding:6px 10px}
+.fc{border:2px solid var(--line);border-radius:14px;margin:0 0 14px;background:var(--surface);overflow:hidden}
+.fc[open]{border-color:var(--en)}
+.fc>summary{list-style:none;cursor:pointer;padding:12px 14px;background:var(--paper);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:center}
+.fc>summary::-webkit-details-marker{display:none}
+.fc>summary b{font:700 18px/1.25 var(--display)}.fc>summary .note{grid-column:1/-1;overflow-wrap:anywhere}
+.fc[open]>summary{border-bottom:2px solid var(--line)}
+.bdg{font:700 13px/1.2 var(--display);padding:5px 10px;border-radius:999px;border:2px solid currentColor;text-align:center}
+.bdg.open{color:var(--zh)}.bdg.keep,.bdg.done{color:var(--good)}.bdg.fix{color:var(--en)}
+.fc .in{padding:12px 14px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.two>div{border:1px solid var(--line);border-radius:10px;padding:8px 12px;min-width:0}.two h3{margin-top:0!important}
+@media (max-width:640px){.two{grid-template-columns:minmax(0,1fr)}}
+.dec{padding:12px 14px;background:var(--blue-soft)}.dec p{margin:0}.dec .act .btn{background:var(--en);color:var(--surface);padding:11px 16px}.dec .btn.ghost{background:var(--surface)!important;color:var(--en)!important}
+.dec .ok{font-weight:700;color:var(--good)}
+.wq{margin-bottom:8px}.wq>summary{padding:9px 12px}.wq>summary b{font-size:16px}.wf{display:flex;gap:8px;align-items:center;margin:0 0 12px;font-size:15px;cursor:pointer}.wf input{width:18px;height:18px;flex:none}
+.fc>summary .note b{font:inherit;font-weight:700}
+.tp3{grid-column:1/-1;display:flex;height:12px;margin:6px 0 4px;background:var(--grid);border-radius:6px;overflow:hidden}.tp3 i{display:block;height:100%}.tpw{color:var(--bad)}
+.tt th{text-transform:none;letter-spacing:0;font-size:14px;white-space:normal;border-bottom:1px solid var(--line);padding:7px 8px 7px 0;width:45%}.tt td{padding:7px 0}
+.tgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;grid-auto-flow:dense}
+@media (max-width:860px){.tgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}@media (max-width:560px){.tgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}}
+.tile{--c:var(--muted);font:inherit;color:inherit;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:3px;min-width:0;padding:10px 12px;border-radius:14px;border:2px solid var(--c);background:color-mix(in srgb,var(--c) 9%,var(--surface))}
+.tile>b{font:700 18px/1.2 var(--display);overflow-wrap:anywhere}.tile .lv{font:700 14px/1.2 var(--display);color:var(--c);margin-bottom:auto}.tile .tn{font-size:13px;color:var(--muted)}.tile .tp3{width:100%;margin:3px 0 1px}
+.tile[aria-expanded=true]{box-shadow:0 0 0 2px var(--c)}
+.bad{--c:var(--bad)}.mid{--c:var(--mid)}.good2{--c:var(--good)}.new{--c:var(--muted)}.tile.off{border-color:var(--line);background:var(--surface)}
+.tdet{grid-column:1/-1;border:2px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--paper)}.tdet h3{margin:0 0 4px;font:700 17px/1.3 var(--display)}.tdet ul{margin:4px 0;padding-left:20px}.tdet table+h3{margin-top:14px}
+.lgd{display:flex;flex-wrap:wrap;gap:4px 14px;margin:0 0 10px;font-size:13px;color:var(--muted)}.lgd span::before{content:"";display:inline-block;width:11px;height:11px;border-radius:3px;background:var(--c,var(--line));margin-right:6px;vertical-align:-1px}
+.how{margin-top:10px}.how summary{cursor:pointer}
+.fsec{margin:18px 0 8px;font:700 17px/1.2 var(--display)}
+.fl h3,.fc h3{margin:12px 0 2px;font:700 15px/1.3 var(--display);color:var(--en)}
+.psg{margin:8px 0}.psg>b{display:block}.psg .sum{white-space:pre-line;font-size:14px;color:var(--muted)}.psg.orig .osc{max-height:46vh}
+.fc .in .target{text-decoration:underline;text-underline-offset:3px}
 .tb{display:grid;grid-template-columns:130px minmax(0,1fr) 70px;gap:4px 10px;align-items:center;padding:6px 0}
 .tb .tl{font-weight:600}.tb .tv{text-align:right;font-variant-numeric:tabular-nums}.tb .td{grid-column:2/-1;margin:0}
 .tbar{height:12px;background:var(--grid);border-radius:6px;overflow:hidden}.tbar i{display:block;height:100%;background:var(--en);border-radius:6px}
@@ -68,28 +94,30 @@ tr.les td div{font-size:12px}
 </style>
 <script src="login.js"></script>
 <script src="topics.js"></script>
+<script src="originals.js"></script>
 </head>
 <body>
 <div class="wrap">
   <header>
     <h1>Practice Dashboard</h1>
-    <p class="sub">Daily activity on the English practice site · <a href="index.html"><b>Go to practice page →</b></a> · <a href="https://zhrvps.github.io/HMTP6A/dashboard.html">华文练习看板 →</a></p>
+    <p class="sub">Daily activity on the English practice site · <a href="index.html"><b>Go to practice page →</b></a> · <a href="https://zhrvps.github.io/science/dashboard.html">Science dashboard →</a> · <a href="https://zhrvps.github.io/HMTP6A/dashboard.html">华文练习看板 →</a></p>
   </header>
   <div class="filters">
     <label for="who">Learner</label><select id="who"></select>
-    <label for="range">Period</label>
-    <select id="range"><option value="7">Last 7 days</option><option value="14" selected>Last 14 days</option><option value="30">Last 30 days</option><option value="90">Last 90 days</option></select>
     <button class="btn" id="reload">Refresh</button>
   </div>
   <p class="note" id="note">Loading…</p>
+  <section class="panel" id="tpPanel"><h2>How well he knows each topic</h2><p class="note" id="tpSub" style="margin-top:-4px"></p>
+    <p class="lgd"><span class="bad">Needs practice</span><span class="mid">Nearly there</span><span class="good2">Good</span><span class="new">Just started (too early to tell)</span><span class="off">Not started</span></p>
+    <div class="tgrid" id="topics"></div>
+    <details class="how"><summary class="note">What do the colours mean?</summary><p class="note"><b>OK</b> = his last answer was right without hints, and the question is not on his tricky list. The colour looks only at the questions he has done: <b>Good</b> 85% or more are OK, <b>Nearly there</b> 60% or more, <b>Needs practice</b> below that. <b>Just started</b> = fewer than half are done, so it is too early to tell. The questions are from his own papers (he got them wrong, was not sure, left them empty or corrected the word), and there are new questions of the same kind. The vocabulary books are not shown here.</p></details></section>
+  <section class="panel" id="flagPanel" hidden><h2 id="flagHead">Flagged questions</h2><p class="note" style="margin-top:-4px">Questions whose answer looked wrong during practice. Tap a question to open it, then choose who is right in the blue box. Not sure? Ask Claude to “review the flagged questions”.</p><div id="flags"></div></section>
+  <section class="panel" id="wPanel"><h2>Answers he wrote</h2><p class="note" style="margin-top:-4px">Reading and Synthesis questions. One line for each day. Tap a day to see its questions, then tap a question to see what he wrote. An AI marks each answer. If the AI is not available, he ticks the points himself.</p><div id="written"></div></section>
+  <section class="filters" style="justify-content:space-between;margin-top:10px"><h2 style="margin:0">Practice time</h2><span><label for="range">Period</label> <select id="range"><option value="7">Last 7 days</option><option value="14" selected>Last 14 days</option><option value="30">Last 30 days</option><option value="90">Last 90 days</option></select></span></section>
   <section class="kpis" id="kpis"></section>
-  <section class="panel" id="flagPanel" hidden><h2 id="flagHead">Flagged questions</h2><p class="note" style="margin-top:-4px">Questions whose answer looked wrong during practice. Decide on each one here, or ask Claude to “review the flagged questions”.</p><div id="flags"></div></section>
-  <section class="panel" id="wPanel" hidden><h2>Answers he wrote</h2><p class="note" style="margin-top:-4px">Reading and Synthesis questions that he answered in his own words. Open a day to see the answers. ✓ = the point is in his answer, ~ = partly, ✗ = missing.</p><div id="written"></div></section>
-  <section class="panel" id="tPanel" hidden><h2>By topic</h2><p class="note" style="margin-top:-4px">All time, weakest first inside each group. “Right” counts every answer he has given, so it shows where he makes the most mistakes.</p><div class="tbl" id="topics"></div></section>
   <section class="panel"><h2>Minutes practised per day</h2><div class="legend" id="legend"></div><div class="chart" id="chart"></div></section>
   <section class="panel"><h2>Time by tab</h2><div id="tabs"></div></section>
-  <section class="panel"><h2>Daily activity</h2><p class="note" style="margin-top:-4px">Time = active practice: page on screen and touched recently. From 5 Nov each day also lists its practice sessions (start–end) and on-screen time.</p><div class="tbl" id="log"></div></section>
-  <section class="panel"><h2>Chapter progress</h2><div id="chapters"></div></section>
+  <section class="panel"><h2>Daily activity</h2><p class="note" style="margin-top:-4px">Time = active practice: page on screen and touched recently. Each day also lists its practice sessions (start–end) and on-screen time.</p><div class="tbl" id="log"></div></section>
 </div>
 <script>
 const SUPA={url:"https://yezqrwjtwwhnuawmjeod.supabase.co",key:"sb_publishable_HTl05cHUNd1LJ_-ai8GaAw_oXjk-NCT"};
@@ -104,7 +132,7 @@ const fmt=s=>{s=Math.round(s||0);if(s<60)return s?s+" sec":"0 min";const m=Math.
 const pct=(c,q)=>q?Math.round(c/q*100)+"%":"–";
 const ymd=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 const nice=k=>{const [y,m,d]=k.split("-").map(Number);return new Date(y,m-1,d).toLocaleDateString("en-SG",{weekday:"short",day:"numeric",month:"short"})};
-let ROWS=[];let DOPEN={};try{DOPEN=JSON.parse(localStorage.getItem("dash-open")||"{}")}catch(e){}
+let ROWS=[];
 try{const s=JSON.parse(localStorage.getItem("dash-filters")||"{}");if(s.range)$("#range").value=s.range}catch(e){}
 
 async function load(){
@@ -122,7 +150,7 @@ async function load(){
     ROWS.forEach(x=>{x.raw=x.learner});const canon={};for(const k in spell)canon[k]=Object.entries(spell[k]).sort((a,b)=>b[1]-a[1])[0][0];
     ROWS.forEach(x=>{x.learner=canon[x.learner.trim().toLowerCase()]});
     FLAGS=ROWS.filter(x=>x.chapter===FLAG_CH);WRITTEN=ROWS.filter(x=>x.chapter===WCH&&x.data&&Array.isArray(x.data.h));ROWS=ROWS.filter(x=>x.chapter<90000);
-    const learners=[...new Set(ROWS.concat(FLAGS).map(x=>x.learner))].sort();
+    const learners=[...new Set(ROWS.concat(FLAGS,WRITTEN).map(x=>x.learner))].sort();
     const sel=$("#who"),prev=sel.value||(()=>{try{return JSON.parse(localStorage.getItem("dash-filters")||"{}").who}catch(e){return ""}})()||"";
     sel.innerHTML=learners.map(n=>`<option>${esc(n)}</option>`).join("")||`<option value="">No learners yet</option>`;
     /* first visit: show the learner with the most records, not the parent's own test practice */
@@ -130,7 +158,7 @@ async function load(){
     if(learners.includes(prev))sel.value=prev;else if(most)sel.value=most;
     const latest=ROWS.reduce((a,x)=>x.updated_at>a?x.updated_at:a,"");
     $("#note").textContent=latest?`Last activity saved ${new Date(latest).toLocaleString("en-SG",{dateStyle:"medium",timeStyle:"short"})}.`:"No practice saved yet.";
-    render();
+    Object.keys(FSAID).forEach(k=>delete FSAID[k]);FEDIT.clear();render();renderFlags(true);loadFlagPage();
   }catch(e){$("#note").className="note err";$("#note").textContent="Couldn’t load data ("+e.message+"). Check the internet connection and press Refresh."}
 }
 const TABS=[["quiz","Quiz"],["reverse","Find the word"],["learn","Flashcards"],["list","Word list"],["progress","Progress page"]];
@@ -144,55 +172,117 @@ const sessRow=k=>{const all=[];Object.values(byDayRef[k]||{}).forEach(c=>(c.sess
   return `<tr class="sess"><td colspan="6">${out.map(o=>`<span class="sp"><b>${hm(o.a)}–${hm(o.b)}</b> · ${fmt(o.act)} active of ${fmt(o.vis)} on screen</span>`).join("")}</td></tr>`};
 let byDayRef={};
 /* flagged questions: rows of the reserved chapter 90001, written by flag.js on the practice pages */
-const FLAG_CH=90001;let FLAGS=[],FOPEN=false;
-/* written answers: rows of the reserved chapter 90002, one per question with the last 10 attempts (vocab-src/pp/write.js) */
-const WCH=90002;let WRITTEN=[],WDAYS=7,WMISS=false;const WOPEN=new Set();
-/* one item per question tried: the first answer and, if he used the hints, the improved one. State: first (full marks at once), fixed (after the hints), not */
-function writtenTries(who){
-  const L=[];WRITTEN.filter(x=>x.learner===who).forEach(x=>{const n=(x.data.kw||[]).length,full=a=>n>0&&new Set(a.ticks||[]).size>=n;let g=null;
-    [...x.data.h].sort((a,b)=>a.at-b.at).forEach(a=>{if(a.try===2&&g&&g.a.length===1)g.a.push(a);else{g={d:x.data,at:a.at,a:[a]};L.push(g)}
-      g.st=full(g.a[0])&&g.a[0].try!==2?"first":g.a.some(full)?"fixed":"not"})});
-  return L.sort((a,b)=>b.at-a.at)}
-const WST={first:"Full marks on the first try",fixed:"Full marks after the hints",not:"Not complete"};
-function writtenItem(g){const d=g.d,kw=d.kw||[];
-  const one=a=>{const T=new Set(a.ticks||[]),ai=a.ai;return `${g.a.length>1||a.try===2?`<p class="note">${a.try===2?"After the hints":"First try"}</p>`:""}<p class="say" style="white-space:pre-wrap">${esc(a.t)}</p>
-    <p class="note">${ai?"AI marked":"He ticked"} ${T.size} of ${kw.length}: ${kw.map((k,i)=>T.has(i)?`<b class="good">✓ ${esc(k)}</b>`:`<span>${ai&&ai.r[i]==="partly"?"~":"✗"} ${esc(k)}</span>`).join(" · ")}</p>${ai&&ai.m?`<p class="note">Mistake: ${esc(ai.m)}</p>`:""}${ai&&(ai.l||[]).length?`<p class="note">Spelling and grammar: ${ai.l.map(esc).join(" · ")}</p>`:""}`};
-  return `<div class="fl"><p class="note">${new Date(g.at).toLocaleTimeString("en-SG",{hour:"numeric",minute:"2-digit"})} · ${esc(chName(d.ch))}${d.src?` · ${esc(d.src)} Q${esc(d.n)}`:""} · <b class="${g.st==="first"?"good":g.st==="not"?"badc":""}">${WST[g.st]}</b></p><p class="fq">${esc(d.q)}</p>${g.a.map(one).join("")}</div>`}
-/* one line per day; the answers of a day are drawn only when that day is opened */
-function renderWritten(){
-  const L=writtenTries($("#who").value),D=new Map();L.forEach(g=>{const t=new Date(g.at),k=t.toDateString();if(!D.has(k))D.set(k,[]);D.get(k).push(g)});
-  $("#wPanel").hidden=!L.length;const days=[...D.entries()],n=(x,s)=>x.filter(g=>g.st===s).length,today=new Date().toDateString();
-  $("#written").innerHTML=days.slice(0,WDAYS).map(([k,x])=>`<details class="dg wd" data-k="${k}"${WOPEN.has(k)?" open":""}><summary><b>${k===today?"Today":new Date(x[0].at).toLocaleDateString("en-SG",{weekday:"short",day:"numeric",month:"short"})}</b> · ${x.length} ${x.length===1?"question":"questions"} <span class="note">· <span class="good">${n(x,"first")} full marks on the first try</span> · ${n(x,"fixed")} after the hints · <span class="${n(x,"not")?"badc":""}">${n(x,"not")} not complete</span></span></summary><div class="wb"></div></details>`).join("")+(days.length>WDAYS?`<button class="btn" id="wmore">Show earlier days (${days.length-WDAYS})</button>`:"");
-  const fill=d=>{const x=D.get(d.dataset.k),miss=x.filter(g=>g.st!=="first"),y=WMISS?miss:x;
-    d.querySelector(".wb").innerHTML=(miss.length&&miss.length<x.length?`<p class="note"><label><input type="checkbox" class="wmiss"${WMISS?" checked":""}> Hide the ${x.length-miss.length} with full marks on the first try</label></p>`:"")+(y.length?y.map(writtenItem).join(""):`<p class="note">All full marks on the first try.</p>`);
-    const c=d.querySelector(".wmiss");if(c)c.onchange=()=>{WMISS=c.checked;document.querySelectorAll("details.wd[open]").forEach(fill)}};
-  document.querySelectorAll("details.wd").forEach(d=>{if(d.open)fill(d);d.addEventListener("toggle",()=>{if(d.open){WOPEN.add(d.dataset.k);fill(d)}else WOPEN.delete(d.dataset.k)})});
-  const b=$("#wmore");if(b)b.onclick=()=>{WDAYS=1e9;renderWritten()}}
-const FSTAT={keep:"Answer is right",fix:"Needs fixing",done:"Fixed"};
-function renderFlags(){
-  const who=$("#who").value,mine=FLAGS.filter(x=>x.learner===who&&x.data&&x.data.status!=="removed").sort((a,b)=>(b.data.at||0)-(a.data.at||0));
-  const open=mine.filter(x=>x.data.status==="open"),rest=mine.filter(x=>x.data.status!=="open");
-  $("#flagPanel").hidden=!mine.length;$("#flagHead").textContent=`Flagged questions: ${open.length} to review`;
-  const item=x=>{const d=x.data,i=FLAGS.indexOf(x),o=d.status==="open";
-    return `<div class="fl" data-i="${i}"><p class="note">${esc(chName(d.ch))}${d.tag?" · "+esc(d.tag):""} · ${new Date(d.at).toLocaleDateString("en-SG",{day:"numeric",month:"short"})}</p>
-    ${d.psg?`<details><summary class="note">Show the passage</summary><p class="fp">${esc(d.psg)}</p></details>`:""}<p class="fq">${esc(d.q)}</p>
-    <ul>${[...new Set(d.opts||[])].map(v=>`<li>${esc(v)}${v===d.ans?' <b class="good">← answer on the site</b>':""}${v===d.picked&&v!==d.ans?' <b class="badc">← picked</b>':""}</li>`).join("")}</ul>
-    <p class="say"><b>${esc(d.reason)}</b>${d.note?`: “${esc(d.note)}”`:""}</p>
-    ${o?`<div class="act"><input maxlength="300" placeholder="Reply (optional). It shows when the question comes up again."><button class="btn" data-st="keep">Answer is right</button><button class="btn" data-st="fix">Needs fixing</button></div>`
-      :`<p><b>${FSTAT[d.status]||esc(d.status)}</b>${d.reply?`: “${esc(d.reply)}”`:""} ${d.status==="fix"?'<button class="btn" data-st="done" style="padding:5px 10px;font-size:13px">Mark as fixed</button> ':""}<button class="btn" data-st="open" style="padding:5px 10px;font-size:13px">Review again</button></p>`}<p class="note err" hidden></p></div>`};
-  $("#flags").innerHTML=(open.map(item).join("")||`<p class="note">Nothing to review now.</p>`)+(rest.length?`<details id="flDone"${FOPEN?" open":""}><summary class="note">Already reviewed: ${rest.length}${rest.some(x=>x.data.status==="fix")?` (${rest.filter(x=>x.data.status==="fix").length} waiting to be fixed)`:""}</summary>${rest.map(item).join("")}</details>`:"");
-  const dd=$("#flDone");if(dd)dd.addEventListener("toggle",()=>{FOPEN=dd.open});
-}
+const FLAG_CH=90001;let FLAGS=[];
+const FSTAT={open:"To review",keep:"Website is right",fix:"Child is right, to fix",done:"Child is right, fixed"};
+/* the full question is read from topic.html, so it is always the version he sees. Other pages (Wordly Wise, chapters, Phrasal Verbs): what flag.js saved with the flag */
+let FPAGE=null;const isPP=d=>d.ch>=30001&&d.ch<=TOPICS.chapter;
+async function loadFlagPage(){
+  if(FPAGE&&!FPAGE.err||!FLAGS.some(x=>x.data&&x.data.status!=="removed"&&isPP(x.data)))return;
+  try{const r=await fetch("topic.html",{cache:"no-cache"});if(!r.ok)throw 0;const q={};JSON.parse((await r.text()).match(/\nconst ENTRIES = (.*);\n/)[1]).forEach(e=>q[e.w+"|"+e.a]=e);FPAGE={q}}catch(e){FPAGE={err:1}}
+  document.querySelectorAll("#flags .fc").forEach(c=>{const x=FLAGS[+c.dataset.i],t=c.querySelector(".dec input"),v=t&&t.value;if(c.open)fillCard(c);
+    c.querySelector(".dec").innerHTML=decHTML(x)+'<p class="note err" hidden></p>';if(v&&c.querySelector(".dec input"))c.querySelector(".dec input").value=v})}
+const qText=s=>esc(s).replace(/\{([^}]+)\}/g,(_,w)=>`<span class="target">${w}</span>`).replace(/_{3,}/g,"______");
+const PST={wrong:"wrong",blank:"left empty",unsure:"right, but he was not sure",fixed:"he corrected the word himself"};
+function flagFull(d,learner){
+  const e=FPAGE&&FPAGE.q&&FPAGE.q[d.k],wr=WRITTEN.filter(x=>x.learner===learner&&x.data.k===d.k).flatMap(x=>x.data.h.map(a=>({...a,kw:x.data.kw||[]})));
+  const two=(mine,site)=>`<div class="two"><div><h3>His answer on the site</h3>${mine}</div><div><h3>Website’s answer</h3>${site}</div></div>`,typed=wr.length||e&&e.kw||(d.mark||[]).length;
+  const opts=(o,a)=>typed?"":`<ul>${[...new Set(o||[])].map(v=>`<li>${esc(v)}</li>`).join("")}</ul>`;
+  const picked=d.picked?`<p class="${d.picked===d.ans?"good":"badc"}"><b>${esc(d.picked)}</b></p>`:`<p class="note">Nothing saved.</p>`;
+  const mine=wr.length?wr.map(wAns).join(""):picked+((d.mark||[]).length?`<p class="note">${d.mark.map(esc).join("<br>")}</p>`:"");
+  const saved=`${d.psg?`<div class="psg"><b>From the passage</b><span class="sum">${esc(d.psg)}</span></div>`:""}<p class="fq">${esc(d.q)}</p>${opts(d.opts)}${two(mine,`<p class="good"><b>${esc(d.ans)}</b></p>`)}${d.why?`<h3>Website’s explanation</h3><p style="white-space:pre-line">${esc(d.why)}</p>`:""}`;
+  if(!isPP(d))return saved;
+  if(!FPAGE)return `<p class="note">Loading the full question…</p>`;
+  if(FPAGE.err)return saved+`<p class="note err">The full question did not load. Press Refresh.</p>`;
+  if(!e)return saved+`<p class="note">This question is no longer on the site (removed or changed).</p>`;
+  return (e.psg?`<div class="psg"${e.img?` data-img="${esc(e.img.join())}"`:""}><b>${e.kind==="vt"?"The poster or article":"From the passage"}</b><span class="sum">${esc(e.psg)}</span></div>`:"")+`<p class="fq">${qText(e.s)}</p>`+opts(e.o)
+    +two(mine,`<p class="good"><b>${esc(e.a)}</b></p>${e.kw?`<p class="note">Must have: ${e.kw.map(esc).join(" · ")}</p>`:""}`)
+    +`<h3>Website’s explanation</h3><p>${esc(e.wm)}</p>${d.picked&&e.why&&e.why[d.picked]?`<p><b>${esc(d.picked)}:</b> ${esc(e.why[d.picked])}</p>`:""}`
+    +(e.src?`<h3>In his paper</h3><p>${e.his?`He answered: “${esc(e.his)}”`:e.st==="blank"?"He left it empty.":"His answer is not recorded."}${e.st==="blank"&&!e.his?"":PST[e.st]?` (${PST[e.st]})`:""}</p>`:"")}
+const fillCard=c=>{const x=FLAGS[+c.dataset.i];c.querySelector(".full").innerHTML=flagFull(x.data,x.learner)};   // only when a card is open, so pictures load only when needed
+/* One card per question. A card never moves after a decision: the two groups are made when the data is loaded (Refresh). */
+const FOPENS=new Set(),FEDIT=new Set(),FSAID={};let FGROUP={},FFIRST=true;
+const fid=x=>x.learner+"|"+x.key,gone=d=>!!(isPP(d)&&FPAGE&&FPAGE.q&&!FPAGE.q[d.k]);
+const fTitle=d=>{const w=String(d.k||"").split("|")[0];return esc(isPP(d)?(/ Q\w+$/.test(w)?w.replace(/ (Q\w+)$/," · $1"):`New question · ${w}`):`${chName(d.ch)} · ${w}`)};
+const flagsOf=()=>FLAGS.filter(x=>x.learner===$("#who").value&&x.data&&x.data.status!=="removed").sort((a,b)=>(b.data.at||0)-(a.data.at||0));
+function flagHead(){const n=flagsOf().filter(x=>x.data.status==="open").length;$("#flagHead").textContent=n?`Flagged questions: ${n} to review`:"Flagged questions: all reviewed"}
+function decHTML(x){
+  const d=x.data,id=fid(x),said=FSAID[id]?`<p class="ok" role="status">${FSAID[id]}</p>`:"";
+  if(d.status==="open"||FEDIT.has(id))return `<p><b>Who is right?</b>${gone(d)?" This question is already off the site.":""}</p><div class="act"><input maxlength="300" aria-label="Reply to him" placeholder="Reply to him (optional)" value="${esc(d.reply||"")}"></div>
+    <div class="act"><button class="btn" data-st="keep">Website is right</button><button class="btn" data-st="${gone(d)?"done":"fix"}">Child is right</button>${FEDIT.has(id)?'<button class="btn ghost" data-do="cancel">Cancel</button>':""}</div>`;
+  return said+`<p><b>${{keep:"You decided: the website is right.",fix:"You decided: the child is right. The site still needs fixing.",done:"The child was right, and the site is fixed."}[d.status]||esc(d.status)}</b>${d.reply?` Your reply: “${esc(d.reply)}”`:""}</p>
+    <div class="act">${d.status==="fix"?'<button class="btn" data-st="done">Mark as fixed</button>':""}<button class="btn ghost" data-do="edit">Change my decision</button></div>`}
+const badge=d=>`<span class="bdg ${esc(d.status)}">${FSTAT[d.status]||esc(d.status)}</span>`;
+function flagCard(x){const d=x.data,id=fid(x);
+  return `<details class="fc" data-i="${FLAGS.indexOf(x)}"${FOPENS.has(id)?" open":""}><summary><b>${fTitle(d)}</b>${badge(d)}<span class="note">Flagged ${new Date(d.at).toLocaleDateString("en-SG",{day:"numeric",month:"short"})}: ${esc(d.reason)}</span></summary>
+    <div class="in"><div class="full">${FOPENS.has(id)?flagFull(d,x.learner):""}</div>
+    <h3>Why he flagged it</h3><p class="say"><b>${esc(d.reason)}</b>${d.note?`: “${esc(d.note)}”`:""}</p></div><div class="dec">${decHTML(x)}<p class="note err" hidden></p></div></details>`}
+function renderFlags(regroup){
+  const mine=flagsOf();$("#flagPanel").hidden=!mine.length;flagHead();
+  if(regroup)FGROUP={};mine.forEach(x=>{const id=fid(x);if(!FGROUP[id])FGROUP[id]=x.data.status==="open"?"open":"rest"});
+  const open=mine.filter(x=>FGROUP[fid(x)]==="open"),rest=mine.filter(x=>FGROUP[fid(x)]==="rest");
+  if(FFIRST&&open.length){FFIRST=false;FOPENS.add(fid(open[0]))}
+  $("#flags").innerHTML=`<p class="fsec">To review</p>${open.map(flagCard).join("")||`<p class="note">Nothing to review now.</p>`}${rest.length?`<p class="fsec">Already reviewed</p>${rest.map(flagCard).join("")}`:""}`}
+$("#flags").addEventListener("toggle",ev=>{const c=ev.target;if(!c.matches||!c.matches(".fc")||!c.isConnected)return;const id=fid(FLAGS[+c.dataset.i]);if(c.open){FOPENS.add(id);if(!c.querySelector(".full").innerHTML)fillCard(c)}else FOPENS.delete(id)},true);
 $("#flags").addEventListener("click",async ev=>{
-  const b=ev.target.closest("button[data-st]");if(!b)return;const el=b.closest(".fl"),x=FLAGS[+el.dataset.i],inp=el.querySelector("input");
+  const b=ev.target.closest("button[data-st],button[data-do]");if(!b)return;const el=b.closest(".fc"),x=FLAGS[+el.dataset.i],id=fid(x),inp=el.querySelector(".dec input");
+  const redraw=()=>{el.querySelector(".bdg").outerHTML=badge(x.data);el.querySelector(".dec").innerHTML=decHTML(x)+'<p class="note err" hidden></p>';flagHead();el.querySelector(".dec").scrollIntoView({block:"nearest"})};   // only this card changes
+  if(b.dataset.do){delete FSAID[id];b.dataset.do==="edit"?FEDIT.add(id):FEDIT.delete(id);redraw();return}
   const data={...x.data,status:b.dataset.st,reply:inp?inp.value.trim():x.data.reply||"",reviewed:Date.now()};
   el.querySelectorAll("button").forEach(z=>z.disabled=true);
   try{const r=await FAMILY.fetch(`${SUPA.url}/rest/v1/vocab_progress?on_conflict=learner,chapter,kind,key`,{method:"POST",headers:{"Content-Type":"application/json",Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify({learner:x.raw,chapter:FLAG_CH,kind:"learner",key:x.key,data,updated_at:new Date().toISOString()})});
-    if(!r.ok)throw new Error("error "+r.status);x.data=data;renderFlags()}
+    if(!r.ok)throw new Error("error "+r.status);x.data=data;FEDIT.delete(id);FSAID[id]=`✓ Saved for ${fTitle(data)}`;redraw()}
   catch(e){el.querySelectorAll("button").forEach(z=>z.disabled=false);const m=el.querySelector(".err");m.hidden=false;m.textContent="Couldn’t save ("+e.message+"). Try again."}
 });
+/* written answers: rows of the reserved chapter 90002, one per question with the last 10 attempts (vocab-src/pp/write.js) */
+const WCH=90002;let WRITTEN=[],WDAYS=7;const WOPEN=new Set(),WONLY=new Set();   // WOPEN: opened days and questions; WONLY: days that show only questions to look at
+const WST={first:["done","Full marks first time"],later:["fix","Full marks after hints"],no:["open","Not complete"]};
+const wFull=a=>(a.kw||[]).length>0&&new Set(a.ticks||[]).size>=a.kw.length;
+/* one entry per question and day, with all the answers of that day */
+function writtenDays(){
+  const who=$("#who").value,D={};
+  WRITTEN.filter(x=>x.learner===who).forEach(x=>x.data.h.forEach(a=>{const day=ymd(new Date(a.at)),k=x.chapter+"|"+x.data.k,q=(D[day]||(D[day]={}))[k]||(D[day][k]={d:x.data,ch:x.chapter,L:[]});q.L.push({...a,kw:x.data.kw||[]})}));
+  return Object.keys(D).sort().reverse().map(day=>({day,Q:Object.entries(D[day]).map(([k,q])=>{q.L.sort((a,b)=>a.at-b.at);
+    return {...q,id:day+"|"+k,st:wFull(q.L[0])&&q.L[0].try!==2?"first":q.L.some(wFull)?"later":"no"}}).sort((a,b)=>b.L[b.L.length-1].at-a.L[a.L.length-1].at)}))}
+const wAns=a=>{const kw=a.kw,T=new Set(a.ticks||[]),ai=a.ai;return `<p class="note">${new Date(a.at).toLocaleTimeString("en-SG",{hour:"numeric",minute:"2-digit"})} · ${a.try===2?"after hints":"first try"}</p>
+  <p class="say" style="white-space:pre-wrap">${esc(a.t)}</p><p class="note">${ai?"AI marked":"He ticked"} ${T.size} of ${kw.length}: ${kw.map((k,i)=>T.has(i)?`<b class="good">✓ ${esc(k)}</b>`:`<span>${ai&&ai.r[i]==="partly"?"~":"✗"} ${esc(k)}</span>`).join(" · ")}</p>${ai&&ai.m?`<p class="note">Mistake: ${esc(ai.m)}</p>`:""}${ai&&(ai.l||[]).length?`<p class="note">Spelling and grammar: ${ai.l.map(esc).join(" · ")}</p>`:""}`};
+function renderWritten(){
+  const A=writtenDays(),show=A.slice(0,WDAYS);
+  $("#written").innerHTML=show.length?show.map(({day,Q})=>{const n=s=>Q.filter(q=>q.st===s).length,only=WONLY.has(day),L=only?Q.filter(q=>q.st!=="first"):Q;
+    return `<details class="fc wd" data-w="${day}"${WOPEN.has(day)?" open":""}><summary><b>${nice(day)}</b><span>${Q.length} question${Q.length===1?"":"s"}</span><span class="note">${[["first","good","full marks first time"],["later","","full marks after hints"],["no","badc","not complete"]].filter(([k])=>n(k)).map(([k,c,l])=>`<b class="${c}">${n(k)} ${l}</b>`).join(" · ")}</span></summary>
+    <div class="in">${n("first")&&n("first")<Q.length?`<label class="wf"><input type="checkbox" data-only="${day}"${only?" checked":""}> Hide questions with full marks first time</label>`:""}
+    ${L.map(q=>`<details class="fc wq" data-w="${esc(q.id)}"${WOPEN.has(q.id)?" open":""}><summary><b>${esc(q.d.src?`${q.d.src} · Q${q.d.n}`:`New question · ${String(q.d.k).split("|")[0]}`)}</b><span class="bdg ${WST[q.st][0]}">${WST[q.st][1]}</span></summary><div class="in"><p class="fq">${esc(q.d.q)}</p>${q.L.map(wAns).join("")}</div></details>`).join("")}</div></details>`}).join("")
+    +(A.length>show.length?`<button class="btn" id="wmore">Show earlier days</button>`:""):`<p class="note">Nothing written yet.</p>`}
+$("#written").addEventListener("toggle",ev=>{const c=ev.target;if(!c.dataset||!c.dataset.w||!c.isConnected)return;c.open?WOPEN.add(c.dataset.w):WOPEN.delete(c.dataset.w)},true);
+$("#written").addEventListener("change",ev=>{const d=ev.target.dataset.only;if(!d)return;ev.target.checked?WONLY.add(d):WONLY.delete(d);renderWritten();const c=document.querySelector(`#written [data-only="${d}"]`);if(c)c.focus({preventScroll:true})});
+$("#written").addEventListener("click",ev=>{if(ev.target.id==="wmore"){WDAYS+=14;renderWritten()}});
+/* how well a topic is known, from the saved progress: n = times answered, o = times right, s = right in a row, r = next memory check (1: after 3 days, 2: after 7 more) */
+const TYPED=new Set(TOPICS.typed),RV_FROM=Date.UTC(2026,11,17,16),DAY=864e5;   // RV_FROM: same as REVIEW_FROM in template2.html
+function topicStat(n,I){
+  const seen=I.length,ok=I.filter(i=>i.last&&!i.tr).length,p=seen?ok/seen:0;
+  /* mistakes that he has learned since the memory checks began. No date yet: the practice page gives one the next time it opens */
+  const fixed=I.filter(i=>i.n>i.o&&!i.tr&&i.last&&(i.r||i.t>=RV_FROM)),wait=fixed.filter(i=>i.r===1||!i.r&&!i.rv).map(i=>({...i,d:i.d||i.t+3*DAY}));
+  const lv=!seen?["off","Not started",4]:seen<n/2?["new","Just started",3]:p>=.85?["good2","Good",2]:p>=.6?["mid","Nearly there",1]:["bad","Needs practice",0];
+  return {I,seen,ok,lv,look:I.filter(i=>i.tr||!i.last).sort((a,b)=>(a.o/a.n)-(b.o/b.n)),fixed,wait,passed:fixed.length-wait.length,next:Math.min(...wait.map(i=>i.d)),t:Math.max(0,...I.map(i=>i.t))}}
+const TOPEN={},TGRID={};   // the open topic of each grid; the tiles of each grid
+const qn=(I,v)=>{const n=I.filter(i=>i.ex===v).length;return `${n} question${n===1?"":"s"}`};
+function topicDetail(x){const s=x.s,I=s.I,of=(L,f)=>`${L.filter(f).length} of ${L.length}`,A=I.filter(i=>i.bk==="A"),B=I.filter(i=>i.bk==="B"),day=t=>new Date(t).toLocaleDateString("en-SG",{day:"numeric",month:"short"});
+  if(!s.seen)return `<div class="tdet" id="tdet"><h3>${esc(x.t)}</h3><p class="note">Not started yet: ${x.n} questions.</p></div>`;
+  const rows=[I.some(i=>i.ex>=0)?["Right in his own papers",of(I.filter(i=>i.ex>=0),i=>i.ex===1)]:0,I.some(i=>i.ex===-1)?["Left empty in his own papers",qn(I,-1)]:0,I.some(i=>i.ex===-2)?["New questions, not from his papers",`${qn(I,-2)}, last answer right: ${I.filter(i=>i.ex===-2&&i.last).length}`]:0,["Never wrong on the site",of(I,i=>i.n===i.o)],["Last answer right",of(I,i=>i.last)],
+    A.length&&B.length?["Last answer right, by type",`multiple choice ${of(A,i=>i.last)} · written ${of(B,i=>i.last)}`]:0,
+    s.fixed.length?["Memory check after 3 days",`${s.passed} passed · ${s.wait.length} waiting${s.wait.length?` (${s.next<=Date.now()?"ready now":"from "+day(s.next)})`:""}`]:0,
+    ["Last practised",day(s.t)]].filter(Boolean);
+  return `<div class="tdet"><h3>${esc(x.t)}: ${s.seen} of ${x.n} done</h3><table class="tt"><tbody>${rows.map(([a,b])=>`<tr><th scope="row">${a}</th><td>${b}</td></tr>`).join("")}</tbody></table>
+    ${s.look.length?`<h3>To practise again (${s.look.length})</h3><ul>${s.look.map(i=>`<li>${esc(i.k.split("|")[0])}${i.k.length<60?` · <b>${esc(i.k.split("|")[1])}</b>`:""} <span class="note">right ${i.o} of ${i.n} time${i.n===1?"":"s"}</span></li>`).join("")}</ul>`:""}</div>`}
+/* weakest first: needs practice, nearly there, good, then the ones that are too early to tell */
+function drawGrid(id){const L=TGRID[id];
+  $("#"+id).innerHTML=L.map((x,i)=>{const s=x.s,w=v=>(v/x.n*100).toFixed(1)+"%",on=TOPEN[id]===x.t;
+    return `<button type="button" class="tile ${s.lv[0]}" data-i="${i}" aria-expanded="${on}"><b>${esc(x.t)}</b><span class="lv">${s.lv[1]}</span>
+      <span class="tn">${s.seen?`${s.ok} of ${s.seen} OK${s.seen-s.ok?` · <b class="tpw">${s.seen-s.ok} to redo</b>`:""}`:`${x.n} questions`}</span>
+      <span class="tp3" role="img" aria-label="${s.ok} OK, ${s.seen-s.ok} to practise again, ${x.n-s.seen} not done"><i style="width:${w(s.ok)};background:var(--good)"></i><i style="width:${w(s.seen-s.ok)};background:var(--bad)"></i></span>
+      ${s.seen?`<span class="tn">${s.seen} of ${x.n} done</span>`:""}</button>${on?topicDetail(x):""}`}).join("")}
+["topics"].forEach(id=>$("#"+id).addEventListener("click",ev=>{const b=ev.target.closest(".tile");if(!b)return;const i=+b.dataset.i,t=TGRID[id][i].t;TOPEN[id]=TOPEN[id]===t?null:t;drawGrid(id);const n=$(`#${id} .tile[data-i="${i}"]`);n.focus({preventScroll:true});const d=$(`#${id} .tdet`);if(d)d.scrollIntoView({block:"nearest"})}));
 function render(){
-  renderFlags();renderWritten();
+  renderWritten();
   const who=$("#who").value,days=+$("#range").value,subj="en";
   try{localStorage.setItem("dash-filters",JSON.stringify({who,range:days}))}catch(e){}
   const keep=x=>x.learner===who&&(subj==="all"||subjOf(x.chapter)===subj);
@@ -243,28 +333,15 @@ function render(){
     shown.map(k=>{const t=dayTot(k);return `<tr class="day"><td>${nice(k)}</td><td class="n">${fmt(t.seconds)}</td><td class="n">${t.q}</td><td class="n">${pct(t.c,t.q)}</td><td class="n">${t.cards}</td><td></td></tr>`+sessRow(k)+
       Object.entries(byDay[k]).sort((a,b)=>a[0]-b[0]).map(([ch,c])=>`<tr><td>${esc(chName(+ch))}${tabLine(c)}</td><td class="n">${fmt(c.seconds)}${c.vis&&c.vis>=c.seconds?`<div class="tabln">${fmt(c.vis)} on screen</div>`:""}</td><td class="n">${c.questions}</td><td class="n ${c.questions?(c.correct/c.questions>=.8?"good":c.correct/c.questions<.5?"badc":""):""}">${pct(c.correct,c.questions)}</td><td class="n">${c.cards}</td><td class="miss">${esc([...c.missed].join(", "))||"–"}</td></tr>`).join("")}).join("")
   }</tbody></table>`:`<p class="note">No practice in this period.</p>`;
-  // by topic: from the progress records of the sets
-  const TS=TOPICS.stats(learnerRows);$("#tPanel").hidden=!TS.some(r=>r.seen);
-  $("#topics").innerHTML=`<table><thead><tr><th>Topic</th><th class="n">Right</th><th class="n">Seen</th><th class="n">Learned</th><th class="n">Tricky now</th></tr></thead><tbody>${TOPICS.groups.map(([g,L])=>`<tr class="day"><td colspan="5">${esc(g)}</td></tr>`+
-    L.map(x=>({x,i:TOPICS.topics.indexOf(x)})).map(o=>({...o,r:TS[o.i],p:TS[o.i].n?TS[o.i].o/TS[o.i].n:2})).sort((a,b)=>a.p-b.p).map(({x,i,r,p})=>`<tr><td>${esc(x)}</td><td class="n ${r.n?(p>=.8?"good":p<.6?"badc":""):""}">${pct(r.o,r.n)}</td><td class="n">${r.seen} of ${TOPICS.total[i]}</td><td class="n">${r.learned}</td><td class="n">${r.tricky||"–"}</td></tr>`).join("")).join("")}</tbody></table>`;
-  // chapter progress (from word-progress records)
-  const allTime={};usage.forEach(x=>{const d=x.data||{};const a=allTime[x.chapter]||(allTime[x.chapter]={seconds:0,q:0});a.seconds+=d.seconds||0;a.q+=d.questions||0});
-  const chs=[...new Set([...learnerRows.map(x=>x.chapter),...Object.keys(allTime).map(Number)])].sort((a,b)=>a-b);
-  const topicSum=()=>{const s=TS.reduce((a,r)=>({seen:a.seen+r.seen,l:a.l+r.learned,t:a.t+r.tricky}),{seen:0,l:0,t:0});return s};
-  const pcRow=ch=>{if(ch===TOPICS.chapter){const s=topicSum(),a=allTime[ch]||{seconds:0,q:0},tot=NAMES[ch][1],p=Math.round(s.seen/tot*100);return `<div class="pc"><div><b>${esc(chName(ch))}</b><br><span class="note">${s.seen} of ${tot} seen · ${s.l} learned · ${s.t} tricky · ${fmt(a.seconds)} all time · ${a.q} questions</span></div><div class="note" style="text-align:right">${p}% seen</div><div class="bar"><i style="width:${p}%;background:var(--en)"></i></div></div>`}
-    const lr=learnerRows.filter(x=>x.chapter===ch).sort((a,b)=>a.updated_at<b.updated_at?1:-1)[0];const items=(lr&&lr.data&&lr.data.items)||[];const tricky=(lr&&lr.data&&lr.data.tricky)||[];
-    const total=NAMES[ch]?NAMES[ch][1]:0;const seen=items.length;const learned=items.filter(it=>(it.o||0)>0&&!tricky.includes(it.k)).length;const a=allTime[ch]||{seconds:0,q:0};
-    const p=total?Math.round(seen/total*100):0;
-    return `<div class="pc"><div><b>${esc(chName(ch))}</b><br><span class="note">${seen}${total?" of "+total:""} seen · ${learned} learned · ${tricky.length} tricky · ${fmt(a.seconds)} all time · ${a.q} questions</span></div><div class="note" style="text-align:right">${total?p+"% seen":""}</div><div class="bar"><i style="width:${p}%;background:var(--${subjOf(ch)})"></i></div></div>`};
-  const grpOf=ch=>ch===TOPICS.chapter?"Practise by Topic":ch>=30000?((NAMES[ch]||["S"])[0][0]==="M"?"My Mistakes":"Skills Practice"):ch>=20000?"Phrasal Verbs A–Z":ch>=1000?`Wordly Wise ${Math.floor(ch/1000)}`:"Vocabulary Book · Chapters 54–61";
-  const G=[];chs.forEach(ch=>{const g=grpOf(ch);let x=G.find(y=>y.g===g);if(!x)G.push(x={g,c:[]});x.c.push(ch)});
-  $("#chapters").innerHTML=chs.length?G.map(x=>{const at=x.c.reduce((s,ch)=>{const v=allTime[ch]||{seconds:0,q:0};return {s:s.s+v.seconds,q:s.q+v.q}},{s:0,q:0});
-    return `<details class="dg" data-g="${esc(x.g)}"${DOPEN[x.g]?" open":""}><summary><b>${esc(x.g)}</b> <span class="note">· ${x.c.length} started · ${fmt(at.s)} · ${at.q} questions</span></summary>${x.c.map(pcRow).join("")}</details>`}).join("")
-    :`<p class="note">No chapters started yet.</p>`;
-  document.querySelectorAll("details.dg[data-g]").forEach(d=>d.addEventListener("toggle",()=>{DOPEN[d.dataset.g]=d.open;try{localStorage.setItem("dash-open",JSON.stringify(DOPEN))}catch(e){}}));
+  // topics: from the progress records of the sets; questions that are no longer on the site are left out
+  const by=TOPICS.topics.map(()=>[]);learnerRows.forEach(({chapter,data})=>{if(!TOPICS.parts.includes(chapter)||!data)return;const T=new Set(data.tricky||[]);
+    (data.items||[]).forEach(i=>{const h=TOPICS.hash((i&&i.k)||""),x=TOPICS.of[h];if(x!=null)by[x].push({k:i.k,n:i.n||0,o:i.o||0,last:(i.s||0)>0,t:i.t||0,r:i.r||0,d:i.d||0,rv:data.rv,tr:T.has(i.k),bk:TYPED.has(h)?"B":"A",ex:TOPICS.paper[h]})})});
+  const L=TOPICS.topics.map((t,i)=>({t,n:TOPICS.total[i],s:topicStat(TOPICS.total[i],by[i])})).sort((a,b)=>a.s.lv[2]-b.s.lv[2]||(a.s.seen?a.s.ok/a.s.seen-b.s.ok/b.s.seen:0)||(a.t<b.t?-1:1));
+  TGRID.topics=L;drawGrid("topics");const sum=f=>L.reduce((a,x)=>a+f(x),0);
+  $("#tpSub").textContent=`Weakest first. Tap a topic for details. In all: ${sum(x=>x.s.seen)} of ${sum(x=>x.n)} questions done, ${sum(x=>x.s.ok)} OK.`;
 }
-["#who","#range"].forEach(s=>$(s).addEventListener("change",render));
-let rz;addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(()=>{if(ROWS.length)render()},200)});
+["#who","#range"].forEach(s=>$(s).addEventListener("change",render));$("#who").addEventListener("change",()=>renderFlags(true));
+let rz,RW=innerWidth;addEventListener("resize",()=>{if(innerWidth===RW)return;RW=innerWidth;clearTimeout(rz);rz=setTimeout(()=>{if(ROWS.length)render()},200)});
 $("#reload").onclick=load;
 load();
 </script>
