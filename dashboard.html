@@ -83,7 +83,7 @@ tr.les td div{font-size:12px}
   <p class="note" id="note">Loading…</p>
   <section class="kpis" id="kpis"></section>
   <section class="panel" id="flagPanel" hidden><h2 id="flagHead">Flagged questions</h2><p class="note" style="margin-top:-4px">Questions whose answer looked wrong during practice. Decide on each one here, or ask Claude to “review the flagged questions”.</p><div id="flags"></div></section>
-  <section class="panel" id="wPanel" hidden><h2>Answers he wrote</h2><p class="note" style="margin-top:-4px">Reading and Synthesis questions that he answered in his own words, newest first. ✓ = the point is in his answer, ~ = partly, ✗ = missing.</p><div id="written"></div></section>
+  <section class="panel" id="wPanel" hidden><h2>Answers he wrote</h2><p class="note" style="margin-top:-4px">Reading and Synthesis questions that he answered in his own words. Open a day to see the answers. ✓ = the point is in his answer, ~ = partly, ✗ = missing.</p><div id="written"></div></section>
   <section class="panel"><h2>Minutes practised per day</h2><div class="legend" id="legend"></div><div class="chart" id="chart"></div></section>
   <section class="panel"><h2>Time by tab</h2><div id="tabs"></div></section>
   <section class="panel"><h2>Daily activity</h2><p class="note" style="margin-top:-4px">Time = active practice: page on screen and touched recently. From 5 Nov each day also lists its practice sessions (start–end) and on-screen time.</p><div class="tbl" id="log"></div></section>
@@ -144,14 +144,28 @@ let byDayRef={};
 /* flagged questions: rows of the reserved chapter 90001, written by flag.js on the practice pages */
 const FLAG_CH=90001;let FLAGS=[],FOPEN=false;
 /* written answers: rows of the reserved chapter 90002, one per question with the last 10 attempts (vocab-src/pp/write.js) */
-const WCH=90002;let WRITTEN=[],WALL=false;
+const WCH=90002;let WRITTEN=[],WDAYS=7,WMISS=false;const WOPEN=new Set();
+/* one item per question tried: the first answer and, if he used the hints, the improved one. State: first (full marks at once), fixed (after the hints), not */
+function writtenTries(who){
+  const L=[];WRITTEN.filter(x=>x.learner===who).forEach(x=>{const n=(x.data.kw||[]).length,full=a=>n>0&&new Set(a.ticks||[]).size>=n;let g=null;
+    [...x.data.h].sort((a,b)=>a.at-b.at).forEach(a=>{if(a.try===2&&g&&g.a.length===1)g.a.push(a);else{g={d:x.data,at:a.at,a:[a]};L.push(g)}
+      g.st=full(g.a[0])&&g.a[0].try!==2?"first":g.a.some(full)?"fixed":"not"})});
+  return L.sort((a,b)=>b.at-a.at)}
+const WST={first:"Full marks on the first try",fixed:"Full marks after the hints",not:"Not complete"};
+function writtenItem(g){const d=g.d,kw=d.kw||[];
+  const one=a=>{const T=new Set(a.ticks||[]),ai=a.ai;return `${g.a.length>1||a.try===2?`<p class="note">${a.try===2?"After the hints":"First try"}</p>`:""}<p class="say" style="white-space:pre-wrap">${esc(a.t)}</p>
+    <p class="note">${ai?"AI marked":"He ticked"} ${T.size} of ${kw.length}: ${kw.map((k,i)=>T.has(i)?`<b class="good">✓ ${esc(k)}</b>`:`<span>${ai&&ai.r[i]==="partly"?"~":"✗"} ${esc(k)}</span>`).join(" · ")}</p>${ai&&ai.m?`<p class="note">Mistake: ${esc(ai.m)}</p>`:""}${ai&&(ai.l||[]).length?`<p class="note">Spelling and grammar: ${ai.l.map(esc).join(" · ")}</p>`:""}`};
+  return `<div class="fl"><p class="note">${new Date(g.at).toLocaleTimeString("en-SG",{hour:"numeric",minute:"2-digit"})} · ${esc(chName(d.ch))}${d.src?` · ${esc(d.src)} Q${esc(d.n)}`:""} · <b class="${g.st==="first"?"good":g.st==="not"?"badc":""}">${WST[g.st]}</b></p><p class="fq">${esc(d.q)}</p>${g.a.map(one).join("")}</div>`}
+/* one line per day; the answers of a day are drawn only when that day is opened */
 function renderWritten(){
-  const who=$("#who").value,L=[];WRITTEN.filter(x=>x.learner===who).forEach(x=>x.data.h.forEach(a=>L.push({...a,d:x.data})));
-  $("#wPanel").hidden=!L.length;L.sort((a,b)=>b.at-a.at);const show=WALL?L:L.slice(0,10);
-  $("#written").innerHTML=show.map(a=>{const kw=a.d.kw||[],T=new Set(a.ticks||[]),ai=a.ai;return `<div class="fl"><p class="note">${new Date(a.at).toLocaleString("en-SG",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit"})} · ${esc(chName(a.d.ch))} · ${esc(a.d.src)} Q${esc(a.d.n)} · ${a.try===2?"after hints":"first try"}</p>
-    <p class="fq">${esc(a.d.q)}</p><p class="say" style="white-space:pre-wrap">${esc(a.t)}</p>
-    <p class="note">${ai?"AI marked":"He ticked"} ${T.size} of ${kw.length}: ${kw.map((k,i)=>T.has(i)?`<b class="good">✓ ${esc(k)}</b>`:`<span>${ai&&ai.r[i]==="partly"?"~":"✗"} ${esc(k)}</span>`).join(" · ")}</p>${ai&&ai.m?`<p class="note">Mistake: ${esc(ai.m)}</p>`:""}${ai&&(ai.l||[]).length?`<p class="note">Spelling and grammar: ${ai.l.map(esc).join(" · ")}</p>`:""}</div>`}).join("")+(L.length>show.length?`<button class="btn" id="wmore">Show all ${L.length}</button>`:"");
-  const b=$("#wmore");if(b)b.onclick=()=>{WALL=true;renderWritten()}}
+  const L=writtenTries($("#who").value),D=new Map();L.forEach(g=>{const t=new Date(g.at),k=t.toDateString();if(!D.has(k))D.set(k,[]);D.get(k).push(g)});
+  $("#wPanel").hidden=!L.length;const days=[...D.entries()],n=(x,s)=>x.filter(g=>g.st===s).length,today=new Date().toDateString();
+  $("#written").innerHTML=days.slice(0,WDAYS).map(([k,x])=>`<details class="dg wd" data-k="${k}"${WOPEN.has(k)?" open":""}><summary><b>${k===today?"Today":new Date(x[0].at).toLocaleDateString("en-SG",{weekday:"short",day:"numeric",month:"short"})}</b> · ${x.length} ${x.length===1?"question":"questions"} <span class="note">· <span class="good">${n(x,"first")} full marks on the first try</span> · ${n(x,"fixed")} after the hints · <span class="${n(x,"not")?"badc":""}">${n(x,"not")} not complete</span></span></summary><div class="wb"></div></details>`).join("")+(days.length>WDAYS?`<button class="btn" id="wmore">Show earlier days (${days.length-WDAYS})</button>`:"");
+  const fill=d=>{const x=D.get(d.dataset.k),miss=x.filter(g=>g.st!=="first"),y=WMISS?miss:x;
+    d.querySelector(".wb").innerHTML=(miss.length&&miss.length<x.length?`<p class="note"><label><input type="checkbox" class="wmiss"${WMISS?" checked":""}> Hide the ${x.length-miss.length} with full marks on the first try</label></p>`:"")+(y.length?y.map(writtenItem).join(""):`<p class="note">All full marks on the first try.</p>`);
+    const c=d.querySelector(".wmiss");if(c)c.onchange=()=>{WMISS=c.checked;document.querySelectorAll("details.wd[open]").forEach(fill)}};
+  document.querySelectorAll("details.wd").forEach(d=>{if(d.open)fill(d);d.addEventListener("toggle",()=>{if(d.open){WOPEN.add(d.dataset.k);fill(d)}else WOPEN.delete(d.dataset.k)})});
+  const b=$("#wmore");if(b)b.onclick=()=>{WDAYS=1e9;renderWritten()}}
 const FSTAT={keep:"Answer is right",fix:"Needs fixing",done:"Fixed"};
 function renderFlags(){
   const who=$("#who").value,mine=FLAGS.filter(x=>x.learner===who&&x.data&&x.data.status!=="removed").sort((a,b)=>(b.data.at||0)-(a.data.at||0));
@@ -239,7 +253,7 @@ function render(){
   $("#chapters").innerHTML=chs.length?G.map(x=>{const at=x.c.reduce((s,ch)=>{const v=allTime[ch]||{seconds:0,q:0};return {s:s.s+v.seconds,q:s.q+v.q}},{s:0,q:0});
     return `<details class="dg" data-g="${esc(x.g)}"${DOPEN[x.g]?" open":""}><summary><b>${esc(x.g)}</b> <span class="note">· ${x.c.length} started · ${fmt(at.s)} · ${at.q} questions</span></summary>${x.c.map(pcRow).join("")}</details>`}).join("")
     :`<p class="note">No chapters started yet.</p>`;
-  document.querySelectorAll("details.dg").forEach(d=>d.addEventListener("toggle",()=>{DOPEN[d.dataset.g]=d.open;try{localStorage.setItem("dash-open",JSON.stringify(DOPEN))}catch(e){}}));
+  document.querySelectorAll("details.dg[data-g]").forEach(d=>d.addEventListener("toggle",()=>{DOPEN[d.dataset.g]=d.open;try{localStorage.setItem("dash-open",JSON.stringify(DOPEN))}catch(e){}}));
 }
 ["#who","#range"].forEach(s=>$(s).addEventListener("change",render));
 let rz;addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(()=>{if(ROWS.length)render()},200)});
