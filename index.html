@@ -25,6 +25,8 @@ h1 mark{background:linear-gradient(transparent 55%,var(--hl) 55%);color:inherit}
 .who button{background:none;border:0;padding:0;color:var(--blue);text-decoration:underline;font:inherit;cursor:pointer}
 .grp{background:var(--surface);border:2px solid var(--line);border-radius:16px;padding:0;overflow:hidden}
 .grp+.grp{margin-top:12px}
+.ch.rv{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 14px}.ch.rv .go{white-space:nowrap;display:inline}
+.rg summary{list-style:none;cursor:pointer}.rg summary::-webkit-details-marker{display:none}.rg summary .go::after{content:" ▾"}.rg[open] summary .go::after{content:" ▴"}.rg .list{margin:8px 0 4px;padding-left:14px}
 .grp summary{list-style:none;cursor:pointer;padding:14px 16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center}
 .grp summary::-webkit-details-marker{display:none}
 .grp summary::after{content:"Show ▾";grid-column:2;grid-row:1;font:700 15px/1 var(--display);color:var(--blue)}
@@ -210,7 +212,7 @@ function row(c,s){
   const short=c.g?c.label:c.n>=20000?`PV${c.n%1000}`:c.n>=1000?`L${c.n%1000}`:c.n, name=c.g?c.t.replace(/^[MS]\d+ · /,""):c.n>=20000?c.t.replace(/^Phrasal Verbs · /,""):c.n>=1000?`Lesson ${c.n%1000}`:c.t;
   return `<li><a class="ch" href="${c.f}"><span class="num"${String(short).length>3?` style="font-size:18px"`:""}>${short}</span><span><span class="name">${esc(name)}</span><br><span class="meta">${line}</span></span><span class="go">Practise →</span>${s?`<span class="bar"><i style="width:${pct}%"></i></span>`:""}</a></li>`;
 }
-const TOPIC_G="Practise by Topic";
+const TOPIC_G="Practise by Topic", REVIEW_T="Questions from your papers";   // REVIEW_T: another name in the review box, so that the two are not mixed up (parent agreed)
 function topicCard(name,href,total,s,all){const seen=s?s.seen:0;   // small cards, as on the science site (parent's request)
   return `<li${all?' class="all"':""}><a class="tp" href="${href}"><b>${esc(name)}</b><span class="meta">${seen?`${seen} of ${total} seen${s.tricky?` · ${s.tricky} tricky`:""}`:`${total} questions`}${all?" · like a real exam":""}</span><span class="gbar"><i style="width:${Math.round(seen/total*100)}%"></i></span></a></li>`}
 function topicBox(stats){
@@ -227,7 +229,7 @@ function render(stats){
     const unit=G.g.startsWith("Wordly")?"lessons":G.g.startsWith("Phrasal")||G.g==="My Mistakes"||G.g==="Skills Practice"?"sets":"chapters";
     const summary=stats?`${G.items.length} ${unit} · ${started} started · ${fmt(sec)}${q?` · ${Math.round(cor/q*100)}% right`:""}`:`${G.items.length} ${unit}`;
     return `<details class="grp" data-g="${esc(G.g)}"${open?" open":""}><summary><span class="gname">${esc(G.g)}</span><span class="meta">${summary}</span>${stats&&total?`<span class="gbar"><i style="width:${Math.round(seen/total*100)}%"></i></span>`:""}</summary><ul class="list">${G.items.map(c=>row(c,stats&&stats[c.n])).join("")}</ul></details>`}).join("");
-  document.querySelectorAll("details.grp").forEach(d=>d.addEventListener("toggle",()=>{OPEN[d.dataset.g]=d.open;try{localStorage.setItem("home-open",JSON.stringify(OPEN))}catch(e){}}));
+  document.querySelectorAll("details[data-g]").forEach(d=>d.addEventListener("toggle",()=>{OPEN[d.dataset.g]=d.open;try{localStorage.setItem("home-open",JSON.stringify(OPEN))}catch(e){}}));
 }
 /* how many learned mistakes are due for another check today (same rule as the practice pages) */
 const REVIEW_FROM=Date.UTC(2026,11,17,16);
@@ -239,10 +241,13 @@ function dueCount(d){const T=new Set(d.tricky||[]),now=Date.now();
 function reviewBox(stats){
   const L=CH.filter(c=>(SHOW_SETS||!c.g)&&stats&&stats[c.n]&&stats[c.n].due);
   const td=stats&&!SHOW_SETS?CH.filter(c=>c.g&&stats[c.n]).reduce((a,c)=>a+(stats[c.n].due||0),0):0;
-  if(td){L.unshift({n:30100,t:"Practise by Topic",f:"topic.html"});stats[30100]={seconds:0,...stats[30100],due:td}}
+  if(td){L.unshift({n:30100,t:REVIEW_T,f:"topic.html"});stats[30100]={seconds:0,...stats[30100],due:td}}
   const n=L.reduce((a,c)=>a+stats[c.n].due,0);
   if(!n)return "";
-  return `<section class="card" id="review" style="margin-bottom:14px"><b style="font:700 22px/1.2 var(--display)">Review again today: ${n}</b><p style="margin:0">You learned these after getting them wrong. Check that you still remember them.</p><ul class="list">${L.map(c=>`<li><a class="ch" style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 14px" href="${c.f}#review"><span><span class="name">${esc(c.n<1000?`Ch ${c.n} ${c.t}`:c.t)}</span></span><span class="go" style="white-space:nowrap;display:inline">${stats[c.n].due} to review →</span></a></li>`).join("")}</ul></section>`;
+  const go=k=>`<span class="go">${k} to review →</span>`,line=(c,sub)=>`<li><a class="ch rv" href="${c.f}#review"><span class="name">${esc(sub===true?c.t.replace(/^.* · /,""):c.n===30100?c.t:c.n<1000?`Ch ${c.n} ${c.t}`:c.t)}</span>${go(stats[c.n].due)}</a></li>`;
+  const G=[];L.forEach(c=>{const g=c.n===30100?c.t:groupOf(c);let x=G.find(y=>y.g===g);if(!x)G.push(x={g,c:[]});x.c.push(c)});   // one line for each book; tap it to see the lessons (parent's request)
+  return `<section class="card" id="review" style="margin-bottom:14px"><b style="font:700 22px/1.2 var(--display)">Review again today: ${n}</b><p style="margin:0">You learned these after getting them wrong. Check that you still remember them.</p><ul class="list">${G.map(({g,c})=>c.length===1?line(c[0])
+    :`<li><details class="rg" data-g="review ${esc(g)}"${OPEN["review "+g]?" open":""}><summary class="ch rv"><span class="name">${esc(g.replace(/ · .*/,""))}</span><span class="go">${c.reduce((a,x)=>a+stats[x.n].due,0)} to review</span></summary><ul class="list">${c.map(x=>line(x,true)).join("")}</ul></details></li>`).join("")}</ul></section>`;
 }
 async function load(){
   render(null);
