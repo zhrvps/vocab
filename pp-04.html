@@ -146,6 +146,9 @@ footer{font-size:13px;color:var(--muted);text-align:center}
 .slip{background:var(--bad-soft);border-radius:8px;padding:10px 12px}
 .lang{font-size:16px}.lang ul,.kws{padding-left:22px}
 .chk{display:flex;gap:10px;align-items:flex-start;cursor:pointer}
+.wbox input[type=text]{font:inherit;font-size:22px;color:inherit;background:var(--surface);border:2px solid var(--line);border-radius:10px;padding:10px 12px;width:100%;box-sizing:border-box}
+.cue{display:block;font-weight:400;font-size:.8em;color:var(--muted)}
+.tries{list-style:none;padding:0;display:flex;flex-direction:column;gap:6px;font-size:20px}.tries .mytext{display:inline-block;padding:4px 10px}.tries b.y{color:var(--good)}.tries b.x{color:var(--bad)}
 .chk input{width:22px;height:22px;flex:none;margin:2px 0 0}
 .whys p{margin:8px 0 0}.whys summary{cursor:pointer}
 @media (prefers-reduced-motion: reduce){*{transition:none!important}}
@@ -188,7 +191,7 @@ const ENTRIES = [{"w": "Reported speech 1", "a": "The clerk told me that I had t
 </script>
 <script>
 (function(){
-const ALL = ENTRIES.map((x,i)=>({i,key:x.w+"|"+x.a,word:x.w,syn:x.a,meaning:x.wm,am:x.am,sentence:x.s,note:x.note,type:x.t,g:x.g,fakes:x.fakes||[],bf:new Set(x.bf||[]),br:new Set(x.br||[]),skip:!!x.skip,grp:x.grp||null,sp:x.sp||"",tag:x.tag||"",book:x.book||"",lit:x.lit||"",adj:x.adj||"",nouns:x.nouns||null,noun:x.noun||"",front:x.front||"",o:x.o||null,why:x.why||{},his:x.his||"",st:x.st||"",sec:x.sec||"",src:x.src||"",qn:x.n||"",qk:x.kind||"",psg:x.psg||"",img:x.img||null,kw:x.kw||null}));
+const ALL = ENTRIES.map((x,i)=>({i,key:x.w+"|"+x.a,word:x.w,syn:x.a,meaning:x.wm,am:x.am,sentence:x.s,note:x.note,type:x.t,g:x.g,fakes:x.fakes||[],bf:new Set(x.bf||[]),br:new Set(x.br||[]),skip:!!x.skip,grp:x.grp||null,sp:x.sp||"",tag:x.tag||"",book:x.book||"",lit:x.lit||"",adj:x.adj||"",nouns:x.nouns||null,noun:x.noun||"",front:x.front||"",o:x.o||null,why:x.why||{},his:x.his||"",st:x.st||"",sec:x.sec||"",src:x.src||"",qn:x.n||"",qk:x.kind||"",psg:x.psg||"",img:x.img||null,kw:x.kw||null,tw:x.tw||null,cue:x.cue||""}));
 let W = ALL.filter(e=>!e.skip), typeSel='';
 const trkN=()=>W.filter(e=>tricky.has(e.key)).length;
 const alts = a=>a.split("/").map(s=>s.trim());
@@ -313,14 +316,14 @@ const IW=CHAPTER.itemWord||"word", EXAM=CHAPTER.exam||"prelim";
 function mcqText(e){return esc(e.sentence).replace(/\{([^}]+)\}/,(_,w)=>`<span class="target">${w}</span>`).replace(/_{3,}/g,`<span class="blank">______</span>`)}
 function mcqTag(e){return e.src?`${esc(e.src)}${CHAPTER.paper?` · ${esc(CHAPTER.paper)}`:""} · ${esc(e.sec)} · Q${esc(e.qn)}${e.st==="unsure"?` · <b>you circled this one</b>`:e.st==="fixed"?` · <b>you corrected this word</b>`:e.st==="changed"?` · <b>you changed your answer</b>`:e.st==="blank"?` · <b>you left this one empty</b>`:""}`:esc(e.sec)}
 function mcqPsg(e){return e.psg?`<div class="psg"${e.img?` data-img="${e.img.join()}"${isW(e)?` data-late="1"`:""}`:""}><b>${e.qk==="vt"?"Read this":"From the passage"}</b><span class="sum">${esc(e.psg)}</span></div>`:""}
-function mcqAsk(e){return e.qk==="vt"?"Which is the best answer?":e.qk==="rc"?(CHAPTER.typeFilter?"Which is the best answer?":"Which is the most complete answer?"):e.qk==="spell"||e.qk==="gram"?"Which is the correct word for the underlined part?"
+function mcqAsk(e){return e.tw?(/\{/.test(e.sentence)?"The underlined part is wrong. Type it correctly.":"Type the answer that fits the blank.")+(e.cue?` <span class="cue">${esc(e.cue)}</span>`:""):e.qk==="vt"?"Which is the best answer?":e.qk==="rc"?(CHAPTER.typeFilter?"Which is the best answer?":"Which is the most complete answer?"):e.qk==="spell"||e.qk==="gram"?"Which is the correct word for the underlined part?"
   :e.qk==="syn"?"Which is the correct way to rewrite it?"
   :/\{/.test(e.sentence)?"Which word is closest in meaning to the underlined words?":"Which answer fits the blank best?"}
 function mcqQ(e){return `<p class="qtag">${mcqTag(e)}</p>${mcqPsg(e)}<p class="sentence">${mcqText(e)}</p>${isW(e)?"":`<p class="ask">${mcqAsk(e)}</p>`}`}
 function mcqFb(o,ok,q,e,graduated,wasTricky,n,all){
   const praise=["Well done!","Correct!","Yes, that’s right!","Great job!","Spot on!"];
-  const w=isW(e),ks=w?Object.keys(e.why):[];
-  const why=w?(ks.length?`<details class="whys"><summary>Common answers that lose marks</summary>${ks.map(x=>`<p><i>${esc(x)}</i>${x===e.his?` <b>(your answer in the ${EXAM})</b>`:""}<br>${esc(e.why[x])}</p>`).join("")}</details>`:""):!ok&&e.why[o]?`<p><b>Why not “${esc(o)}”?</b> ${esc(e.why[o])}</p>`:"";
+  const w=isW(e),tw=e.tw,ks=w?Object.keys(e.why):[],bad=tw&&(Q.tries||[]).map(x=>Object.keys(e.why).find(y=>wNorm(y)===wNorm(x))).find(Boolean);
+  const why=w?(ks.length?`<details class="whys"><summary>Common answers that lose marks</summary>${ks.map(x=>`<p><i>${esc(x)}</i>${x===e.his?` <b>(your answer in the ${EXAM})</b>`:""}<br>${esc(e.why[x])}</p>`).join("")}</details>`:""):bad?`<p><b>Why not “${esc(bad)}”?</b> ${esc(e.why[bad])}</p>`:!ok&&e.why[o]?`<p><b>Why not “${esc(o)}”?</b> ${esc(e.why[o])}</p>`:"";
   const his=e.st==="changed"?`<p class="tip"><b>In the ${EXAM}</b> ${e.his?`you first chose “${esc(e.his)}”, then changed to the right answer`:"you changed your answer before you got it right"}.${ok?" Now you know why it is right!":" You were not sure then, so read the explanation carefully."}</p>`
     :e.st==="fixed"?`<p class="tip"><b>In the ${EXAM}</b> ${e.his?`you first wrote “${esc(e.his)}”, then corrected it`:"you changed the spelling before you got it right"}.${ok?" You know it now!":" This word is easy to get wrong, so read the explanation carefully."}</p>`
     :e.his&&e.st!=="unsure"?`<p class="tip"><b>In the ${EXAM}</b> you wrote “${esc(e.his)}”.${!ok&&o===e.his?" Same mistake again, so read the explanation carefully.":ok?" You got it right this time!":""}</p>`
@@ -328,12 +331,12 @@ function mcqFb(o,ok,q,e,graduated,wasTricky,n,all){
     :e.st==="blank"?`<p class="tip"><b>In the ${EXAM}</b> you left this one empty.${ok?" Now you know it!":" In an exam, always write your best guess."}</p>`
     :e.st==="wrong"?`<p class="tip"><b>In the ${EXAM}</b> you got this one wrong.${ok?" You got it right this time!":""}</p>`:"";
   $("#fb").innerHTML=`<div class="fb ${ok||all?"ok":"no"}">
-     <h3>${ok?praise[Math.floor(Math.random()*praise.length)]:w?(all?"Good work! You fixed it with the hints.":n?`Almost. You have ${n} of ${e.kw.length} points.`:"Not yet. Read how to build the answer."):q.ans.length>40?"Not quite. The best answer is shown in green.":`Not quite. The answer is “${esc(q.ans)}”.`}</h3>
+     <h3>${ok?praise[Math.floor(Math.random()*praise.length)]:tw&&all?"Good work! You fixed it with the hint.":w?(all?"Good work! You fixed it with the hints.":n?`Almost. You have ${n} of ${e.kw.length} points.`:"Not yet. Read how to build the answer."):q.ans.length>40?"Not quite. The best answer is shown in green.":`Not quite. The answer is “${esc(q.ans)}”.`}</h3>
      <p>${esc(e.meaning)}</p>
-     ${why}${his}${graduated?"":rvTip()}
+     ${tw&&tw.length>1?`<p><b>Also right:</b> ${tw.slice(1).map(esc).join(", ")}</p>`:""}${why}${his}${graduated?"":rvTip()}
      ${graduated?`<p class="tip"><b>Nice!</b> Right twice in a row, so this question is off your tricky list. ${lastReview}</p>`
        :ok&&wasTricky?`<p class="tip"><b>Good!</b> Get this one right once more to take it off your tricky list.</p>`
-       :!ok?`<p class="tip">${all?"You needed the hints, so this question will come back later. Try to get every point on your first try.</p>":"This question is now on your tricky list. It will come back in later rounds.</p>"}`:""}
+       :!ok?`<p class="tip">${all?`You needed ${tw?"a hint, so this question will come back later. Try to get it right on your first try.":"the hints, so this question will come back later. Try to get every point on your first try."}</p>`:"This question is now on your tricky list. It will come back in later rounds.</p>"}`:""}
    </div>
    <div class="row" style="margin-top:12px"><button class="btn" id="next">${Q.k+1<Q.qs.length?"Next question":"See my score"}</button></div>`;
   $("#next").focus({preventScroll:true});window.flagQ&&flagQ(e,CHAPTER);
@@ -408,6 +411,36 @@ function writeQ(e){
       if(first!==null||r.points.every(p=>p.r==="yes")){done(x,r);return}
       first=x;lastM=r;form(x,r);box.scrollIntoView({block:"nearest"})}};
   form("",null)}
+/* ---------- typed words (Editing, cloze and spelling questions): he types the word, the page checks it, without the AI ----------
+   A wrong first try gets one hint that does not give the answer. Right = right on the first try. Dictation, pasting and suggested words are refused. */
+const wNorm=s=>String(s).toLowerCase().replace(/[‘’]/g,"'").replace(/[.,!?;:“”"]/g,"").replace(/\s+/g," ").trim();
+const wDist=(a,b)=>{let p=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const c=[i];for(let j=1;j<=b.length;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]!==b[j-1]));p=c}return p[b.length]};
+function wHint(e,t){
+  const x=wNorm(t),u=(/\{([^}]+)\}/.exec(e.sentence)||[])[1],L=e.tw.map(wNorm),a=L.reduce((m,y)=>wDist(x,y)<wDist(x,m)?y:m),d=wDist(x,a),n=a.length,first=wNorm(e.syn);
+  const wc=first.split(" ").length,about=`${wc>1?`It has ${wc} words`:`It has ${first.length} letters`} and starts with “${first[0]}”.`;
+  if(u&&x===wNorm(u))return "That is the word in the sentence. It has a mistake, so change it. "+about;
+  if(n<4||d>Math.max(1,Math.min(4,Math.floor(n/3))))return (e.qk==="spell"?"That is not the word. ":"That is not the word we want here. ")+about;
+  const sq=s=>s.replace(/(.)\1+/g,"$1"),same=[...x].sort().join("")===[...a].sort().join(""),k=x.length-n;let p=0;while(p<x.length&&x[p]===a[p])p++;
+  const what=sq(x)===sq(a)?"Check the double letters.":same?"You have the right letters, but some are in the wrong order.":k<0?`${-k===1?"A letter is":-k+" letters are"} missing.`:k>0?`There ${k===1?"is one letter":`are ${k} letters`} too many.`:d===1?"One letter is wrong.":`${d} letters are wrong.`;
+  return "Very close! "+what+(p>1&&p<n?` The beginning “${a.slice(0,p)}” is right.`:"")}
+function typeQ(e){
+  const box=$("#wbox"),T=Q.tries=[];box.addEventListener("keydown",ev=>ev.stopPropagation());
+  const end=(ok)=>{box.innerHTML=T.length?`<p class="ask">Your answer</p><ul class="tries">${T.map((x,i)=>{const y=ok&&i===T.length-1;return `<li><b class="${y?"y":"x"}">${y?"✓":"✗"}</b> <span class="mytext">${esc(x)}</span></li>`}).join("")}</ul>`:`<p class="ask">Your answer</p><p>You did not write one.</p>`;
+    answer(ok&&T.length===1?e.syn:null,ok?1:0,ok)};
+  const form=hint=>{
+    box.innerHTML=`${hint?`<p class="slip"><b>Try once more.</b> ${esc(hint)}</p>`:""}<label class="ask" for="wtext">${hint?"Change your answer":"Type your answer"}</label>
+      <input type="text" id="wtext" name="w${Date.now()}" maxlength="60" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="done" value="${esc(T[0]||"")}"><p class="hint" id="wmsg" role="status"></p>
+      <div class="row"><button class="btn" type="button" id="wdone">${hint?"Check again":"Check my answer"}</button><button class="btn ghost" type="button" id="wskip">${hint?"Show the answer":"I don’t know"}</button></div>`;
+    const i=$("#wtext");let was=i.value;
+    i.oninput=()=>{Q.typing=true;if(i.value.length-was.length>2){i.value=was;$("#wmsg").textContent="Please type it yourself, letter by letter.";return}was=i.value;$("#wmsg").textContent=""};
+    i.onkeydown=ev=>{if(ev.key==="Enter"&&!ev.isComposing){ev.preventDefault();if(!ev.repeat)$("#wdone").click()}};
+    if(hint||Q.k>0||!matchMedia("(pointer:coarse)").matches)i.focus({preventScroll:true});
+    $("#wskip").onclick=()=>end(false);
+    $("#wdone").onclick=()=>{const x=i.value.trim();if(!x){i.focus();return}
+      if(T.length&&wNorm(x)===wNorm(T[0])){$("#wmsg").textContent="Change your answer first. Use the hint.";i.focus();return}
+      const ok=e.tw.some(y=>wNorm(y)===wNorm(x));T.push(x);saveWritten(e,{at:Date.now(),t:x,ticks:ok?[0]:[],auto:1,try:T.length});
+      if(ok||T.length>1)end(ok);else form(wHint(e,x))}};
+  form("")}
 /* what he wrote: one row per question under the reserved chapter 90002, the last 10 attempts; kept on the device until it is saved online */
 const WCH=90002,WKEY="vocab-written"+(LEARNER?"-"+LEARNER.toLowerCase():"");
 const wGet=()=>{try{return JSON.parse(localStorage.getItem(WKEY)||"{}")}catch(x){return {}}},wPut=a=>{try{localStorage.setItem(WKEY,JSON.stringify(a))}catch(x){}};
@@ -418,7 +451,7 @@ if(LEARNER==="Pineapple"){const a=wGet();let ch=0;for(const k in a){const r=a[k]
 let wq=Promise.resolve();
 function saveWritten(e,a){
   const all=wGet(),k=wkey(e.key),r=all[k]||{k:e.key,ch:CHAPTER.num,src:e.src,n:e.qn,h:[]};
-  r.h=r.h.filter(x=>x.at!==a.at&&x.at!==1798343111720).concat(a).slice(-10);r.q=e.sentence;r.kw=e.kw;r.un=1;all[k]=r;wPut(all);sendWritten()}
+  r.h=r.h.filter(x=>x.at!==a.at&&x.at!==1798343111720).concat(a).slice(-10);r.q=e.sentence;r.kw=e.kw||["The right word, spelt correctly"];r.un=1;all[k]=r;wPut(all);sendWritten()}
 function sendWritten(){if(!LEARNER)return;wq=wq.then(async()=>{const all=wGet(),U=SUPA.url+"/rest/v1/vocab_progress";
   for(const k in all)if(all[k].un){const r=all[k],was=JSON.stringify(r.h);
     try{const g=await FAMILY.fetch(`${U}?learner=eq.${encodeURIComponent(LEARNER)}&chapter=eq.${WCH}&kind=eq.learner&key=eq.${k}&select=data`);if(!g.ok)continue;   // another device may have added attempts
@@ -526,10 +559,10 @@ function renderQ(){
          :q.kind==="sub"?`<p class="sentence">${phraseHTML(e)}</p><p class="ask">${CHAPTER.forwardPrompt(esc(e.syn))}</p>`
          :q.kind==="homo"?`<p class="sentence">${blankHTML(e)}</p><p class="ask">${CHAPTER.forwardPrompt()} ${sayBtn(e.word)}</p><p class="hint">Tap the speaker to hear the word. All the choices sound the same, so think about the meaning.</p>`
          :`<p class="sentence">${sentenceHTML(e)}</p><p class="ask">${(q.kind==="prefix"?CHAPTER.prefixPrompt:CHAPTER.forwardPrompt)(esc(e.word))} ${sayBtn(e.word)}</p>`}
-    ${q.kind==="mcq"&&isW(e)?`<div id="wbox" class="wbox"></div>`:`<div class="opts${q.opts.some(o=>o.length>26)?" one":""}">${q.opts.map((o,i)=>`<button class="opt" data-o="${esc(o)}"><span class="k">${"ABCD"[i]}</span><span>${esc(o)}</span></button>`).join("")}</div>`}
+    ${q.kind==="mcq"&&(isW(e)||e.tw)?`<div id="wbox" class="wbox"></div>`:`<div class="opts${q.opts.some(o=>o.length>26)?" one":""}">${q.opts.map((o,i)=>`<button class="opt" data-o="${esc(o)}"><span class="k">${"ABCD"[i]}</span><span>${esc(o)}</span></button>`).join("")}</div>`}
     <div id="fb"></div>
-    ${q.kind==="mcq"&&isW(e)?"":`<p class="hint">Tip: press 1–4 to answer and Enter for the next question.</p>`}`;
-  Q.answered=false;Q.typing=false;if(q.kind==="mcq"&&isW(e))writeQ(e);
+    ${q.kind==="mcq"&&(isW(e)||e.tw)?"":`<p class="hint">Tip: press 1–4 to answer and Enter for the next question.</p>`}`;
+  Q.answered=false;Q.typing=false;if(q.kind==="mcq"){if(isW(e))writeQ(e);else if(e.tw)typeQ(e)}
 }
 function mixLabel(m){const p=[];if(m.nNew)p.push(m.nNew+" new");if(m.nTricky)p.push(m.nTricky+" tricky");if(m.nReview)p.push(m.nReview+" review");return p.join(", ")}
 function owner(t,rev){ // which list entry does a wrong option belong to?
