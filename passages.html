@@ -1,0 +1,355 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Whole passages · English practice</title>
+<!-- Made by vocab-src/pp/passages.py from pp/passages.html: do not edit here. The text of the passages is not in this file: it is private and loads only after the family sign-in. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap">
+<style>
+[hidden]{display:none!important}body{margin:0}
+:root{
+  --paper:#F6F8FC; --surface:#FFFFFF; --ink:#18233A; --muted:#5B6782; --line:#D6DDEB;
+  --blue:#2350C8; --blue-soft:#E3EAFB; --hl:#FFE066;
+  --good:#1E8A4C; --good-soft:#DDF3E5; --bad:#C23B3B; --bad-soft:#FBE3E1;
+  --display:"Baloo 2", "Trebuchet MS", system-ui, sans-serif;
+  --body:"Atkinson Hyperlegible", Verdana, system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --paper:#0F1626; --surface:#172238; --ink:#E8EDF7; --muted:#9AA6C0; --line:#2B3954;
+  --blue:#7FA2FF; --blue-soft:#1F2D4D; --hl:#8A6F00;
+  --good:#5BD08A; --good-soft:#163828; --bad:#FF8A80; --bad-soft:#3D1D1F; color-scheme:dark }}
+:root[data-theme="dark"]{
+  --paper:#0F1626; --surface:#172238; --ink:#E8EDF7; --muted:#9AA6C0; --line:#2B3954;
+  --blue:#7FA2FF; --blue-soft:#1F2D4D; --hl:#8A6F00;
+  --good:#5BD08A; --good-soft:#163828; --bad:#FF8A80; --bad-soft:#3D1D1F; color-scheme:dark }
+
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.5}
+.wrap{max-width:760px;margin:0 auto;padding-block:20px 48px;
+  padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));
+  display:flex;flex-direction:column;gap:18px}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+mark{background:linear-gradient(transparent 52%, var(--hl) 52%);color:inherit;padding:0 2px}
+
+/* header */
+.head{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:center}
+.head > div:not(.chbox){flex:1 1 200px}
+.chbox{flex:none;min-width:76px;padding:0 8px;height:68px;border:4px solid var(--ink);display:grid;place-items:center;
+  font:800 40px/1 var(--display);letter-spacing:-.02em}
+.head h1{margin:0;font:800 clamp(30px,6vw,42px)/1 var(--display);text-wrap:balance}
+.head p{margin:4px 0 0;color:var(--muted);font-size:14px;letter-spacing:.04em;text-transform:uppercase}
+.rule{border:2px solid var(--ink);padding:10px 14px;background:var(--surface);font-size:17px}
+
+/* controls */
+.modes{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;background:var(--blue-soft);padding:5px;border-radius:12px}
+.modes button{border:0;background:transparent;padding:10px 6px;border-radius:9px;font:700 16px/1.15 var(--display);color:var(--blue)}
+.modes button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.bar label{font-size:14px;color:var(--muted)}
+select,input[type=search]{background:var(--surface);border:2px solid var(--line);border-radius:10px;padding:8px 10px;min-width:0}
+select{max-width:100%}
+.grow{flex:1 1 220px}
+
+/* card */
+.card{background:var(--surface);border:2px solid var(--line);border-radius:16px;padding:22px;display:flex;flex-direction:column;gap:16px;min-width:0}
+.meta{display:flex;justify-content:space-between;gap:10px;font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
+.progress{height:6px;background:var(--blue-soft);border-radius:6px;overflow:hidden}
+.progress i{display:block;height:100%;background:var(--blue);transition:width .3s}
+.sentence{font-size:20px;line-height:1.55;margin:0}
+.sentence .blank{display:inline-block;min-width:4em;border-bottom:3px solid var(--blue);color:transparent}
+.sentence .target{font-weight:700;text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:4px;text-decoration-color:var(--blue)}
+.ask{font:700 22px/1.25 var(--display);margin:0}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:480px){.opts{grid-template-columns:1fr}}
+.opt{display:flex;align-items:center;gap:12px;text-align:left;padding:13px 14px;border:2px solid var(--line);border-radius:12px;background:var(--surface);font-size:19px;min-height:56px}
+.opt:hover:not(:disabled){border-color:var(--blue)}
+.opt .k{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--blue-soft);color:var(--blue);font:700 14px/1 var(--display)}
+.opt.right{border-color:var(--good);background:var(--good-soft)}
+.opt.right .k{background:var(--good);color:var(--surface)}
+.opt.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.opt.wrong .k{background:var(--bad);color:var(--surface)}
+.opt:disabled{cursor:default}
+.fb{border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.fb.ok{background:var(--good-soft)} .fb.no{background:var(--bad-soft)}
+.fb h3{margin:0;font:800 22px/1.2 var(--display)}
+.fb.ok h3{color:var(--good)} .fb.no h3{color:var(--bad)}
+.fb p{margin:0}
+.tip{font-size:15px;color:var(--ink);border-top:1px dashed var(--line);padding-top:8px}
+.tip b{color:var(--blue)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{border:0;border-radius:12px;padding:12px 20px;font:700 18px/1 var(--display);background:var(--blue);color:var(--surface)}
+.btn.ghost{background:var(--blue-soft);color:var(--blue)}
+.say{border:0;background:var(--blue-soft);color:var(--blue);border-radius:50%;width:34px;height:34px;display:inline-grid;place-items:center;vertical-align:middle;flex:none}
+.say svg{width:18px;height:18px}
+.hint{font-size:13px;color:var(--muted);margin:0}
+
+/* flashcard */
+.flash{border:2px dashed var(--line);border-radius:14px;padding:26px 18px;text-align:center;display:flex;flex-direction:column;gap:12px;align-items:center;cursor:pointer;background:transparent;width:100%}
+.flash .big{font:800 clamp(34px,8vw,52px)/1.05 var(--display);margin:0;overflow-wrap:anywhere}
+.flash .eq{font-size:15px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.flash .syn{font:800 clamp(26px,6vw,38px)/1.1 var(--display);color:var(--blue);margin:0}
+.flash .mean{margin:0;max-width:52ch}
+
+/* results + list */
+.score{font:800 56px/1 var(--display);color:var(--blue);font-variant-numeric:tabular-nums}
+.missed{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.missed li{border-bottom:1px solid var(--line);padding-bottom:10px}
+.wl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.wl li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.wl .pair{font-size:18px}
+.wl .pair b{font-family:var(--display);font-size:20px}
+.wl .pair span{color:var(--blue);font-weight:700}
+.wl .m{grid-column:1/-1;font-size:15px;color:var(--muted)}
+.star{border:0;background:transparent;color:var(--muted);font-size:13px;padding:4px 8px;border-radius:8px}
+.star[aria-pressed="true"]{background:var(--hl);color:var(--ink)}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media (max-width:480px){.tiles{grid-template-columns:1fr}}
+.tile{border:2px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:2px}
+.tile .lab{font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.tile .val{font:800 30px/1.1 var(--display);font-variant-numeric:tabular-nums}
+.tile .det{font-size:14px;color:var(--muted)}
+.tbl{overflow-x:auto}
+.tbl table{width:100%;min-width:0;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:15px}
+.tbl th{text-align:left;font-size:13px;color:var(--muted);font-weight:700;padding:6px 8px;border-bottom:2px solid var(--line)}
+.tbl td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+.tbl tr:has(+ tr td[colspan]) td{border-bottom:0}
+.tbl td:first-child:not([colspan]){white-space:nowrap}
+.tbl td.n,.tbl th.n{text-align:right}
+.head p.who{margin:6px 0 0;font-size:14px;color:var(--muted);text-transform:none;letter-spacing:0}
+.who a,.who button{color:var(--blue);background:none;border:0;padding:0;font:inherit;text-decoration:underline;cursor:pointer}
+.status{margin:-6px 0 0;font-size:15px;color:var(--muted);font-variant-numeric:tabular-nums}
+.status b{color:var(--ink)}
+.savenote{margin:-10px 0 0;font-size:13px;color:var(--muted)}
+.savenote.saved,.savenote.ready{color:var(--good)}
+.savenote.error{color:var(--bad)}
+.src{font-size:13px;color:var(--muted);margin:0}
+#m-progress[aria-pressed="true"]{background:var(--blue);color:var(--surface)}
+footer{font-size:13px;color:var(--muted);text-align:center}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+
+.wrap{max-width:860px}
+.back{color:var(--blue);font-weight:700}
+.kinds{display:flex;gap:8px;flex-wrap:wrap}.kinds a{flex:1 1 200px;text-align:center;text-decoration:none;font:700 17px/1.2 var(--display);border:2px solid var(--line);border-radius:12px;padding:10px 12px;color:var(--ink);background:var(--surface)}.kinds a.on{border-color:var(--blue);background:var(--blue);color:var(--surface)}
+.plist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.plist button{font:inherit;color:inherit;text-align:left;width:100%;cursor:pointer;background:var(--surface);border:2px solid var(--line);border-radius:12px;padding:11px 14px;display:flex;flex-wrap:wrap;gap:2px 12px;justify-content:space-between;align-items:center}.plist button:hover{border-color:var(--blue)}
+.plist b{font:700 18px/1.2 var(--display)}.plist span{font-size:15px;color:var(--muted)}.plist .do{color:var(--blue);font-weight:700}.plist .ok{color:var(--good);font-weight:700}.plist i{flex:0 0 100%;font-style:normal;font-size:14px;color:var(--muted)}
+.dir{display:flex;justify-content:space-between;gap:12px;margin:0;font-weight:700}.dir span{white-space:nowrap}
+.pg p{margin:0 0 14px;text-indent:1.5em;line-height:2.6;font-size:18px}.pg.ed p{line-height:1.7}.pg p.sh{text-indent:0}
+.it{display:inline-block;text-indent:0;text-align:center;vertical-align:bottom;margin:4px 3px 0}.it small{font-weight:700;font-size:13px;color:var(--muted)}
+.it input{font:700 17px var(--body);color:var(--ink);background:var(--paper);border:2px solid var(--line);border-radius:7px;padding:5px 7px;width:172px;max-width:100%;text-align:center;box-sizing:border-box}.cl .it input{border-width:0 0 2px;border-radius:5px 5px 0 0;width:134px}.cl .it small{display:block;line-height:1.1}
+.it u{display:block;line-height:1.4;text-underline-offset:3px;font-weight:700}
+.it.y input{background:var(--good-soft);border-color:var(--good);color:var(--good)}.it.n input{background:var(--bad-soft);border-color:var(--bad);color:var(--bad)}
+.res ol{list-style:none;margin:0;padding:0}.res li{padding:10px 0;border-top:1px solid var(--line)}.res .mut{color:var(--muted);font-size:15px}.g{color:var(--good)}.b{color:var(--bad)}
+.was{display:inline-block;font-size:14px;font-weight:700;background:var(--bad-soft);color:var(--bad);border-radius:6px;padding:1px 8px}
+.lk{font:inherit;font-size:15px;color:var(--muted);background:none;border:0;padding:4px 0;text-decoration:underline;cursor:pointer}
+h2{margin:0;font:700 22px/1.2 var(--display)}#msg{color:var(--bad);font-size:16px}
+@media(max-width:480px){.it input{width:132px}.cl .it input{width:116px}.card{padding:16px 13px}}
+</style></head><body>
+<div class="wrap">
+  <header class="head"><div class="chbox" aria-hidden="true">P</div><div style="min-width:0"><h1 id="title">Whole passages</h1><p id="sub">From your papers, done like the real exam</p></div></header>
+  <div class="rule" id="rule"><a class="back" href="index.html">← Home</a></div>
+  <nav class="kinds" id="kinds" aria-label="Kind of passage"></nav>
+  <p class="savenote checking" id="saveNote"></p>
+  <main id="app"><p>Loading the passages…</p></main>
+  <div id="stage" hidden></div>
+</div>
+<script src="login.js"></script>
+<script src="flag.js"></script>
+<script>
+const CHAPTER={num:30101,key:"passages"},mode="quiz";
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const SUPA={url:"https://yezqrwjtwwhnuawmjeod.supabase.co",key:"sb_publishable_HTl05cHUNd1LJ_-ai8GaAw_oXjk-NCT"};
+const HOSTED=!(window.claude&&window.claude.use);
+const LEARNER=(window.FAMILY||{}).name||"";   // from the Google sign-in (login.js)
+function supaDB(learner){
+  const H={"Content-Type":"application/json"};
+  const base=SUPA.url+"/rest/v1/vocab_progress";
+  const q=(kind,key)=>`?learner=eq.${encodeURIComponent(learner)}&chapter=eq.${CHAPTER.num}&kind=eq.${kind}`+(key!=null?`&key=eq.${encodeURIComponent(key)}`:"");
+  const fail=async r=>{let m="";try{m=(await r.json()).message||""}catch(e){}return {code:"error "+r.status,message:m}};
+  return {
+    doc(p){const i=p.indexOf("/"),kind=p.slice(0,i),key=p.slice(i+1);return {
+      async set(data){const r=await FAMILY.fetch(base+"?on_conflict=learner,chapter,kind,key",{method:"POST",headers:{...H,"Prefer":"resolution=merge-duplicates,return=minimal"},body:JSON.stringify({learner,chapter:CHAPTER.num,kind,key,data,updated_at:new Date().toISOString()})});if(!r.ok)throw await fail(r)},
+      async get(){const r=await FAMILY.fetch(base+q(kind,key)+"&select=data",{headers:H});if(!r.ok)throw await fail(r);const j=await r.json();return {exists:j.length>0,data:()=>j[0]&&j[0].data}}
+    }},
+    collection(kind){return {onSnapshot(next,err){
+      const load=async()=>{try{const r=await FAMILY.fetch(base+q(kind)+"&select=data",{headers:H});if(!r.ok)throw await fail(r);const j=await r.json();next({docs:j.map(x=>({data:()=>x.data})),metadata:{fromCache:false}})}catch(e){err&&err(e)}};
+      load();const iv=setInterval(load,60000);return ()=>clearInterval(iv)}}}
+  };
+}
+
+const wNorm=s=>String(s).toLowerCase().replace(/[‘’]/g,"'").replace(/[.,!?;:“”"]/g,"").replace(/\s+/g," ").trim();
+const wDist=(a,b)=>{let p=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const c=[i];for(let j=1;j<=b.length;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]!==b[j-1]));p=c}return p[b.length]};
+function wHint(e,t){
+  const x=wNorm(t),u=(/\{([^}]+)\}/.exec(e.sentence)||[])[1],L=e.tw.map(wNorm),a=L.reduce((m,y)=>wDist(x,y)<wDist(x,m)?y:m),d=wDist(x,a),n=a.length,first=wNorm(e.syn);
+  const wc=first.split(" ").length,about=`${wc>1?`It has ${wc} words`:`It has ${first.length} letters`} and starts with “${first[0]}”.`;
+  if(u&&x===wNorm(u))return "That is the word in the sentence. It has a mistake, so change it. "+about;
+  if(n<4||d>Math.max(1,Math.min(4,Math.floor(n/3))))return (e.qk==="spell"?"That is not the word. ":"That is not the word we want here. ")+about;
+  const sq=s=>s.replace(/(.)\1+/g,"$1"),same=[...x].sort().join("")===[...a].sort().join(""),k=x.length-n;let p=0;while(p<x.length&&x[p]===a[p])p++;
+  const what=sq(x)===sq(a)?"Check the double letters.":same?"You have the right letters, but some are in the wrong order.":k<0?`${-k===1?"A letter is":-k+" letters are"} missing.`:k>0?`There ${k===1?"is one letter":`are ${k} letters`} too many.`:d===1?"One letter is wrong.":`${d} letters are wrong.`;
+  return "Very close! "+what+(p>1&&p<n?` The beginning “${a.slice(0,p)}” is right.`:"")}
+
+/* ---------- progress ----------
+   seen[key]: one for each question, like the other pages (right = right on the first try). tricky: the last first try was wrong. p[id]: the last 5 times he did the passage */
+const LKEY="passages-learner-"+LEARNER.toLowerCase(),DKEY="passages-draft-"+LEARNER.toLowerCase(),DAY=864e5,REDO=3*DAY;
+let L={seen:{},tricky:[],p:{},updatedAt:0},learnerDirty=false;
+const read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}},put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const loadL=()=>{const s=read(LKEY,null);if(s&&s.seen)L=s};loadL();
+const pack=()=>({items:Object.entries(L.seen).map(([k,v])=>({k,n:v.n,o:v.ok,s:v.streak,t:v.last})),tricky:L.tricky,p:L.p,rv:1,updatedAt:L.updatedAt||Date.now()});
+/* another device: for each question and passage, keep the newer one */
+function merge(r){const T=new Set(L.tricky),RT=new Set(r.tricky||[]);let here=false;
+  (r.items||[]).forEach(i=>{const a=L.seen[i.k];if(!a||a.last<i.t){L.seen[i.k]={n:i.n,ok:i.o,streak:i.s,last:i.t};RT.has(i.k)?T.add(i.k):T.delete(i.k)}else if(a.last>i.t)here=true});
+  const has=new Set((r.items||[]).map(i=>i.k));if(Object.keys(L.seen).some(k=>!has.has(k)))here=true;
+  for(const id in r.p||{}){const m={};(r.p[id].concat(L.p[id]||[])).forEach(x=>m[x.t]=x);L.p[id]=Object.keys(m).sort().map(t=>m[t]).slice(-5)}
+  L.tricky=[...T];L.updatedAt=Math.max(L.updatedAt||0,r.updatedAt||0);put(LKEY,L);if(here)learnerDirty=true}
+/* ---------- usage tracking ---------- */
+const UKEY=CHAPTER.key+"-usage"+(HOSTED&&LEARNER?"-"+LEARNER.toLowerCase():"");
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+let U={days:{}};try{U=JSON.parse(localStorage.getItem(UKEY)||'{"days":{}}')}catch(e){}
+let DEV="";try{DEV=localStorage.getItem("vocab-device")||"";if(!DEV){DEV=Math.random().toString(36).slice(2,10);localStorage.setItem("vocab-device",DEV)}}catch(e){DEV=Math.random().toString(36).slice(2,10)}
+const loadU=()=>{try{const x=JSON.parse(localStorage.getItem(UKEY)||"null");if(x&&x.days)U=x}catch(e){}};
+/* re-read before every change, so two open tabs add to each other instead of overwriting */
+const day=(k=today())=>{loadU();return U.days[k]||(U.days[k]={questions:0,correct:0,cards:0,quizzes:0,seconds:0,missed:[]})};
+const saveU=()=>{try{localStorage.setItem(UKEY,JSON.stringify(U))}catch(e){}};
+let DB=null,dirty=false,writing=false,REMOTE=null,remoteState="loading";
+const track={
+  q(ok,word){const d=day();d.questions++;const tq=d.tq||(d.tq={});tq[mode]=(tq[mode]||0)+1;if(ok)d.correct++;else if(!d.missed.includes(word)){d.missed.push(word);if(d.missed.length>60)d.missed.shift()}saveU();dirty=true;scheduleSave()},
+  card(){day().cards++;saveU();dirty=true;scheduleSave()},
+  flip(){if(F.fc)return;F.fc=true;const d=day();d.flips=(d.flips||0)+1;saveU();dirty=true;scheduleSave()},
+  quiz(){day().quizzes++;saveU();dirty=true;flush()}
+};
+/* ---------- time ----------
+   Active time: the page is on screen and was tapped/scrolled/typed on within the idle limit.
+   On-screen time: the page is on screen at all. Both are worked out from timestamps, so a
+   browser that runs timers late cannot lose time. Each visit is logged as a session. */
+const IDLE=()=>90000, SESS_GAP=600000, STEP_MAX=120000;
+const TAB=Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const r1=x=>Math.round(x*10)/10;
+let lastAct=Date.now(),lastT=Date.now(),onScreen=document.visibilityState==="visible",sess=null,sessN=0;
+function accrue(){
+  const now=Date.now(),from=lastT;lastT=now;
+  if(!onScreen||now<=from)return;
+  const step=now-from;if(step>STEP_MAX)return; // page was frozen (device asleep): count nothing
+  const act=Math.max(0,Math.min(now,lastAct+IDLE())-from)/1000,vis=step/1000;
+  if(!sess||from-sess.b>SESS_GAP)sess={id:TAB+"-"+(++sessN),a:from,b:now};else sess.b=now;
+  const d=day();
+  d.seconds=r1((d.seconds||0)+act);d.vis=r1((d.vis||0)+vis);
+  const t=d.tabs||(d.tabs={});t[mode]=r1((t[mode]||0)+act);
+  const ss=d.sess||(d.sess=[]);let e=ss.find(x=>x.id===sess.id);
+  if(!e){e={id:sess.id,a:sess.a,b:now,act:0,vis:0};ss.push(e);if(ss.length>40)ss.shift()}
+  e.b=now;e.act=r1(e.act+act);e.vis=r1(e.vis+vis);
+  saveU();dirty=true;
+}
+["pointerdown","keydown","scroll"].forEach(ev=>addEventListener(ev,()=>{accrue();lastAct=Date.now()},{passive:true,capture:true}));
+setInterval(accrue,5000);
+let saveState="checking",saveErr="",savedAt=null,pendingSave=false,saveTimer=null;
+function saveNote(){const el=document.getElementById("saveNote");if(!el)return;
+  const t=savedAt?savedAt.toLocaleTimeString("en-SG",{hour:"numeric",minute:"2-digit"}):"";
+  el.className="savenote "+saveState;
+  el.textContent=saveState==="checking"?"Checking where progress is saved…"
+    :saveState==="local"?(HOSTED?"Progress is saved on this device only.":"Not signed in to Claude: progress is saved on this device only.")
+    :saveState==="saving"?(HOSTED?`Saving progress for ${LEARNER}…`:"Saving progress to your account…")
+    :saveState==="saved"?`Progress saved ${HOSTED?"online for "+LEARNER:"to your account"}${t?" at "+t:""}.`
+    :saveState==="ready"?(HOSTED?`Practising as ${LEARNER}: progress is saved online.`:"Signed in: progress will be saved to your account.")
+    :`Couldn’t save to your account (${saveErr}). Progress is kept on this device for now; it will retry.${HOSTED?"":" If the page says “Can view” at the top, ask for edit access."}`}
+function scheduleSave(){if(!DB)return;clearTimeout(saveTimer);saveTimer=setTimeout(flush,1200)}
+const writeDay=(k,d)=>DB.doc("usage/"+k+"_"+DEV).set({date:k,device:DEV,chapter:CHAPTER.num,questions:d.questions,correct:d.correct,cards:d.cards,quizzes:d.quizzes,seconds:d.seconds,vis:d.vis||0,sess:(d.sess||[]).map(({a,b,act,vis})=>({a,b,act,vis})),tabs:d.tabs||{},tq:d.tq||{},flips:d.flips||0,missed:(d.missed||[]).slice(-60),updatedAt:new Date().toISOString()});
+/* earlier days (last 7) that were never confirmed as saved online */
+const unsentDays=()=>{loadU();const t=today(),lim=new Date(Date.now()-7*864e5).toISOString().slice(0,10);return Object.keys(U.days).filter(k=>k<t&&k>=lim&&!(U.synced&&U.synced[k]))};
+async function flush(){
+  if(!DB)return;
+  if(writing){pendingSave=true;return}
+  if(!learnerDirty&&!dirty)return;
+  writing=true;pendingSave=false;saveState="saving";saveNote();
+  const errs=[];
+  if(dirty){dirty=false;const k=today();
+    try{await writeDay(k,day(k))}
+    catch(e){dirty=true;errs.push("daily record: "+((e&&(e.code||e.message))||"unknown"))}}
+  for(const k of unsentDays()){try{await writeDay(k,day(k));loadU();(U.synced||(U.synced={}))[k]=1;saveU()}catch(e){}}
+  if(learnerDirty){learnerDirty=false;loadL();
+    try{await DB.doc("learner/main").set(pack())}
+    catch(e){learnerDirty=true;errs.push("word progress: "+((e&&(e.code||e.message))||"unknown"))}}
+  if(errs.length){saveState="error";saveErr=errs.join("; ");setTimeout(flush,15000)}
+  else{saveState="saved";savedAt=new Date();saveErr=""}
+  writing=false;saveNote();
+  if(pendingSave)flush();
+}
+document.addEventListener("visibilitychange",()=>{accrue();onScreen=document.visibilityState==="visible";lastT=Date.now();if(onScreen)lastAct=Date.now();else flush()});
+addEventListener("pagehide",()=>{accrue();flush()});
+
+/* ---------- the page ---------- */
+let P=[],cur=null,tries={},stage=0;
+const KIND={ed:"Editing",cl:"Cloze"},KEYOF=(p,n)=>`${p.src} ${p.exam} Q${n}|${p.q[n].a[0]}`,nums=p=>Object.keys(p.q);
+const good=(p,n,t)=>p.q[n].a.some(a=>wNorm(a)===wNorm(t)),paperOk=p=>nums(p).filter(n=>!/wrong|blank/.test(p.q[n].st||"")).length;
+const date=t=>new Date(t).toLocaleDateString("en-SG",{day:"numeric",month:"short"});
+const drafts=()=>read(DKEY,{}),setDraft=(id,d)=>{const D=drafts();if(d)D[id]=d;else delete D[id];put(DKEY,D)};
+/* again = some wrong last time, and at least 3 days ago */
+function state(p){const h=L.p[p.id]||[],l=h[h.length-1];if(drafts()[p.id])return ["go","Carry on",0];if(!l)return ["new","Not done yet",2];return l.s<l.of&&Date.now()-l.t>REDO?["again","Do it again",1]:["done","",3]}
+function kindNav(k){$("#kinds").innerHTML=Object.entries({ed:"Editing",cl:"Comprehension Cloze"}).map(([c,t])=>{const A=P.filter(p=>p.kind===KIND[c]);return `<a href="#${c}"${c===k?' class="on" aria-current="page"':""}>${t} · ${A.filter(p=>(L.p[p.id]||[]).length).length} of ${A.length} done</a>`}).join("")}
+function list(k){
+  cur=null;kindNav(k);$("#kinds").hidden=false;$("#title").textContent="Whole passages";$("#sub").textContent="From your papers, done like the real exam";
+  const A=P.filter(p=>p.kind===KIND[k]),next=A.slice().sort((a,b)=>state(a)[2]-state(b)[2])[0],s=next&&state(next);
+  $("#app").innerHTML=`<div class="card"><p style="margin:0">Do the whole passage, then check it once. You get one more try for the wrong ones. Only the first try counts, as in the exam.</p>
+    ${s&&s[0]!=="done"?`<div class="row"><button class="btn" data-p="${next.id}">${s[0]==="go"?"Carry on":s[0]==="again"?"Do again":"Next passage"}: ${esc(next.src)} →</button></div>`:`<p style="margin:0"><b>You have done them all.</b> The ones with mistakes come back after 3 days.</p>`}
+    <ul class="plist">${A.map(p=>{const h=L.p[p.id]||[],l=h[h.length-1],t=state(p),n=nums(p).length;return `<li><button data-p="${p.id}"><b>${esc(p.src)}</b><span class="${t[0]==="done"?l.s===l.of?"ok":"":"do"}">${l?`${l.s} of ${l.of} on ${date(l.t)}${t[1]?" · ":""}`:""}${t[1]}</span><i>${esc(p.exam)} · in your paper: ${paperOk(p)} of ${n}</i></button></li>`}).join("")}</ul></div>`}
+const box=n=>$("#q"+n);
+function open(p){
+  cur=p;const k=p.kind==="Editing"?"ed":"cl",N=nums(p),d=drafts()[p.id];tries=d&&d.tries||{};stage=d&&d.stage||0;
+  $("#kinds").hidden=true;$("#title").textContent=p.src;$("#sub").textContent=`${p.exam} · ${k==="ed"?"Editing":"Comprehension Cloze"}`;
+  $("#app").innerHTML=`<div class="card"><p class="dir">${esc(p.dir)}<span>(${N.length} marks)</span></p>
+    <div class="pg ${k}">${p.text.map(t=>`<p${t.length<30?' class="sh"':""}>`+esc(t).replace(/\[\[(\d+)\]\]([.,!?;]*)/g,(_,n,pc)=>{const q=p.q[n],inp=`<input id="q${n}" type="text" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" maxlength="40" aria-label="Question ${n}${q.u?", "+esc(q.u):""}">`;
+      return q.u?`<span class="it" id="i${n}"><small>(${n})</small> ${inp}<u>${esc(q.u)}${pc?`<span style="display:inline-block">${pc}</span>`:""}</u></span>`:`<span class="it" id="i${n}">${inp}<small>(${n})</small></span>${pc}`})+"</p>").join("")}</div>
+    <div class="row" id="acts"><button class="btn" id="go">Check my answers</button><button class="btn ghost" id="bk">Back to the list</button><span id="msg" role="status"></span></div></div><div id="out"></div>`;
+  const I=N.map(box),keep=()=>setDraft(p.id,{v:Object.fromEntries(N.map(n=>[n,box(n).value])),tries,stage});
+  I.forEach((x,j)=>{let was=x.value=d&&d.v[N[j]]||"";
+    x.oninput=()=>{if(x.value.length-was.length>2){x.value=was;$("#msg").textContent="Please type it yourself, letter by letter.";return}was=x.value;$("#msg").textContent="";delete $("#go").dataset.sure;keep()};
+    x.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();const y=I.slice(j+1).find(z=>!z.readOnly);y?y.focus():$("#go").focus()}}});
+  $("#go").onclick=check;$("#bk").onclick=()=>{location.hash=k};
+  if(stage)second();scrollTo(0,0)}
+const mark=()=>nums(cur).forEach(n=>{const T=tries[n]||[],y=T.length&&good(cur,n,T[T.length-1]);$("#i"+n).className="it "+(y?"y":"n");if(y){box(n).value=T[T.length-1];box(n).readOnly=true}});
+function check(){
+  const p=cur,N=nums(p),left=N.filter(n=>!box(n).readOnly),empty=left.filter(n=>!box(n).value.trim());
+  if(empty.length&&!$("#go").dataset.sure){$("#msg").textContent=`${empty.length>1?"Questions":"Question"} ${empty.join(", ")} ${empty.length>1?"are":"is"} empty. Always write your best guess. Tap again to check anyway.`;$("#go").dataset.sure=1;return}
+  delete $("#go").dataset.sure;$("#msg").textContent="";
+  left.forEach(n=>(tries[n]=tries[n]||[]).push(box(n).value.trim()));mark();
+  if(!stage)saveTry(p);
+  if(!stage&&N.some(n=>!box(n).readOnly)){stage=1;setDraft(p.id,{v:Object.fromEntries(N.map(n=>[n,box(n).value])),tries,stage});second();const b=N.find(n=>!box(n).readOnly);box(b).focus({preventScroll:true});$("#out").scrollIntoView({block:"nearest"});return}
+  finish()}
+function saveTry(p){   // the first try is what counts, so it is saved at once
+  loadL();const N=nums(p),T=new Set(L.tricky),now=Date.now();let s=0;
+  N.forEach(n=>{const k=KEYOF(p,n),ok=good(p,n,tries[n][0]),x=L.seen[k]||(L.seen[k]={n:0,ok:0,streak:0,last:0});x.n++;x.last=now;if(ok){x.ok++;x.streak++;T.delete(k);s++}else{x.streak=0;T.add(k)}track.q(ok,`${p.src} Q${n} ${p.q[n].a[0]}`)});
+  (L.p[p.id]=L.p[p.id]||[]).push({t:now,s,of:N.length,w:Object.fromEntries(N.filter(n=>!good(p,n,tries[n][0])).map(n=>[n,[tries[n][0]]]))});L.p[p.id]=L.p[p.id].slice(-5);
+  L.tricky=[...T];L.updatedAt=now;put(LKEY,L);learnerDirty=true;scheduleSave()}
+function second(){const p=cur,N=nums(p),bad=N.filter(n=>!good(p,n,tries[n][0]));mark();$("#go").textContent="Check again";
+  $("#out").innerHTML=`<div class="card res" style="margin-top:14px"><h2>First try: ${N.length-bad.length} of ${N.length}</h2><p style="margin:0">Change the red ones. You have one more try.</p><ol>${bad.map(n=>{const q=p.q[n],t=tries[n][0];return `<li><b>(${n})</b> ${esc(t?wHint({sentence:q.u?`{${q.u}}`:"",tw:q.a,syn:q.a[0],qk:"gram"},t):"You left this one empty.")}</li>`}).join("")}</ol></div>`}
+function finish(){
+  const p=cur,N=nums(p),f=n=>good(p,n,tries[n][0]),first=N.filter(f).length,H=N.filter(n=>/wrong|blank/.test(p.q[n].st||"")),H2=H.filter(f);
+  N.forEach(n=>box(n).readOnly=true);$("#acts").hidden=true;setDraft(p.id,null);
+  loadL();const h=L.p[p.id],l=h&&h[h.length-1];if(l){for(const n in l.w)if(tries[n][1]!=null)l.w[n]=tries[n].slice(0,2);L.updatedAt=Date.now();put(LKEY,L);learnerDirty=true;track.quiz()}
+  const look=N.filter(n=>!f(n)||p.q[n].st),rest=N.filter(n=>!look.includes(n));
+  const li=n=>{const q=p.q[n],T=tries[n],was=q.st==="blank"?"In your paper you left this one empty":q.his?q.st==="fixed"||q.st==="changed"?`In your paper you first wrote: ${q.his}`:`In your paper: ${q.his}`:q.st==="fixed"?"In your paper you corrected this word":"";
+    return `<li><b>(${n})</b> <b class="g">${esc(q.a[0])}</b> ${f(n)?'<b class="g">✓</b>':T.filter(t=>!good(p,n,t)).map(t=>`<span class="b">✗ ${esc(t||"empty")}</span>`).join(" ")}${q.a.length>1?`<br><span class="mut">Also right: ${q.a.slice(1).map(esc).join(", ")}</span>`:""}<br>${esc(q.x)}${was?`<br><span class="was">${esc(was)}</span>`:""}${f(n)?"":`<br><button type="button" class="lk" data-flag="${n}">🚩 Is this answer wrong? Flag it</button><div></div>`}</li>`};
+  $("#out").innerHTML=`<div class="card res" style="margin-top:14px"><h2>${first} of ${N.length} on your first try</h2><p style="margin:0">In your paper you got ${paperOk(p)} of ${N.length}.${H.length?` Of the ${H.length} that you got wrong there, you now got ${H2.length} right on your first try.`:""}</p>
+    ${look.length?`<ol>${look.map(li).join("")}</ol>`:""}${rest.length?`<details><summary>Show the other ${rest.length} answers</summary><ol>${rest.map(li).join("")}</ol></details>`:""}
+    <div class="row"><button class="btn" id="fin">Back to the list</button></div></div>`;
+  $("#fin").onclick=()=>{location.hash=p.kind==="Editing"?"ed":"cl"};$("#out").scrollIntoView({block:"start"})}
+/* flag.js reads the question from #stage and the explanation from #fb, so build both for the chosen question */
+document.addEventListener("click",ev=>{
+  const a=ev.target.closest("[data-p]"),f=ev.target.closest("[data-flag]");
+  if(a){location.hash="p="+a.dataset.p;return}
+  if(!f||!window.flagQ)return;
+  const p=cur,n=f.dataset.flag,q=p.q[n],old=$("#fb");if(old)old.remove();
+  const para=p.text.find(t=>t.includes(`[[${n}]]`)),sent=(para.match(/[^.!?]*\[\[\d+\]\][^.!?]*[.!?]?/g)||[para]).find(s=>s.includes(`[[${n}]]`))||para;
+  const fill=s=>s.replace(/\[\[(\d+)\]\]/g,(_,m)=>m===n?q.u?`{${q.u}}`:"______":p.q[m].a[0]).trim();
+  $("#stage").innerHTML=`<p class="qtag">${esc(p.src)} · ${esc(p.exam)} · ${esc(p.kind)} · Q${n}</p><p class="sentence">${esc(fill(sent))}</p><div id="wbox"><p class="mytext">${esc(tries[n].filter(Boolean).join(" → ")||"(empty)")}</p></div>`;
+  $("#stage").hidden=false;const d=document.createElement("div");d.id="fb";d.innerHTML=`<p>${esc(q.x)}</p>`;f.nextElementSibling.appendChild(d);
+  flagQ({key:KEYOF(p,n),syn:q.a.join(" / ")},CHAPTER);d.firstElementChild.hidden=true;$("#stage").hidden=true;const b=$("#flagBtn");if(b)b.click();f.hidden=true});
+function route(){const h=location.hash.slice(1),m=/^p=(.+)$/.exec(h),p=m&&P.find(x=>x.id===m[1]);p?open(p):list(h==="cl"?"cl":"ed")}
+addEventListener("hashchange",()=>{if(P.length)route()});
+async function start(){
+  if(!LEARNER)return;   // login.js shows the sign-in screen
+  try{const r=await FAMILY.fetch(SUPA.url+"/storage/v1/object/authenticated/papers/passages.json",{cache:"no-cache"});if(!r.ok)throw new Error("error "+r.status);P=(await r.json()).passages}
+  catch(e){$("#app").innerHTML=`<div class="card"><p style="margin:0"><b>The passages did not load</b> (${esc(e.message)}). Check the connection.</p><div class="row"><button class="btn" id="re">Try again</button></div></div>`;$("#re").onclick=()=>{$("#app").innerHTML="<p>Loading the passages…</p>";start()};return}
+  route();DB=DB||supaDB(LEARNER);saveState="ready";saveNote();
+  try{const s=await DB.doc("learner/main").get();if(s.exists)merge(s.data());else if(L.updatedAt)learnerDirty=true;if(!cur)route()}catch(e){}
+  const d=day();if(d.questions||d.seconds)dirty=true;flush()}
+start();
+</script></body></html>

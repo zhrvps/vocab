@@ -187,10 +187,10 @@ const CH=[
   {n:20019,label:"PV S19",t:"Phrasal Verbs · Set 19 (sweep up – throw up)",f:"pv-19.html",total:34,u:"meanings"},
   {n:20020,label:"PV S20",t:"Phrasal Verbs · Set 20 (tick off – wander off)",f:"pv-20.html",total:33,u:"meanings"},
   {n:20021,label:"PV S21",t:"Phrasal Verbs · Set 21 (warm up – zoom off)",f:"pv-21.html",total:33,u:"meanings"}/*PV-END*//*PP-START*/,
-  {n:30001,g:"M",label:"M1",t:"M1 · P6 Prelim 2025",f:"pp-01.html",total:86,u:"questions"},
-  {n:30008,g:"M",label:"M2",t:"M2 · P5 End-of-Year 2025",f:"pp-08.html",total:89,u:"questions"},
-  {n:30009,g:"M",label:"M3",t:"M3 · P5 Tests & Practice 2024",f:"pp-09.html",total:76,u:"questions"},
-  {n:30010,g:"M",label:"M4",t:"M4 · P5 Tests & Practice 2025",f:"pp-10.html",total:83,u:"questions"},
+  {n:30001,g:"M",label:"M1",t:"M1 · P6 Prelim 2025",f:"pp-01.html",total:47,u:"questions"},
+  {n:30008,g:"M",label:"M2",t:"M2 · P5 End-of-Year 2025",f:"pp-08.html",total:74,u:"questions"},
+  {n:30009,g:"M",label:"M3",t:"M3 · P5 Tests & Practice 2024",f:"pp-09.html",total:59,u:"questions"},
+  {n:30010,g:"M",label:"M4",t:"M4 · P5 Tests & Practice 2025",f:"pp-10.html",total:69,u:"questions"},
   {n:30002,g:"S",label:"S1",t:"S1 · Subject–Verb Agreement & Question Tags",f:"pp-02.html",total:32,u:"questions"},
   {n:30003,g:"S",label:"S2",t:"S2 · Spelling for Editing",f:"pp-03.html",total:3,u:"questions"},
   {n:30004,g:"S",label:"S3",t:"S3 · Synthesis: Reported Speech & Passive",f:"pp-04.html",total:20,u:"questions"},
@@ -212,13 +212,13 @@ function row(c,s){
   return `<li><a class="ch" href="${c.f}"><span class="num"${String(short).length>3?` style="font-size:18px"`:""}>${short}</span><span><span class="name">${esc(name)}</span><br><span class="meta">${line}</span></span><span class="go">Practise →</span>${s?`<span class="bar"><i style="width:${pct}%"></i></span>`:""}</a></li>`;
 }
 const TOPIC_G="Practise by Topic", REVIEW_T="Questions from your papers";   // REVIEW_T: another name in the review box, so that the two are not mixed up (parent agreed)
-function topicCard(name,href,total,s,all){const seen=s?s.seen:0;   // small cards, as on the science site (parent's request)
-  return `<li${all?' class="all"':""}><a class="tp" href="${href}"><b>${esc(name)}</b><span class="meta">${seen?`${seen} of ${total} seen${s.tricky?` · ${s.tricky} tricky`:""}`:`${total} questions`}${all?" · like a real exam":""}</span><span class="gbar"><i style="width:${Math.round(seen/total*100)}%"></i></span></a></li>`}
+function topicCard(name,href,total,s,all){const W=TOPICS.whole[name],seen=s?s.seen:0;   // small cards, as on the science site (parent's request)
+  return `<li${all?' class="all"':""}><a class="tp" href="${href}"><b>${esc(name)}</b><span class="meta">${W?`${s&&s.p.size?`${s.p.size} of ${W} done`:`${W} passages`}${s&&s.tricky?` · ${s.tricky} to redo`:""}`:seen?`${seen} of ${total} seen${s.tricky?` · ${s.tricky} tricky`:""}`:`${total} questions`}${all?" · like a real exam":""}</span><span class="gbar"><i style="width:${Math.round(seen/total*100)}%"></i></span></a></li>`}
 function topicBox(stats){
-  const T=TOPICS,R=stats&&stats.topics,all=T.total.reduce((a,b)=>a+b,0),sum=R&&R.reduce((a,r)=>({seen:a.seen+r.seen,tricky:a.tricky+r.tricky,n:a.n+r.n,o:a.o+r.o}),{seen:0,tricky:0,n:0,o:0});
+  const T=TOPICS,R=stats&&stats.topics,all=T.total.reduce((a,b)=>a+b,0),mixed=T.total.reduce((a,b,i)=>a+(T.topics[i] in T.whole?0:b),0),sum=R&&R.reduce((a,r)=>({seen:a.seen+r.seen,tricky:a.tricky+r.tricky,n:a.n+r.n,o:a.o+r.o}),{seen:0,tricky:0,n:0,o:0});
   const sec=stats?[T.chapter,...T.parts].reduce((a,c)=>a+((stats[c]||{}).seconds||0),0):0,open=TOPIC_G in OPEN?OPEN[TOPIC_G]:true;
   return `<details class="grp" data-g="${TOPIC_G}"${open?" open":""}><summary><span class="gname">${TOPIC_G}</span><span class="meta">${T.topics.length} topics · ${all} questions${sum?` · ${fmt(sec)}${sum.n?` · ${Math.round(sum.o/sum.n*100)}% right`:""}`:""}</span>${sum?`<span class="gbar"><i style="width:${Math.round(sum.seen/all*100)}%"></i></span>`:""}</summary>
-    <ul class="tps">${topicCard("All topics mixed","topic.html#all",all,sum,true)}</ul>${T.groups.map(([g,L])=>`<p class="tg">${esc(g)}</p><ul class="tps">${L.map(x=>{const i=T.topics.indexOf(x);return topicCard(x,"topic.html#t="+T.slug(x),T.total[i],R&&R[i])}).join("")}</ul>`).join("")}</details>`}
+    <ul class="tps">${topicCard("All topics mixed","topic.html#all",mixed,R&&R.reduce((a,r,i)=>T.topics[i] in T.whole?a:{seen:a.seen+r.seen,tricky:a.tricky+r.tricky},{seen:0,tricky:0}),true)}</ul>${T.groups.map(([g,L])=>`<p class="tg">${esc(g)}</p><ul class="tps">${L.map(x=>{const i=T.topics.indexOf(x);return topicCard(x,T.href(x),T.total[i],R&&R[i])}).join("")}</ul>`).join("")}</details>`}
 function render(stats){
   const groups=[];CH.filter(c=>SHOW_SETS||!c.g).forEach(c=>{const g=groupOf(c);let G=groups.find(x=>x.g===g);if(!G)groups.push(G={g,items:[]});G.items.push(c)});
   $("#main").innerHTML=reviewBox(stats)+topicBox(stats)+groups.map(G=>{
