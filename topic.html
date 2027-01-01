@@ -393,10 +393,11 @@ const isW=e=>!!e.kw,isSyn=e=>e.qk==="syn";
 const synSame=(a,b)=>{const n=s=>s.replace(/[‘’]/g,"'").replace(/[“”]/g,'"').replace(/\s+/g," ").trim();return n(a)===n(b)};
 const wkey=k=>{let h=5381;for(const c of k)h=(h*33^c.charCodeAt(0))>>>0;return "w-"+h.toString(36)};   // same rule as wkey() in pp.py
 async function aiMark(e,t){
-  const r=await FAMILY.fetch(SUPA.url+"/functions/v1/english-mark",{method:"POST",signal:AbortSignal.timeout(30000),headers:{"Content-Type":"application/json"},body:JSON.stringify({k:wkey(e.key),t})});
+  const c=new AbortController(),tm=setTimeout(()=>c.abort(),30000);   // not AbortSignal.timeout: his iPad (iOS 14) does not have it
+  try{const r=await FAMILY.fetch(SUPA.url+"/functions/v1/english-mark",{method:"POST",signal:c.signal,headers:{"Content-Type":"application/json"},body:JSON.stringify({k:wkey(e.key),t})});
   if(!r.ok)throw new Error("error "+r.status);
   const m=await r.json();if(!Array.isArray(m.points)||m.points.length!==e.kw.length)throw new Error("points");
-  return m}
+  return m}finally{clearTimeout(tm)}}
 const AIR={yes:["✓","Good"],partly:["~","Partly there"],no:["✗","Missing"]};
 function aiPoints(e,m,open){return `<ul class="aip">${m.points.map((p,i)=>`<li class="${p.r}"><span class="ic" aria-hidden="true">${AIR[p.r][0]}</span><span><b>${open?esc(e.kw[i]):`${isSyn(e)?e.kw[i].split(":")[0]+": ":e.kw.length>1?`Point ${i+1}: `:""}${isSyn(e)?{yes:"Good",partly:"Almost right",no:"Look again"}[p.r]:AIR[p.r][1]}`}</b><br>${esc(p.note)}</span></li>`).join("")}</ul>`}
 function writeQ(e){
