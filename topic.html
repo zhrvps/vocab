@@ -450,7 +450,7 @@ function typeQ(e){
     answer(ok&&T.length===1?e.syn:null,ok?1:0,ok)};
   const form=hint=>{
     box.innerHTML=`${hint?`<p class="slip"><b>Try once more.</b> ${esc(hint)}</p>`:""}<label class="ask" for="wtext">${hint?"Change your answer":"Type your answer"}</label>
-      <input type="text" id="wtext" name="w${Date.now()}" maxlength="60" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="done" value="${esc(T[0]||"")}"><p class="hint" id="wmsg" role="status"></p>
+      <input type="text" id="wtext" name="w${Date.now()}" maxlength="60" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="done" value="${esc(T[0]||"")}">${matchMedia("(any-pointer:coarse)").matches?'<div class="ltrs"></div>':""}<p class="hint" id="wmsg" role="status"></p>
       <div class="row"><button class="btn" type="button" id="wdone">${hint?"Check again":"Check my answer"}</button><button class="btn ghost" type="button" id="wskip">${hint?"Show the answer":"I don’t know"}</button></div>`;
     const i=$("#wtext");let was=i.value;
     i.oninput=()=>{Q.typing=true;if(i.value.length-was.length>2){i.value=was;$("#wmsg").textContent="Please type it yourself, letter by letter.";return}was=i.value;$("#wmsg").textContent=""};
@@ -480,6 +480,28 @@ function sendWritten(){if(!LEARNER)return;wq=wq.then(async()=>{const all=wGet(),
       const s=await FAMILY.fetch(U+"?on_conflict=learner,chapter,kind,key",{method:"POST",headers:{"Content-Type":"application/json",Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify({learner:LEARNER,chapter:WCH,kind:"learner",key:k,data:{k:r.k,ch:r.ch,src:r.src,n:r.n,q:r.q,kw:r.kw,h},updated_at:new Date().toISOString()})});
       if(!s.ok)continue;const now=wGet();if(now[k]&&JSON.stringify(now[k].h)===was){now[k].h=h;delete now[k].un;wPut(now)}}catch(x){}}})}
 sendWritten();addEventListener("online",sendWritten);
+/* ---------- big letters ----------
+   Shared by the whole passages (shown above the box) and the single typed questions (shown in the .ltrs slot under the box). Touch screens only. Tap a letter to choose it: the next letter he types takes its place, or delete removes it. The arrows move the typing line. */
+const TOUCH=matchMedia("(any-pointer:coarse)").matches;let LX=null;
+document.head.appendChild(Object.assign(document.createElement("style"),{textContent:`/* big letters above the box, so that the next boxes stay free: on an iPad it is hard to touch one letter inside a word */
+.pg{position:relative}.pg #ltr{position:absolute;box-shadow:0 6px 18px rgba(0,0,0,.18)}.ltrs{min-height:62px;margin-top:8px}#ltr{width:-webkit-fit-content;width:fit-content;z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:4px;max-width:100%;box-sizing:border-box;background:var(--surface);border:2px solid var(--blue);border-radius:12px;padding:6px;text-indent:0;line-height:1;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+#ltr button{font:700 22px/1 var(--body);color:var(--ink);background:var(--paper);border:2px solid var(--line);border-radius:8px;min-width:36px;height:44px;padding:0 4px;cursor:pointer}#ltr button.sel{background:var(--hl);border-color:var(--ink)}#ltr button.mv{color:var(--blue);min-width:44px}
+#ltr i{width:3px;height:36px;margin:0 -1px;border-radius:2px;background:transparent}#ltr i.on{background:var(--blue)}`}));
+function letters(){
+  const x=document.activeElement,pg=$(".pg"),slot=$(".ltrs"),home=slot?$("#wbox"):pg,old=$("#ltr"),ok=TOUCH&&home&&x&&home.contains(x)&&x.tagName==="INPUT"&&!x.readOnly&&x.value;
+  if(!ok){if(old)old.remove();LX=null;return}
+  LX=x;const d=old||(slot||pg).appendChild(Object.assign(document.createElement("div"),{id:"ltr"})),a=x.selectionStart,b=x.selectionEnd;
+  const bar=i=>`<i${a===b&&a===i?' class="on"':""}></i>`;
+  d.innerHTML=`<button type="button" class="mv" data-mv="-1" aria-label="Move left">◀</button>${bar(0)}${x.value.split("").map((c,i)=>`<button type="button" data-l="${i}"${i>=a&&i<b?' class="sel"':""}>${c===" "?"&nbsp;":esc(c)}</button>${bar(i+1)}`).join("")}<button type="button" class="mv" data-mv="1" aria-label="Move right">▶</button>`;
+  if(slot)return;
+  const P0=pg.getBoundingClientRect(),r=x.getBoundingClientRect();
+  d.style.left="0px";d.style.top=r.top-P0.top-d.offsetHeight-6+"px";d.style.left=Math.max(0,Math.min(r.left-P0.left+r.width/2-d.offsetWidth/2,P0.width-d.offsetWidth))+"px"}
+document.addEventListener("selectionchange",letters);addEventListener("resize",letters);
+["focusin","input","keyup"].forEach(t=>document.addEventListener(t,letters));document.addEventListener("focusout",()=>setTimeout(letters,0));
+["mousedown","pointerdown"].forEach(t=>document.addEventListener(t,e=>{if(e.target.closest("#ltr"))e.preventDefault()}));   // the keyboard stays open
+document.addEventListener("click",e=>{const t=e.target.closest("#ltr button");if(!t||!LX)return;const x=LX,a=x.selectionStart,b=x.selectionEnd;let m,n;
+  if(t.dataset.l!=null){m=+t.dataset.l;n=m+1}else{const v=+t.dataset.mv;m=n=a!==b?(v<0?a:b):Math.max(0,Math.min(x.value.length,a+v))}
+  x.focus({preventScroll:true});x.setSelectionRange(m,n);letters()});
 
 /* ---------- quiz (forward + reverse) ---------- */
 let Q=null;
