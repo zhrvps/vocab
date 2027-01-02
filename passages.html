@@ -138,6 +138,10 @@ footer{font-size:13px;color:var(--muted);text-align:center}
 .it input{font:700 17px var(--body);color:var(--ink);background:var(--paper);border:2px solid var(--line);border-radius:7px;padding:5px 7px;width:172px;max-width:100%;text-align:center;box-sizing:border-box}.cl .it input{border-width:0 0 2px;border-radius:5px 5px 0 0;width:134px}.cl .it small{display:block;line-height:1.1}
 .it u{display:block;line-height:1.4;text-underline-offset:3px;font-weight:700}
 .it.y input{background:var(--good-soft);border-color:var(--good);color:var(--good)}.it.n input{background:var(--bad-soft);border-color:var(--bad);color:var(--bad)}
+/* big letters above the box, so that the next boxes stay free: on an iPad it is hard to touch one letter inside a word */
+.pg{position:relative}#ltr{position:absolute;z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:4px;max-width:100%;box-sizing:border-box;background:var(--surface);border:2px solid var(--blue);border-radius:12px;padding:6px;box-shadow:0 6px 18px rgba(0,0,0,.18);text-indent:0;line-height:1;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+#ltr button{font:700 22px/1 var(--body);color:var(--ink);background:var(--paper);border:2px solid var(--line);border-radius:8px;min-width:36px;height:44px;padding:0 4px;cursor:pointer}#ltr button.sel{background:var(--hl);border-color:var(--ink)}#ltr button.mv{color:var(--blue);min-width:44px}
+#ltr i{width:3px;height:36px;margin:0 -1px;border-radius:2px;background:transparent}#ltr i.on{background:var(--blue)}
 .res ol{list-style:none;margin:0;padding:0}.res li{padding:10px 0;border-top:1px solid var(--line)}.res .mut{color:var(--muted);font-size:15px}.g{color:var(--good)}.b{color:var(--bad)}
 .was{display:inline-block;font-size:14px;font-weight:700;background:var(--bad-soft);color:var(--bad);border-radius:6px;padding:1px 8px}
 .lk{font:inherit;font-size:15px;color:var(--muted);background:none;border:0;padding:4px 0;text-decoration:underline;cursor:pointer}
@@ -304,6 +308,23 @@ function open(p){
     x.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();const y=I.slice(j+1).find(z=>!z.readOnly);y?y.focus():$("#go").focus()}}});
   $("#go").onclick=check;$("#bk").onclick=()=>{location.hash=k};
   if(stage)second();scrollTo(0,0)}
+/* ---------- big letters ----------
+   Shown on touch screens above the box he is typing in. Tap a letter to choose it: the next letter he types takes its place, or delete removes it. The arrows move the typing line. */
+const TOUCH=matchMedia("(any-pointer:coarse)").matches;let LX=null;
+function letters(){
+  const x=document.activeElement,pg=$(".pg"),old=$("#ltr"),ok=TOUCH&&pg&&x&&pg.contains(x)&&x.tagName==="INPUT"&&!x.readOnly&&x.value;
+  if(!ok){if(old)old.remove();LX=null;return}
+  LX=x;const d=old||pg.appendChild(Object.assign(document.createElement("div"),{id:"ltr"})),a=x.selectionStart,b=x.selectionEnd;
+  const bar=i=>`<i${a===b&&a===i?' class="on"':""}></i>`;
+  d.innerHTML=`<button type="button" class="mv" data-mv="-1" aria-label="Move left">◀</button>${bar(0)}${x.value.split("").map((c,i)=>`<button type="button" data-l="${i}"${i>=a&&i<b?' class="sel"':""}>${c===" "?"&nbsp;":esc(c)}</button>${bar(i+1)}`).join("")}<button type="button" class="mv" data-mv="1" aria-label="Move right">▶</button>`;
+  const P0=pg.getBoundingClientRect(),r=x.getBoundingClientRect();
+  d.style.left="0px";d.style.top=r.top-P0.top-d.offsetHeight-6+"px";d.style.left=Math.max(0,Math.min(r.left-P0.left+r.width/2-d.offsetWidth/2,P0.width-d.offsetWidth))+"px"}
+document.addEventListener("selectionchange",letters);addEventListener("resize",letters);
+["focusin","input","keyup"].forEach(t=>document.addEventListener(t,letters));document.addEventListener("focusout",()=>setTimeout(letters,0));
+["mousedown","pointerdown"].forEach(t=>document.addEventListener(t,e=>{if(e.target.closest("#ltr"))e.preventDefault()}));   // the keyboard stays open
+document.addEventListener("click",e=>{const t=e.target.closest("#ltr button");if(!t||!LX)return;const x=LX,a=x.selectionStart,b=x.selectionEnd;let m,n;
+  if(t.dataset.l!=null){m=+t.dataset.l;n=m+1}else{const v=+t.dataset.mv;m=n=a!==b?(v<0?a:b):Math.max(0,Math.min(x.value.length,a+v))}
+  x.focus({preventScroll:true});x.setSelectionRange(m,n);letters()});
 const mark=()=>nums(cur).forEach(n=>{const T=tries[n]||[],y=T.length&&good(cur,n,T[T.length-1]);$("#i"+n).className="it "+(y?"y":"n");if(y){box(n).value=T[T.length-1];box(n).readOnly=true}});
 function check(){
   const p=cur,N=nums(p),left=N.filter(n=>!box(n).readOnly),empty=left.filter(n=>!box(n).value.trim());
